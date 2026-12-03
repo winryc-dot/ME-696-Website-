@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnetic Field Stage for a Millimeter-Scale Soft Robot | ME 491/696 Final Project</title>
+<meta name="description" content="ME 491/696 final project (UH Mānoa, Fall 2026): a 3-servo permanent-magnet stage that drives a millimeter-scale magnetic soft robot, plus a refined physics simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="mut small" style="margin:0 0 6px">ME 491/696 · Miniature Mobile Bio-inspired Soft Robotics · University of Hawaiʻi at Mānoa · Fall 2026 · Topic 1</p>
+    <h1>A moving permanent magnet that makes a 2&nbsp;mm soft robot walk and roll</h1>
+    <p class="team">Team: <b>Winry Xiaoyi Cigna</b> and <b>Reagan <span class="tag">last name</span></b></p>
+    <div class="hero">
+      <figure style="margin:0">
+        <img src="assets/img/photos/stage-assembled-side.jpg" width="1024" height="768" alt="The assembled 3D-printed magnet stage: a yellow track with a gear-driven cart, a head bracket holding a servo and the magnet holder, under a printed platform on four legs.">
+        <figcaption>The built stage (V2). The robot sits on the top sheet; the magnet moves underneath it.</figcaption>
+      </figure>
+      <div>
+        <p class="lead">We built a desktop stage that moves a 19&nbsp;mm N52 magnet under a sheet. Three servos slide, steer and spin the magnet, so its field bends and rolls a magnetic soft robot sitting on top. We also wrote a simulator that predicts the robot's shape and motion, and we test it against the real robot.</p>
+        <div class="stats">
+          <div class="stat"><b>3 servos</b><span>slide · steer · spin</span></div>
+          <div class="stat"><b>±38 mm</b><span>cart travel on the rack</span></div>
+          <div class="stat"><b>≈25 mT</b><span>field at the robot (40 mm gap)</span></div>
+          <div class="stat"><b>−1% / −3%</b><span>simulator vs. Hu et al. (C and V shapes)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="bar" aria-label="Sections">
+  <div class="wrap">
+    <a href="#design">1 Design</a>
+    <a href="#fabrication">2 Fabrication</a>
+    <a href="#model">3 Modeling &amp; Simulation</a>
+    <a href="#experiments">4 Experiments</a>
+    <a href="#comparison">5 Comparison</a>
+    <a href="#files">Files &amp; Code</a>
+    <a href="#about">Team, AI use &amp; References</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============ 1 DESIGN ============ -->
+<section id="design">
+  <div class="wrap">
+    <h2><span class="num">1</span>Design</h2>
+    <p class="lead">One permanent magnet below the sheet does all the work. Moving the magnet moves the field, and the field moves the robot.</p>
+
+    <figure>
+      <img src="assets/img/diagrams/stage-principle.svg" width="900" height="520" alt="Labeled schematic: the robot on the platform sheet, the 19.05 mm N52 magnet 40 mm below it, and the three motions: slide in x, steer in yaw, spin about the horizontal axis.">
+      <figcaption>How the stage works. <span class="tag">AI-generated diagram</span></figcaption>
+    </figure>
+
+    <h3>What the stage has to do</h3>
+    <ul>
+      <li><b>Spin</b> the magnet about a horizontal axis, so the field direction rotates and the robot rolls.</li>
+      <li><b>Slide</b> the magnet along a straight track, so it can stay under the robot as the robot moves.</li>
+      <li><b>Steer</b> (yaw) the spin axis, so the robot can change direction.</li>
+      <li>Keep the robot 40 or 50&nbsp;mm above the magnet, with a field of about 25 or 12.5&nbsp;mT there.</li>
+      <li>Use parts we already had: two printers, three DS3225-size servos, an Arduino Uno and M3 screws.</li>
+    </ul>
+
+    <h3>The V2 assembly (what we built)</h3>
+    <div class="grid2">
+      <figure>
+        <img src="assets/img/cad/v2_assembly_iso.png" width="1200" height="900" loading="lazy" alt="Isometric render of the V2 stage without legs and sheet: track with rack, cart with drive servo and gear, steering servo, head bracket, continuous servo and magnet holder with the cube magnet.">
+        <figcaption>V2 assembly, legs and sheet hidden.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/cad/v2_assembly_side.png" width="1350" height="840" loading="lazy" alt="Side view with dimensions: track length 200 mm, magnet center 104.1 mm above the table, robot surface at 144.1 mm (154.1 mm with 50 mm legs).">
+        <figcaption>Side view: magnet center 104.1&nbsp;mm, robot surface 144.1&nbsp;mm (154.1&nbsp;mm with the 50&nbsp;mm legs).</figcaption>
+      </figure>
+    </div>
+    <figure style="max-width:760px">
+      <img src="assets/img/cad/v2_assembly_end.png" width="1350" height="840" loading="lazy" alt="End view with dimensions: track width 135 mm and a 40 mm gap from the magnet center to the robot surface.">
+      <figcaption>End view: track 135&nbsp;mm wide, 40&nbsp;mm from the magnet center to the robot.</figcaption>
+    </figure>
+
+    <h3>Parts, with basic dimensions</h3>
+    <div class="grid4">
+      <figure><img src="assets/img/cad/v2_01_track_rail_rack.png" width="750" height="600" loading="lazy" alt="Track with dovetail rail and rack"><figcaption><b>01 Track, rail and rack</b><br>200 × 135 × 28 mm</figcaption></figure>
+      <figure><img src="assets/img/cad/v2_02_cart.png" width="750" height="600" loading="lazy" alt="Cart with servo pockets and dovetail slot"><figcaption><b>02 Cart</b><br>119 × 107 × 24 mm</figcaption></figure>
+      <figure><img src="assets/img/cad/v2_03_gear_m1_z64.png" width="750" height="600" loading="lazy" alt="64-tooth spur gear with horn pocket"><figcaption><b>03 Gear</b>, module 1, 64 teeth<br>Ø66 × 6 mm</figcaption></figure>
+      <figure><img src="assets/img/cad/v2_04_head_bracket.png" width="750" height="600" loading="lazy" alt="L-shaped head bracket with open-top servo slot"><figcaption><b>04 Head bracket</b><br>62 × 70 × 55 mm</figcaption></figure>
+      <figure><img src="assets/img/cad/v2_05_magnet_holder.png" width="750" height="600" loading="lazy" alt="Magnet holder with horn pocket and magnet cup"><figcaption><b>05 Magnet holder</b><br>43 × 24 × 44 mm</figcaption></figure>
+      <figure><img src="assets/img/cad/v2_06_leg_40mm.png" width="750" height="600" loading="lazy" alt="Platform leg"><figcaption><b>06 / 07 Legs</b> (×4)<br>36 × 36 × 144 mm (40 mm gap) or 154 mm (50 mm gap)</figcaption></figure>
+      <figure><img src="assets/img/cad/v2_08_platform_sheet.png" width="750" height="600" loading="lazy" alt="Thin platform sheet with ruler ticks"><figcaption><b>08 Platform sheet</b><br>150 × 262 × 3.2 mm</figcaption></figure>
+      <div class="card small">
+        <b>Key numbers</b><br>
+        Gear pitch radius: 32 mm<br>
+        Horn pocket fillet: R10.5 mm<br>
+        Servo body: 40.2 × 20.4 mm<br>
+        Magnet: 19.05 mm cube, 52 g<br>
+        Cart travel: ±38 mm
+      </div>
+    </div>
+
+    <h3>Why V2: from the first design to the one we built</h3>
+    <div class="grid2">
+      <div>
+        <p>Our first CAD (V1) had a carriage on a rail, a separate yaw hub, a magnet cup and a bridge frame on legs and spacers. It had 10 different parts and many screws. We never printed it.</p>
+        <p>For V2 we started from a hand sketch and cut it down to 8 parts. The horn on each servo fits straight into a printed pocket: the gear, the head bracket and the magnet holder. That means no extra hubs or couplers. We measured the servo and horn models so every pocket and screw hole matches the real hardware.</p>
+      </div>
+      <figure style="margin-top:0">
+        <img src="assets/img/cad/v1_assembly_iso.png" width="1200" height="900" loading="lazy" alt="Render of the V1 design: rail, carriage, yaw hub, head bracket, bridge frame on four legs.">
+        <figcaption>V1 design (not built). All V1 files are under <a href="#files">Files</a>.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Materials and parts list</h3>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th>Item</th><th>Spec</th><th class="n">Qty</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Item">Permanent magnet</td><td data-l="Spec">N52 cube, 19.05 mm (¾ in), B<sub>r</sub> = 1.48 T, m ≈ 8.1 A·m², max 80 °C</td><td data-l="Qty" class="n">1</td><td data-l="Source">Bought</td></tr>
+        <tr><td data-l="Item">Drive and steering servos</td><td data-l="Spec">270° digital servo, DS3225 size, single-arm clamp horn</td><td data-l="Qty" class="n">2</td><td data-l="Source">Bought</td></tr>
+        <tr><td data-l="Item">Spin servo</td><td data-l="Spec">INJORA INJS035-360 continuous (35 kg), 4.8–6.0 V, same body size</td><td data-l="Qty" class="n">1</td><td data-l="Source">Bought</td></tr>
+        <tr><td data-l="Item">Controller</td><td data-l="Spec">Arduino Uno, breadboard, jumper wires</td><td data-l="Qty" class="n">1</td><td data-l="Source">Bought</td></tr>
+        <tr><td data-l="Item">Power</td><td data-l="Spec">Bench power supply, 6.0 V, 3 A limit, ground shared with the Uno</td><td data-l="Qty" class="n">1</td><td data-l="Source">Lab</td></tr>
+        <tr><td data-l="Item">Screws</td><td data-l="Spec">M3, various lengths</td><td data-l="Qty" class="n">~16</td><td data-l="Source">Bought</td></tr>
+        <tr><td data-l="Item">Printed parts</td><td data-l="Spec">PLA, 8 part types (below)</td><td data-l="Qty" class="n">12</td><td data-l="Source">Made by us</td></tr>
+        <tr><td data-l="Item">Soft robot sample</td><td data-l="Spec">Magnetic elastomer strip, ≈3.7 × 1.5 × 0.185 mm (Hu et al. 2018 geometry)</td><td data-l="Qty" class="n">1</td><td data-l="Source"><span class="tag">confirm</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>What was provided and what we made</h3>
+    <div class="grid2">
+      <div class="card">
+        <b>Provided or bought</b>
+        <ul class="small">
+          <li>Magnet, servos and horns, Arduino Uno, power supply, screws</li>
+          <li>Printers: Bambu X1 Carbon and Bambu H2S</li>
+          <li>Course lectures and the Hu et al. (2018) paper, for the robot design and model</li>
+          <li>Robot sample or its material <span class="tag">confirm</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <b>Made by our team</b>
+        <ul class="small">
+          <li>Stage concept and the V1 and V2 CAD, all 8 printed V2 parts</li>
+          <li>Printing, assembly and fit fixes</li>
+          <li>Arduino control program with serial commands and data logging</li>
+          <li>3D simulator with a baseline and a refined model</li>
+          <li>Experiments and comparison (in progress)</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Wiring</h3>
+    <figure>
+      <img src="assets/img/diagrams/wiring.svg" width="900" height="300" loading="lazy" alt="Wiring diagram: the Arduino Uno signal pins 9, 10 and 11 go to the drive, steering and spin servos; the servos are powered by a 6 V bench supply; all grounds are shared.">
+      <figcaption>Pin 9 drive, pin 10 steering, pin 11 spin. The servos run from the 6&nbsp;V supply, never from the Uno's 5&nbsp;V pin. <span class="tag">AI-generated diagram</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 2 FABRICATION ============ -->
+<section id="fabrication">
+  <div class="wrap">
+    <h2><span class="num">2</span>Fabrication</h2>
+    <p class="lead">The robot is a cast and magnetized elastomer strip. The stage is 3D-printed PLA, screwed to off-the-shelf servos.</p>
+
+    <h3>Robot sample: fabrication and magnetization</h3>
+    <figure>
+      <img src="assets/img/diagrams/sample-fabrication.svg" width="1100" height="400" loading="lazy" alt="Five-step schematic: 1 mix silicone with NdFeB powder, 2 cast a thin film and cure, 3 cut a strip and wrap it around a rod of about 1.18 mm diameter, 4 magnetize in a strong uniform field, 5 release to get a harmonic magnetization profile.">
+      <figcaption>Wrapping the strip around a rod before magnetizing gives the magnetization direction that turns once along its length (the "harmonic" profile). Based on Hu et al. (2018) and Lectures 5–6. <span class="tag">AI-generated diagram</span></figcaption>
+    </figure>
+
+    <h3>Printing the stage</h3>
+    <div class="grid2">
+      <div>
+        <ul>
+          <li>Material: PLA, 15% infill.</li>
+          <li>Bambu X1 Carbon: track, cart, gear, head bracket, magnet holder and legs.</li>
+          <li>Bambu H2S: the 150 × 262&nbsp;mm platform sheet, which is too large for the X1C bed. We printed it instead of using glass.</li>
+          <li>No supports. The parts were reshaped (45° chamfers, longer feet) so only short bridges are left.</li>
+          <li>Print only one gear. Print 4 legs at the height you want (40 or 50&nbsp;mm gap).</li>
+        </ul>
+      </div>
+      <figure style="margin-top:0">
+        <img src="assets/img/photos/printed-parts-v2.jpg" width="1024" height="768" loading="lazy" alt="The V2 printed parts laid out on a table: cart, gear, head bracket, magnet holder and track.">
+        <figcaption>V2 printed parts.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Building the stage</h3>
+    <ol>
+      <li>Screw the drive servo upside down into the cart. Press its horn into the gear pocket and screw it on.</li>
+      <li>Slide the cart onto the dovetail rail so the gear meshes with the rack.</li>
+      <li>Slide the steering servo into its pedestal from the side, with the cable in the notch.</li>
+      <li>Screw the head bracket to the steering horn. Drop the continuous servo into the open-top slot.</li>
+      <li>Put the magnet holder on the continuous servo's horn. Press the magnet into the cup.</li>
+      <li>Place the four legs and the sheet over the stage.</li>
+    </ol>
+    <div class="grid3 crop43">
+      <figure><img src="assets/img/photos/cart-top-v2.jpg" width="1024" height="768" loading="lazy" alt="Top of the V2 cart with servos installed"><figcaption>Cart from above.</figcaption></figure>
+      <figure><img src="assets/img/photos/cart-bottom-dovetail.jpg" width="576" height="768" loading="lazy" alt="Underside of the cart showing the dovetail slot"><figcaption>Dovetail slot under the cart.</figcaption></figure>
+      <figure><img src="assets/img/photos/head-bracket-v2.jpg" width="1024" height="768" loading="lazy" alt="V2 head bracket with the continuous servo and magnet holder"><figcaption>V2 head bracket.</figcaption></figure>
+    </div>
+    <figure style="max-width:760px">
+      <img src="assets/img/photos/stage-assembled-wiring.jpg" width="1024" height="768" loading="lazy" alt="The assembled stage connected to the Arduino and breadboard.">
+      <figcaption>Assembled stage with wiring.</figcaption>
+    </figure>
+
+    <h3>Problems we hit and how we fixed them</h3>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Problem">A 40-tooth gear (r = 20 mm) was smaller than the horn (28 mm arm).</td><td data-l="Fix">64-tooth gear (r = 32 mm); moved the drive servo to match.</td></tr>
+        <tr><td data-l="Problem">The steering servo's cable hit the cart plate.</td><td data-l="Fix">Wider cable slot, then a side-slide pedestal with a 7 mm cable notch.</td></tr>
+        <tr><td data-l="Problem">The slicer warned about floating cantilevers.</td><td data-l="Fix">45° chamfer on the magnet holder; longer foot on the head bracket.</td></tr>
+        <tr><td data-l="Problem">Servos with their cables would not fit into closed pockets.</td><td data-l="Fix">Open-top slot in the head bracket; side-slide pedestal.</td></tr>
+        <tr><td data-l="Problem">Horns would not seat: the pockets had sharp corners where the horn is rounded.</td><td data-l="Fix">Measured the horn and added its R10.5 mm hub-to-arm fillet to every pocket (≈0.24 mm clearance).</td></tr>
+        <tr><td data-l="Problem">No way to screw the head bracket to the servo shaft.</td><td data-l="Fix">Ø3.4 mm center hole, the same as the two arm holes. Ø7 mm access holes in the gear and holder.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="grid4 crop34">
+      <figure><img src="assets/img/photos/horn-on-gear-first-print.jpg" width="475" height="595" loading="lazy" alt="First-print gear with the horn not seating"><figcaption>First gear print: horn does not seat.</figcaption></figure>
+      <figure><img src="assets/img/photos/gear-horn-pocket-first-print.jpg" width="586" height="685" loading="lazy" alt="Close-up of the sharp-cornered horn pocket"><figcaption>Sharp pocket corners (before the fillet).</figcaption></figure>
+      <figure><img src="assets/img/photos/continuous-servo-in-bracket-first-print.jpg" width="357" height="519" loading="lazy" alt="Continuous servo in the first head bracket"><figcaption>First head bracket: closed pocket.</figcaption></figure>
+      <figure><img src="assets/img/photos/bracket-wire-clearance-issue.jpg" width="238" height="317" loading="lazy" alt="Servo cable blocked by the bracket wall"><figcaption>Cable blocked by the wall.</figcaption></figure>
+      <figure><img src="assets/img/photos/drive-servo-in-cart.jpg" width="388" height="480" loading="lazy" alt="Drive servo mounted in the cart"><figcaption>Drive servo in the cart.</figcaption></figure>
+      <figure><img src="assets/img/photos/continuous-servo-injora.jpg" width="562" height="750" loading="lazy" alt="INJORA continuous rotation servo"><figcaption>The INJORA continuous servo.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 MODEL ============ -->
+<section id="model">
+  <div class="wrap">
+    <h2><span class="num">3</span>Modeling &amp; Simulation</h2>
+    <p class="lead">The simulator finds the robot shape with the lowest energy at each magnet angle. As the magnet spins, the shape changes and the robot rolls.</p>
+
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">The model in four parts</h3>
+        <ol>
+          <li><b>Robot:</b> a chain of 30 rigid segments in the x–z plane, with bending springs between them.</li>
+          <li><b>Magnetization:</b> its direction turns once along the robot: φ(s) = 2πs/L + β, with β = 45°.</li>
+          <li><b>Magnet:</b> a point dipole at the real magnet's position and angle.</li>
+          <li><b>Ground:</b> penalty contact with Coulomb friction (μ = 0.6), plus self-contact.</li>
+        </ol>
+        <div class="eq">E = Σ ½ k (Δθ<sub>i</sub>)² − Σ (m<sub>i</sub> · B(x<sub>i</sub>)) + E<sub>contact</sub><br><span style="font-size:16px">with bending stiffness k = E·w·h³ / (12·l)</span></div>
+        <p class="small mut">Minimized with L-BFGS using an exact gradient, checked against finite differences.</p>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Graduate refinement</h3>
+        <div class="scroll">
+        <table>
+          <thead><tr><th></th><th>Baseline</th><th>Refined</th></tr></thead>
+          <tbody>
+            <tr><td>Field</td><td>Uniform</td><td>Dipole field that changes along the robot</td></tr>
+            <tr><td>Magnetic load</td><td>Torque only</td><td>Torque + gradient force (pull toward the magnet)</td></tr>
+            <tr><td>Rolling step at 40 mm</td><td>≈5.9 mm/rev</td><td>≈2.9 mm/rev</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small">The gradient force pulls the robot down onto the sheet. That adds friction and drag, so the refined robot rolls about half as far per turn.</p>
+      </div>
+    </div>
+
+    <h3>Try it</h3>
+    <p>Use the tabs for deformation, rolling, the obstacle study and validation. Every control shows its units. Press <b>Default example</b> to load the standard case, and <b>Copy data as CSV</b> to export results. <a class="btn alt" href="simulator.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
+    <iframe class="sim" src="simulator.html" title="Interactive magnetic soft robot simulator" loading="lazy"></iframe>
+    <p class="small mut">The 3D view loads three.js from cdnjs, so it needs an internet connection.</p>
+
+    <h3>Validation against Hu et al. (2018), Fig. 1b</h3>
+    <div class="grid2">
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Shape</th><th class="n">Model</th><th class="n">Paper</th><th class="n">Error</th></tr></thead>
+        <tbody>
+          <tr><td>C-shape</td><td class="n">61.4</td><td class="n">62</td><td class="n">−1%</td></tr>
+          <tr><td>V-shape</td><td class="n">33.9</td><td class="n">35</td><td class="n">−3%</td></tr>
+          <tr><td>Small bend II</td><td class="n">18.3</td><td class="n">13</td><td class="n">+41%</td></tr>
+          <tr><td>Small bend III</td><td class="n">19.0</td><td class="n">13</td><td class="n">+46%</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="small">The large bends match closely. The small bends are over-predicted. Most likely the material values are off, since E = 84.5 kPa and M = 62 kA/m are taken from Hu's supplement and not measured on our sample.</p>
+    </div>
+
+    <details>
+      <summary>Parameters, assumptions and limits</summary>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Parameter</th><th class="n">Value</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>Robot length × width × thickness</td><td class="n">3.7 × 1.5 × 0.185 mm</td><td>Hu et al. 2018</td></tr>
+          <tr><td>Young's modulus E</td><td class="n">84.5 kPa</td><td>Hu SI (to verify)</td></tr>
+          <tr><td>Magnetization M</td><td class="n">62 kA/m</td><td>Hu SI (to verify)</td></tr>
+          <tr><td>Magnet moment m</td><td class="n">8.1 A·m²</td><td>N52, 19.05 mm cube</td></tr>
+          <tr><td>Magnet–robot gap</td><td class="n">40 or 50 mm</td><td>Our stage</td></tr>
+          <tr><td>Friction μ, contact stiffness K<sub>c</sub></td><td class="n">0.6, 4000 µN/mm</td><td>Assumed</td></tr>
+          <tr><td>Segments</td><td class="n">30</td><td>Chosen</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <ul class="small">
+        <li>Quasi-static: no inertia. Fine for slow spins (well under 1 rev/s).</li>
+        <li>2D: the robot only bends in the x–z plane. Steering is not modeled.</li>
+        <li>Linear elastic, no stretching, no twist.</li>
+        <li>The magnet is a point dipole. This is accurate at 40 mm from a 19 mm cube, less so up close.</li>
+        <li>Below about 10 mT the robot barely moves; the simulator shows a warning.</li>
+      </ul>
+    </details>
+
+    <h3>Obstacle study</h3>
+    <p>With a 1.85&nbsp;mm step (10× the robot thickness), the harmonic robot gets stuck in the simulator. A robot with uniform magnetization stands up and tumbles over the step in about 2–4 magnet turns.</p>
+    <details>
+      <summary>Simulator screenshots from development</summary>
+      <div class="grid2">
+        <figure><img src="assets/img/dev/simulator-obstacle-tab-1.jpg" width="1400" height="728" loading="lazy" alt="Simulator Obstacle tab, uniform robot standing up"><figcaption>Obstacle tab.</figcaption></figure>
+        <figure><img src="assets/img/dev/simulator-obstacle-tab-2.jpg" width="1400" height="757" loading="lazy" alt="Simulator Obstacle tab, robot at the step"><figcaption>Obstacle tab, later in the run.</figcaption></figure>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============ 4 EXPERIMENTS ============ -->
+<section id="experiments">
+  <div class="wrap">
+    <h2><span class="num">4</span>Experiments</h2>
+    <p class="lead">We run the real robot on the stage under the same conditions as the simulator, and film each run from the side and from above.</p>
+
+    <div class="pending"><b>In progress.</b> Recordings and measured data will be added here after testing. No values on this page are made up.</div>
+
+    <h3>Test conditions</h3>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th>#</th><th>Condition</th><th>What we measure</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td data-l="#">A</td><td data-l="Condition">Static shape vs. magnet angle (0°, 45°, 90°, 135°, 180°), 40 mm gap</td><td data-l="Measure">Bend angle from side-view photos</td><td data-l="Status">To do</td></tr>
+        <tr><td data-l="#">B</td><td data-l="Condition">Rolling, 40 mm gap, 10 magnet turns</td><td data-l="Measure">Distance per turn (mm/rev) from the ruler on the sheet</td><td data-l="Status">To do</td></tr>
+        <tr><td data-l="#">C</td><td data-l="Condition">Rolling, 50 mm gap (50 mm legs), 10 turns</td><td data-l="Measure">Distance per turn (mm/rev)</td><td data-l="Status">To do</td></tr>
+        <tr><td data-l="#">D</td><td data-l="Condition">1.85 mm printed step</td><td data-l="Measure">Crosses or stuck; turns needed</td><td data-l="Status">To do</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Procedure</h3>
+    <ol>
+      <li>Set the supply to 6.0&nbsp;V, 3&nbsp;A limit. Connect the Uno over USB and open the Serial Monitor at 115200 baud.</li>
+      <li>Send <code>home</code>, then place the robot over the magnet.</li>
+      <li>Send <code>spin</code> with a slow speed and start both cameras. The Arduino prints a <code>LOG,ms,x,yaw,spin,follow</code> line for every move.</li>
+      <li>Repeat each condition 3 times. Read positions from the ruler ticks on the sheet.</li>
+    </ol>
+
+    <h3>Recordings</h3>
+    <div class="pending small">Videos go here, for example <code>&lt;video src="assets/video/rolling-40mm.mp4" controls&gt;</code>. Keep each clip under about 25&nbsp;MB so GitHub accepts it.</div>
+  </div>
+</section>
+
+<!-- ============ 5 COMPARISON ============ -->
+<section id="comparison">
+  <div class="wrap">
+    <h2><span class="num">5</span>Comparison</h2>
+    <p class="lead">For each condition we compare the measured value with the baseline and refined simulator, and report the error.</p>
+
+    <div class="pending"><b>Waiting on experiment data.</b> The simulator columns can be filled in now; the measured column comes from Section 4.</div>
+
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Condition</th><th class="n">Measured</th><th class="n">Baseline</th><th class="n">Refined</th><th class="n">Error, baseline</th><th class="n">Error, refined</th></tr></thead>
+      <tbody>
+        <tr><td>A: bend angle at 90°</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+        <tr><td>B: rolling, 40 mm (mm/rev)</td><td class="n">—</td><td class="n">≈5.9</td><td class="n">≈2.9</td><td class="n">—</td><td class="n">—</td></tr>
+        <tr><td>C: rolling, 50 mm (mm/rev)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+        <tr><td>D: 1.85 mm step</td><td class="n">—</td><td class="n">—</td><td class="n">Stuck</td><td class="n">—</td><td class="n">—</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small mut">Error = (model − measured) / measured. A 1-in-1 match is not expected; the point is to see which model is closer and why.</p>
+  </div>
+</section>
+
+<!-- ============ FILES ============ -->
+<section id="files">
+  <div class="wrap">
+    <h2>Files &amp; Code</h2>
+    <p class="lead">Every part is an STL in millimeters, ready to slice. The Python scripts rebuild them.</p>
+
+    <h3>Download everything</h3>
+    <p>
+      <a class="btn" href="cad/ME696_stage_V2_STL.zip">V2 parts (.zip, 0.7 MB)</a>
+      <a class="btn alt" href="cad/ME696_stage_V2_assembly_positioned.zip">V2 full assembly (.zip, 2.6 MB)</a>
+      <a class="btn alt" href="cad/ME696_stage_V1_STL.zip">V1 parts (.zip, 0.6 MB)</a>
+    </p>
+
+    <details open>
+      <summary>V2 parts (built)</summary>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>File</th><th>Size (mm)</th><th class="n">Print</th></tr></thead>
+        <tbody>
+          <tr><td><a href="cad/v2/01_track_rail_rack.stl">01_track_rail_rack.stl</a></td><td>200 × 135 × 28</td><td class="n">1</td></tr>
+          <tr><td><a href="cad/v2/02_cart.stl">02_cart.stl</a></td><td>119 × 107 × 24</td><td class="n">1</td></tr>
+          <tr><td><a href="cad/v2/03_gear_m1_z64.stl">03_gear_m1_z64.stl</a></td><td>Ø66 × 6</td><td class="n">1</td></tr>
+          <tr><td><a href="cad/v2/04_head_bracket.stl">04_head_bracket.stl</a></td><td>62 × 70 × 55</td><td class="n">1</td></tr>
+          <tr><td><a href="cad/v2/05_magnet_holder.stl">05_magnet_holder.stl</a></td><td>43 × 24 × 44</td><td class="n">1</td></tr>
+          <tr><td><a href="cad/v2/06_leg_40mm_x4.stl">06_leg_40mm_x4.stl</a></td><td>36 × 36 × 144</td><td class="n">4</td></tr>
+          <tr><td><a href="cad/v2/07_leg_50mm_x4.stl">07_leg_50mm_x4.stl</a></td><td>36 × 36 × 154</td><td class="n">4 (optional)</td></tr>
+          <tr><td><a href="cad/v2/08_platform_sheet.stl">08_platform_sheet.stl</a></td><td>150 × 262 × 3.2</td><td class="n">1 (H2S)</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="small"><a href="cad/v2/README.md">V2 notes</a>: assembly order, key heights and the change log.</p>
+    </details>
+
+    <details>
+      <summary>V2 full assembly (parts placed in position, with reference servos, horns and magnet)</summary>
+      <p class="small">Import these into Onshape or any CAD tool and they line up. <b>A</b> files are printed parts; <b>R</b> files are reference models of the bought parts, not for printing.</p>
+      <ul class="small">
+        <li><a href="cad/assembly/ALL_assembly_combined.stl">ALL_assembly_combined.stl</a>: everything in one file</li>
+        <li><a href="cad/assembly/A01_track.stl">A01_track</a>, <a href="cad/assembly/A02_cart.stl">A02_cart</a>, <a href="cad/assembly/A03_gear.stl">A03_gear</a>, <a href="cad/assembly/A04_head_bracket.stl">A04_head_bracket</a>, <a href="cad/assembly/A05_magnet_holder.stl">A05_magnet_holder</a>, <a href="cad/assembly/A06_leg_40mm_1.stl">A06_leg 1</a>, <a href="cad/assembly/A06_leg_40mm_2.stl">2</a>, <a href="cad/assembly/A06_leg_40mm_3.stl">3</a>, <a href="cad/assembly/A06_leg_40mm_4.stl">4</a>, <a href="cad/assembly/A07_platform_sheet.stl">A07_platform_sheet</a></li>
+        <li><a href="cad/assembly/R01_drive_servo.stl">R01_drive_servo</a>, <a href="cad/assembly/R02_steering_servo.stl">R02_steering_servo</a>, <a href="cad/assembly/R03_continuous_servo.stl">R03_continuous_servo</a>, <a href="cad/assembly/R04_drive_horn.stl">R04_drive_horn</a>, <a href="cad/assembly/R05_steering_horn.stl">R05_steering_horn</a>, <a href="cad/assembly/R06_continuous_horn.stl">R06_continuous_horn</a>, <a href="cad/assembly/R07_magnet.stl">R07_magnet</a></li>
+        <li><a href="cad/assembly/README.md">Assembly notes</a></li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>V1 parts (first design, not built)</summary>
+      <ul class="small">
+        <li><a href="cad/v1/01_base_rail_rack.stl">01_base_rail_rack</a>, <a href="cad/v1/02_carriage.stl">02_carriage</a>, <a href="cad/v1/03_pinion_m1_z40.stl">03_pinion_m1_z40</a>, <a href="cad/v1/04_yaw_hub.stl">04_yaw_hub</a>, <a href="cad/v1/05_head_bracket.stl">05_head_bracket</a></li>
+        <li><a href="cad/v1/06_magnet_holder.stl">06_magnet_holder</a>, <a href="cad/v1/07_magnet_cup.stl">07_magnet_cup</a>, <a href="cad/v1/08_bridge_frame.stl">08_bridge_frame</a>, <a href="cad/v1/09_bridge_leg_x4.stl">09_bridge_leg_x4</a>, <a href="cad/v1/10_spacer_10mm_x8.stl">10_spacer_10mm_x8</a></li>
+        <li><a href="cad/v1/README.md">V1 notes</a></li>
+      </ul>
+    </details>
+
+    <h3>Code</h3>
+    <div class="grid3">
+      <div class="card">
+        <b>Arduino control</b>
+        <p class="small">Serial commands: <code>x</code> (mm), <code>yaw</code> (°), <code>spin</code> (speed), <code>xs</code>, <code>ys</code>, <code>stop</code>, <code>jog</code>, <code>follow</code>, <code>trim</code>, <code>home</code>, <code>status</code>, <code>help</code>.</p>
+        <a href="code/magnet_stage/magnet_stage.ino">magnet_stage.ino</a>
+      </div>
+      <div class="card">
+        <b>Simulator</b>
+        <p class="small">One HTML file, runs in any browser. The physics core is also available as a separate file.</p>
+        <a href="simulator.html">simulator.html</a> · <a href="code/sim_core.js">sim_core.js</a>
+      </div>
+      <div class="card">
+        <b>CAD generators (Python)</b>
+        <p class="small">Each script writes all STL files for its version.</p>
+        <a href="cad/source/make_stage.py">make_stage.py</a> (V1) · <a href="cad/source/make_stage_v2.py">make_stage_v2.py</a> · <a href="cad/source/make_positioned.py">make_positioned.py</a>
+      </div>
+    </div>
+
+    <details>
+      <summary>Development gallery: sketches, slicer and software screenshots</summary>
+      <div class="grid2">
+        <figure><img src="assets/img/dev/concept-sketch.jpg" width="1098" height="670" loading="lazy" alt="Hand sketch of the stage concept"><figcaption>Our hand sketch that became V2.</figcaption></figure>
+        <figure><img src="assets/img/dev/slicer-cart-supports.jpg" width="796" height="589" loading="lazy" alt="Bambu Studio slicer showing the cart from below"><figcaption>Checking cart overhangs in the slicer.</figcaption></figure>
+        <figure><img src="assets/img/dev/arduino-ide.jpg" width="1400" height="843" loading="lazy" alt="Arduino IDE with the control program"><figcaption>Control program in the Arduino IDE.</figcaption></figure>
+        <figure><img src="assets/img/dev/wokwi-servo-library.jpg" width="1014" height="652" loading="lazy" alt="Wokwi online simulator, adding the Servo library"><figcaption>Testing in Wokwi before the hardware arrived.</figcaption></figure>
+        <figure><img src="assets/img/dev/wokwi-simulation.jpg" width="996" height="892" loading="lazy" alt="Wokwi simulation with three servos on an Arduino Uno"><figcaption>Three servos in the Wokwi simulation.</figcaption></figure>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about">
+  <div class="wrap">
+    <h2>Team, AI use &amp; References</h2>
+
+    <h3>Team contributions</h3>
+    <div class="pending small"><b>To fill in:</b> who did what. Edit this table in <code>index.html</code>.</div>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th>Task</th><th>Winry Xiaoyi Cigna</th><th>Reagan</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Task">CAD and design revisions</td><td data-l="Winry">—</td><td data-l="Reagan">—</td></tr>
+        <tr><td data-l="Task">Printing and assembly</td><td data-l="Winry">—</td><td data-l="Reagan">—</td></tr>
+        <tr><td data-l="Task">Arduino control</td><td data-l="Winry">—</td><td data-l="Reagan">—</td></tr>
+        <tr><td data-l="Task">Simulator and model refinement</td><td data-l="Winry">—</td><td data-l="Reagan">—</td></tr>
+        <tr><td data-l="Task">Robot sample and experiments</td><td data-l="Winry">—</td><td data-l="Reagan">—</td></tr>
+        <tr><td data-l="Task">Website and presentation</td><td data-l="Winry">—</td><td data-l="Reagan">—</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>AI use statement</h3>
+    <p>We used Claude (Anthropic) as a design and coding assistant. It wrote the Python scripts that generate the STL files, the Arduino program, the simulator code, the three diagrams marked <span class="tag">AI-generated diagram</span>, the CAD renders and a first draft of this website. We supplied the requirements, the measured servo, horn and magnet data, our sketch, and photos of every print problem. We printed, assembled and tested all hardware ourselves, and checked the simulator against the published data in Hu et al. (2018).</p>
+    <details>
+      <summary>Reflection <span class="tag">draft: rewrite in your own words</span></summary>
+      <p>AI was fastest for parametric CAD and code, where we could change one number and rebuild. It was not reliable on its own for fit: the first horn pockets had sharp corners and the first servo pockets ignored the cables. Those problems only showed up when we printed real parts and measured real hardware, and each fix came from our photos and measurements. The simulator matched the paper for the large bends but not the small ones, which reminded us to treat model output as a prediction to test, not a result.</p>
+    </details>
+
+    <h3>References</h3>
+    <ol class="small">
+      <li>W. Hu, G. Z. Lum, M. Mastrangeli, M. Sitti, "Small-scale soft-bodied robot with multimodal locomotion," <i>Nature</i> 554, 81–85 (2018). <a href="https://doi.org/10.1038/nature25443">doi:10.1038/nature25443</a></li>
+      <li>ME 491/696 lecture notes, Fall 2026: mechanics (Lec. 3–5), materials and fabrication (Lec. 5–6), actuation (Lec. 7–9), scaling laws, locomotion and control.</li>
+      <li>three.js r128, <a href="https://threejs.org">threejs.org</a> (3D view in the simulator).</li>
+      <li>Arduino Servo library, <a href="https://www.arduino.cc/reference/en/libraries/servo/">arduino.cc</a>; Wokwi simulator, <a href="https://wokwi.com">wokwi.com</a>.</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">ME 491/696 Final Project · University of Hawaiʻi at Mānoa · December 2026</div>
+</footer>
+</body>
+</html>
