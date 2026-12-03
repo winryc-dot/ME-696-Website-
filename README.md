@@ -18,9 +18,9 @@ A 3-servo stage that slides, steers and spins a 19.05 mm N52 magnet under a prin
 |---|---|
 | `index.html` | The project website (all 5 required sections) |
 | `simulator.html` | Interactive simulator (single file; the 3D view loads three.js from cdnjs) |
-| `cad/v2/` | V2 STL parts as built (mm) |
+| `cad/v2/` | V2 STL parts, current version as built (mm) |
 | `cad/assembly/` | V2 parts placed in position, plus reference servo, horn and magnet models |
-| `cad/v1/` | V1 STL parts (first design, not built) |
+| `cad/concept/` | Early concept CAD (not printed) |
 | `cad/*.zip` | The same three sets, zipped |
 | `cad/source/` | Python scripts that generate the STLs |
 | `code/magnet_stage/magnet_stage.ino` | Arduino Uno control program |

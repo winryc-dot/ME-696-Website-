@@ -104,15 +104,20 @@
       </div>
     </div>
 
-    <h3>Why V2: from the first design to the one we built</h3>
+    <h3>How the design changed: concept → V1 → V2</h3>
+    <ol>
+      <li><b>Concept CAD (not printed).</b> A carriage on a rail, a separate yaw hub, a magnet cup and a bridge frame on legs and spacers: 10 parts and many screws. Too complex, so we dropped it.</li>
+      <li><b>V1, first print.</b> From our hand sketch we cut it down to 8 parts. Each servo horn fits straight into a printed pocket in the gear, head bracket and magnet holder, so there are no extra hubs. Test-fitting the print showed the servos could not go in with their cables attached, and the horns did not seat.</li>
+      <li><b>V2, current.</b> Same layout, with a side-slide steering pedestal, an open-top bracket slot, horn pockets with the real R10.5&nbsp;mm fillet, and screw holes over each horn's center. See <a href="#revisions">Problems and fixes</a>.</li>
+    </ol>
     <div class="grid2">
-      <div>
-        <p>Our first CAD (V1) had a carriage on a rail, a separate yaw hub, a magnet cup and a bridge frame on legs and spacers. It had 10 different parts and many screws. We never printed it.</p>
-        <p>For V2 we started from a hand sketch and cut it down to 8 parts. The horn on each servo fits straight into a printed pocket: the gear, the head bracket and the magnet holder. That means no extra hubs or couplers. We measured the servo and horn models so every pocket and screw hole matches the real hardware.</p>
-      </div>
-      <figure style="margin-top:0">
-        <img src="assets/img/cad/v1_assembly_iso.png" width="1200" height="900" loading="lazy" alt="Render of the V1 design: rail, carriage, yaw hub, head bracket, bridge frame on four legs.">
-        <figcaption>V1 design (not built). All V1 files are under <a href="#files">Files</a>.</figcaption>
+      <figure>
+        <img src="assets/img/cad/concept_assembly_iso.png" width="1200" height="900" loading="lazy" alt="Render of the early concept: rail, carriage, yaw hub, head bracket, bridge frame on four legs.">
+        <figcaption>Concept CAD (not printed). Files are under <a href="#files">Files</a>.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/photos/printed-parts-v2.jpg" width="1024" height="768" loading="lazy" alt="The V1 first-print parts laid out on a table: track with rack, cart, gears, head bracket, magnet holder, legs and the blue platform sheet.">
+        <figcaption>V1 first print, all parts.</figcaption>
       </figure>
     </div>
 
@@ -147,7 +152,7 @@
       <div class="card">
         <b>Made by our team</b>
         <ul class="small">
-          <li>Stage concept and the V1 and V2 CAD, all 8 printed V2 parts</li>
+          <li>Stage concept, V1 and V2 CAD, and all printed parts</li>
           <li>Printing, assembly and fit fixes</li>
           <li>Arduino control program with serial commands and data logging</li>
           <li>3D simulator with a baseline and a refined model</li>
@@ -168,7 +173,7 @@
 <section id="fabrication">
   <div class="wrap">
     <h2><span class="num">2</span>Fabrication</h2>
-    <p class="lead">The robot is a cast and magnetized elastomer strip. The stage is 3D-printed PLA, screwed to off-the-shelf servos.</p>
+    <p class="lead">The robot is a cast and magnetized elastomer strip. The stage is 3D-printed PLA, screwed to off-the-shelf servos. We printed it twice: V1, then V2 after fixing what didn't fit.</p>
 
     <h3>Robot sample: fabrication and magnetization</h3>
     <figure>
@@ -188,8 +193,8 @@
         </ul>
       </div>
       <figure style="margin-top:0">
-        <img src="assets/img/photos/printed-parts-v2.jpg" width="1024" height="768" loading="lazy" alt="The V2 printed parts laid out on a table: cart, gear, head bracket, magnet holder and track.">
-        <figcaption>V2 printed parts.</figcaption>
+        <img src="assets/img/photos/stage-assembled-wiring.jpg" width="1024" height="768" loading="lazy" alt="The assembled stage connected to the Arduino and breadboard.">
+        <figcaption>Assembled stage with wiring.</figcaption>
       </figure>
     </div>
 
@@ -202,17 +207,13 @@
       <li>Put the magnet holder on the continuous servo's horn. Press the magnet into the cup.</li>
       <li>Place the four legs and the sheet over the stage.</li>
     </ol>
+    <h3 id="revisions">Problems we hit and how we fixed them</h3>
+    <p>Most of these showed up when we test-fit the servos into the V1 first print.</p>
     <div class="grid3 crop43">
-      <figure><img src="assets/img/photos/cart-top-v2.jpg" width="1024" height="768" loading="lazy" alt="Top of the V2 cart with servos installed"><figcaption>Cart from above.</figcaption></figure>
-      <figure><img src="assets/img/photos/cart-bottom-dovetail.jpg" width="576" height="768" loading="lazy" alt="Underside of the cart showing the dovetail slot"><figcaption>Dovetail slot under the cart.</figcaption></figure>
-      <figure><img src="assets/img/photos/head-bracket-v2.jpg" width="1024" height="768" loading="lazy" alt="V2 head bracket with the continuous servo and magnet holder"><figcaption>V2 head bracket.</figcaption></figure>
+      <figure><img src="assets/img/photos/cart-top-v2.jpg" width="1024" height="768" loading="lazy" alt="V1 cart from above, with a closed steering-servo pocket"><figcaption>V1 cart: closed pockets, no room for the servo cables.</figcaption></figure>
+      <figure><img src="assets/img/photos/cart-bottom-dovetail.jpg" width="576" height="768" loading="lazy" alt="Underside of the V1 cart showing the dovetail slot"><figcaption>V1 cart underside: dovetail slot.</figcaption></figure>
+      <figure><img src="assets/img/photos/head-bracket-v2.jpg" width="1024" height="768" loading="lazy" alt="V1 head bracket with a closed servo pocket"><figcaption>V1 head bracket: closed servo pocket.</figcaption></figure>
     </div>
-    <figure style="max-width:760px">
-      <img src="assets/img/photos/stage-assembled-wiring.jpg" width="1024" height="768" loading="lazy" alt="The assembled stage connected to the Arduino and breadboard.">
-      <figcaption>Assembled stage with wiring.</figcaption>
-    </figure>
-
-    <h3>Problems we hit and how we fixed them</h3>
     <div class="scroll">
     <table class="stack">
       <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
@@ -227,9 +228,9 @@
     </table>
     </div>
     <div class="grid4 crop34">
-      <figure><img src="assets/img/photos/horn-on-gear-first-print.jpg" width="475" height="595" loading="lazy" alt="First-print gear with the horn not seating"><figcaption>First gear print: horn does not seat.</figcaption></figure>
-      <figure><img src="assets/img/photos/gear-horn-pocket-first-print.jpg" width="586" height="685" loading="lazy" alt="Close-up of the sharp-cornered horn pocket"><figcaption>Sharp pocket corners (before the fillet).</figcaption></figure>
-      <figure><img src="assets/img/photos/continuous-servo-in-bracket-first-print.jpg" width="357" height="519" loading="lazy" alt="Continuous servo in the first head bracket"><figcaption>First head bracket: closed pocket.</figcaption></figure>
+      <figure><img src="assets/img/photos/horn-on-gear-first-print.jpg" width="475" height="595" loading="lazy" alt="First-print gear with the horn not seating"><figcaption>V1 gear: horn does not seat.</figcaption></figure>
+      <figure><img src="assets/img/photos/gear-horn-pocket-first-print.jpg" width="586" height="685" loading="lazy" alt="Close-up of the sharp-cornered horn pocket"><figcaption>V1 pocket: sharp corners, no fillet.</figcaption></figure>
+      <figure><img src="assets/img/photos/continuous-servo-in-bracket-first-print.jpg" width="357" height="519" loading="lazy" alt="Continuous servo in the first head bracket"><figcaption>V1 head bracket: servo won't drop in.</figcaption></figure>
       <figure><img src="assets/img/photos/bracket-wire-clearance-issue.jpg" width="238" height="317" loading="lazy" alt="Servo cable blocked by the bracket wall"><figcaption>Cable blocked by the wall.</figcaption></figure>
       <figure><img src="assets/img/photos/drive-servo-in-cart.jpg" width="388" height="480" loading="lazy" alt="Drive servo mounted in the cart"><figcaption>Drive servo in the cart.</figcaption></figure>
       <figure><img src="assets/img/photos/continuous-servo-injora.jpg" width="562" height="750" loading="lazy" alt="INJORA continuous rotation servo"><figcaption>The INJORA continuous servo.</figcaption></figure>
@@ -396,11 +397,11 @@
     <p>
       <a class="btn" href="cad/ME696_stage_V2_STL.zip">V2 parts (.zip, 0.7 MB)</a>
       <a class="btn alt" href="cad/ME696_stage_V2_assembly_positioned.zip">V2 full assembly (.zip, 2.6 MB)</a>
-      <a class="btn alt" href="cad/ME696_stage_V1_STL.zip">V1 parts (.zip, 0.6 MB)</a>
+      <a class="btn alt" href="cad/ME696_stage_concept_STL.zip">Concept CAD (.zip, 0.6 MB)</a>
     </p>
 
     <details open>
-      <summary>V2 parts (built)</summary>
+      <summary>V2 parts (current, built)</summary>
       <div class="scroll">
       <table>
         <thead><tr><th>File</th><th>Size (mm)</th><th class="n">Print</th></tr></thead>
@@ -431,11 +432,11 @@
     </details>
 
     <details>
-      <summary>V1 parts (first design, not built)</summary>
+      <summary>Concept CAD (early design, not printed)</summary>
       <ul class="small">
-        <li><a href="cad/v1/01_base_rail_rack.stl">01_base_rail_rack</a>, <a href="cad/v1/02_carriage.stl">02_carriage</a>, <a href="cad/v1/03_pinion_m1_z40.stl">03_pinion_m1_z40</a>, <a href="cad/v1/04_yaw_hub.stl">04_yaw_hub</a>, <a href="cad/v1/05_head_bracket.stl">05_head_bracket</a></li>
-        <li><a href="cad/v1/06_magnet_holder.stl">06_magnet_holder</a>, <a href="cad/v1/07_magnet_cup.stl">07_magnet_cup</a>, <a href="cad/v1/08_bridge_frame.stl">08_bridge_frame</a>, <a href="cad/v1/09_bridge_leg_x4.stl">09_bridge_leg_x4</a>, <a href="cad/v1/10_spacer_10mm_x8.stl">10_spacer_10mm_x8</a></li>
-        <li><a href="cad/v1/README.md">V1 notes</a></li>
+        <li><a href="cad/concept/01_base_rail_rack.stl">01_base_rail_rack</a>, <a href="cad/concept/02_carriage.stl">02_carriage</a>, <a href="cad/concept/03_pinion_m1_z40.stl">03_pinion_m1_z40</a>, <a href="cad/concept/04_yaw_hub.stl">04_yaw_hub</a>, <a href="cad/concept/05_head_bracket.stl">05_head_bracket</a></li>
+        <li><a href="cad/concept/06_magnet_holder.stl">06_magnet_holder</a>, <a href="cad/concept/07_magnet_cup.stl">07_magnet_cup</a>, <a href="cad/concept/08_bridge_frame.stl">08_bridge_frame</a>, <a href="cad/concept/09_bridge_leg_x4.stl">09_bridge_leg_x4</a>, <a href="cad/concept/10_spacer_10mm_x8.stl">10_spacer_10mm_x8</a></li>
+        <li><a href="cad/concept/README.md">Concept notes</a></li>
       </ul>
     </details>
 
@@ -454,7 +455,7 @@
       <div class="card">
         <b>CAD generators (Python)</b>
         <p class="small">Each script writes all STL files for its version.</p>
-        <a href="cad/source/make_stage.py">make_stage.py</a> (V1) · <a href="cad/source/make_stage_v2.py">make_stage_v2.py</a> · <a href="cad/source/make_positioned.py">make_positioned.py</a>
+        <a href="cad/source/make_stage.py">make_stage.py</a> (concept) · <a href="cad/source/make_stage_v2.py">make_stage_v2.py</a> · <a href="cad/source/make_positioned.py">make_positioned.py</a>
       </div>
     </div>
 
