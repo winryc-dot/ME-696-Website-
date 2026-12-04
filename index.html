@@ -20,10 +20,10 @@
     <div class="hero">
       <figure style="margin:0">
         <img src="assets/img/photos/stage-assembled-side.jpg" width="1024" height="768" alt="The assembled 3D-printed magnet stage: a yellow track with a gear-driven cart, a head bracket holding a servo and the magnet holder, under a printed platform on four legs.">
-        <figcaption>The built stage (V2). The robot sits on the top sheet; the magnet moves underneath it.</figcaption>
+        <figcaption>The built stage (V2, after the V1 first print). The robot sits on the top sheet, 40&nbsp;mm above the magnet.</figcaption>
       </figure>
       <div>
-        <p class="lead">We built a desktop stage that moves a 19&nbsp;mm N52 magnet under a sheet. Three servos slide, steer and spin the magnet, so its field bends and rolls a magnetic soft robot sitting on top. We also wrote a simulator that predicts the robot's shape and motion, and we test it against the real robot.</p>
+        <p class="lead">We built a desktop stage that moves a 19&nbsp;mm N52 magnet under a sheet. We printed a V1 first, found what didn't fit, and rebuilt it as V2. Three servos slide, steer and spin the magnet, so its field bends and rolls a magnetic soft robot sitting on top. We also wrote a simulator that predicts the robot's shape and motion, and we test it against the real robot.</p>
         <div class="stats">
           <div class="stat"><b>3 servos</b><span>slide · steer · spin</span></div>
           <div class="stat"><b>±38 mm</b><span>cart travel on the rack</span></div>
@@ -69,7 +69,7 @@
       <li>Use parts we already had: two printers, three DS3225-size servos, an Arduino Uno and M3 screws.</li>
     </ul>
 
-    <h3>The V2 assembly (what we built)</h3>
+    <h3>The V2 assembly (built after the V1 first print)</h3>
     <div class="grid2">
       <figure>
         <img src="assets/img/cad/v2_assembly_iso.png" width="1200" height="900" loading="lazy" alt="Isometric render of the V2 stage without legs and sheet: track with rack, cart with drive servo and gear, steering servo, head bracket, continuous servo and magnet holder with the cube magnet.">
@@ -85,14 +85,14 @@
       <figcaption>End view: track 135&nbsp;mm wide, 40&nbsp;mm from the magnet center to the robot.</figcaption>
     </figure>
 
-    <h3>Parts, with basic dimensions</h3>
+    <h3>V2 parts, with basic dimensions</h3>
     <div class="grid4">
       <figure><img src="assets/img/cad/v2_01_track_rail_rack.png" width="750" height="600" loading="lazy" alt="Track with dovetail rail and rack"><figcaption><b>01 Track, rail and rack</b><br>200 × 135 × 28 mm</figcaption></figure>
       <figure><img src="assets/img/cad/v2_02_cart.png" width="750" height="600" loading="lazy" alt="Cart with servo pockets and dovetail slot"><figcaption><b>02 Cart</b><br>119 × 107 × 24 mm</figcaption></figure>
       <figure><img src="assets/img/cad/v2_03_gear_m1_z64.png" width="750" height="600" loading="lazy" alt="64-tooth spur gear with horn pocket"><figcaption><b>03 Gear</b>, module 1, 64 teeth<br>Ø66 × 6 mm</figcaption></figure>
       <figure><img src="assets/img/cad/v2_04_head_bracket.png" width="750" height="600" loading="lazy" alt="L-shaped head bracket with open-top servo slot"><figcaption><b>04 Head bracket</b><br>62 × 70 × 55 mm</figcaption></figure>
       <figure><img src="assets/img/cad/v2_05_magnet_holder.png" width="750" height="600" loading="lazy" alt="Magnet holder with horn pocket and magnet cup"><figcaption><b>05 Magnet holder</b><br>43 × 24 × 44 mm</figcaption></figure>
-      <figure><img src="assets/img/cad/v2_06_leg_40mm.png" width="750" height="600" loading="lazy" alt="Platform leg"><figcaption><b>06 Legs</b> (×4)<br>36 × 36 × 144 mm (40 mm gap)</figcaption></figure>
+      <figure><img src="assets/img/cad/v2_06_leg_40mm.png" width="750" height="600" loading="lazy" alt="Platform leg"><figcaption><b>06 Legs</b> (×4)<br>36 × 36 × 144 mm, 40 mm gap (the only legs we used)</figcaption></figure>
       <figure><img src="assets/img/cad/v2_08_platform_sheet.png" width="750" height="600" loading="lazy" alt="Thin platform sheet with ruler ticks"><figcaption><b>08 Platform sheet</b><br>150 × 262 × 3.2 mm</figcaption></figure>
       <div class="card small">
         <b>Key numbers</b><br>
@@ -132,7 +132,7 @@
         <tr><td data-l="Item">Controller</td><td data-l="Spec">Arduino Uno, breadboard, jumper wires</td><td data-l="Qty" class="n">1</td><td data-l="Source">Bought</td></tr>
         <tr><td data-l="Item">Power</td><td data-l="Spec">Bench power supply, 6.0 V, 3 A limit, ground shared with the Uno</td><td data-l="Qty" class="n">1</td><td data-l="Source">Lab</td></tr>
         <tr><td data-l="Item">Screws</td><td data-l="Spec">M3, various lengths</td><td data-l="Qty" class="n">~16</td><td data-l="Source">Bought</td></tr>
-        <tr><td data-l="Item">Printed parts</td><td data-l="Spec">PLA, 8 part types (below)</td><td data-l="Qty" class="n">12</td><td data-l="Source">Made by us</td></tr>
+        <tr><td data-l="Item">Printed parts</td><td data-l="Spec">PLA. V1: all 10 pieces (track, cart, gear, head bracket, magnet holder, four 40 mm legs, sheet). V2: reprinted the cart, gear, head bracket and magnet holder.</td><td data-l="Qty" class="n">10 + 4</td><td data-l="Source">Made by us</td></tr>
         <tr><td data-l="Item">Soft robot sample</td><td data-l="Spec">Magnetic elastomer strip, ≈3.7 × 1.5 × 0.185 mm (Hu et al. 2018 geometry)</td><td data-l="Qty" class="n">1</td><td data-l="Source"><span class="tag">confirm</span></td></tr>
       </tbody>
     </table>
@@ -189,7 +189,8 @@
           <li>Bambu X1 Carbon: track, cart, gear, head bracket, magnet holder and legs.</li>
           <li>Bambu H2S: the 150 × 262&nbsp;mm platform sheet, which is too large for the X1C bed. We printed it instead of using glass.</li>
           <li>No supports. The parts were reshaped (45° chamfers, longer feet) so only short bridges are left.</li>
-          <li>Print one gear and four 40&nbsp;mm legs.</li>
+          <li>We printed every part once as <b>V1</b>. After test-fitting the servos we reprinted the cart, gear, head bracket and magnet holder as <b>V2</b>. The track, legs and sheet were kept.</li>
+          <li>One gear and four 40&nbsp;mm legs. We only built the 40&nbsp;mm magnet-to-robot gap.</li>
         </ul>
       </div>
       <figure style="margin-top:0">
@@ -198,7 +199,7 @@
       </figure>
     </div>
 
-    <h3>Building the stage</h3>
+    <h3>Building the stage (V2)</h3>
     <ol>
       <li>Screw the drive servo upside down into the cart. Press its horn into the gear pocket and screw it on.</li>
       <li>Slide the cart onto the dovetail rail so the gear meshes with the rack.</li>
@@ -411,13 +412,17 @@
           <tr><td><a href="cad/v2/03_gear_m1_z64.stl">03_gear_m1_z64.stl</a></td><td>Ø66 × 6</td><td class="n">1</td></tr>
           <tr><td><a href="cad/v2/04_head_bracket.stl">04_head_bracket.stl</a></td><td>62 × 70 × 55</td><td class="n">1</td></tr>
           <tr><td><a href="cad/v2/05_magnet_holder.stl">05_magnet_holder.stl</a></td><td>43 × 24 × 44</td><td class="n">1</td></tr>
-          <tr><td><a href="cad/v2/06_leg_40mm_x4.stl">06_leg_40mm_x4.stl</a></td><td>36 × 36 × 144</td><td class="n">4</td></tr>
-          <tr><td><a href="cad/v2/07_leg_50mm_x4.stl">07_leg_50mm_x4.stl</a></td><td>36 × 36 × 154</td><td class="n">Not used (50 mm gap option)</td></tr>
+          <tr><td><a href="cad/v2/06_leg_40mm_x4.stl">06_leg_40mm_x4.stl</a></td><td>36 × 36 × 144 (40 mm gap)</td><td class="n">4</td></tr>
           <tr><td><a href="cad/v2/08_platform_sheet.stl">08_platform_sheet.stl</a></td><td>150 × 262 × 3.2</td><td class="n">1 (H2S)</td></tr>
         </tbody>
       </table>
       </div>
       <p class="small"><a href="cad/v2/README.md">V2 notes</a>: assembly order, key heights and the change log.</p>
+    </details>
+
+    <details>
+      <summary>V1 parts (first print)</summary>
+      <p class="small">We revised the V1 files directly into V2, so the V1 STLs were replaced. V1 had the same track, legs and sheet as V2. Its cart, gear, head bracket and magnet holder had closed servo pockets, horn pockets without the R10.5&nbsp;mm fillet, and no center screw holes. The V1 print is shown in the <a href="#revisions">Fabrication photos</a>.</p>
     </details>
 
     <details>
@@ -491,7 +496,7 @@
       </tbody>
     </table>
     </div>
-    <p class="small">The refined simulator model (spatially varying field and gradient force) is the ME&nbsp;696 graduate-level contribution, done by Winry.</p>
+    
 
     <h3>AI use statement</h3>
     <p>We used Claude (Anthropic) as a design and coding assistant. It wrote the Python scripts that generate the STL files, the Arduino program, the simulator code, the three diagrams marked <span class="tag">AI-generated diagram</span>, the CAD renders and a first draft of this website. We supplied the requirements, the measured servo, horn and magnet data, our sketch, and photos of every print problem. We printed, assembled and tested all hardware ourselves, and checked the simulator against the published data in Hu et al. (2018).</p>
