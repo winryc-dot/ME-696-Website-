@@ -16,7 +16,7 @@
   <div class="wrap">
     <p class="mut small" style="margin:0 0 6px">ME 491/696 · Miniature Mobile Bio-inspired Soft Robotics · University of Hawaiʻi at Mānoa · Fall 2026 · Topic 1</p>
     <h1>A moving permanent magnet that makes a 2&nbsp;mm soft robot walk and roll</h1>
-    <p class="team">Team: <b>Winry Xiaoyi Cigna</b> and <b>Reagan Chinen</b> 
+    <p class="team">Team: <b>Winry Xiaoyi Cigna</b> and <b>Reagan <span class="tag">last name</span></b></p>
     <div class="hero">
       <figure style="margin:0">
         <img src="assets/img/photos/stage-assembled-side.jpg" width="1024" height="768" alt="The assembled 3D-printed magnet stage: a yellow track with a gear-driven cart, a head bracket holding a servo and the magnet holder, under a printed platform on four legs.">
@@ -65,7 +65,7 @@
       <li><b>Spin</b> the magnet about a horizontal axis, so the field direction rotates and the robot rolls.</li>
       <li><b>Slide</b> the magnet along a straight track, so it can stay under the robot as the robot moves.</li>
       <li><b>Steer</b> (yaw) the spin axis, so the robot can change direction.</li>
-      <li>Keep the robot 40 or 50&nbsp;mm above the magnet, with a field of about 25 or 12.5&nbsp;mT there.</li>
+      <li>Keep the robot 40&nbsp;mm above the magnet, where the field is about 25&nbsp;mT.</li>
       <li>Use parts we already had: two printers, three DS3225-size servos, an Arduino Uno and M3 screws.</li>
     </ul>
 
@@ -76,8 +76,8 @@
         <figcaption>V2 assembly, legs and sheet hidden.</figcaption>
       </figure>
       <figure>
-        <img src="assets/img/cad/v2_assembly_side.png" width="1350" height="840" loading="lazy" alt="Side view with dimensions: track length 200 mm, magnet center 104.1 mm above the table, robot surface at 144.1 mm (154.1 mm with 50 mm legs).">
-        <figcaption>Side view: magnet center 104.1&nbsp;mm, robot surface 144.1&nbsp;mm (154.1&nbsp;mm with the 50&nbsp;mm legs).</figcaption>
+        <img src="assets/img/cad/v2_assembly_side.png" width="1350" height="840" loading="lazy" alt="Side view with dimensions: track length 200 mm, magnet center 104.1 mm above the table, robot surface at 144.1 mm.">
+        <figcaption>Side view: magnet center 104.1&nbsp;mm, robot surface 144.1&nbsp;mm with the 40&nbsp;mm legs we use.</figcaption>
       </figure>
     </div>
     <figure style="max-width:760px">
@@ -92,7 +92,7 @@
       <figure><img src="assets/img/cad/v2_03_gear_m1_z64.png" width="750" height="600" loading="lazy" alt="64-tooth spur gear with horn pocket"><figcaption><b>03 Gear</b>, module 1, 64 teeth<br>Ø66 × 6 mm</figcaption></figure>
       <figure><img src="assets/img/cad/v2_04_head_bracket.png" width="750" height="600" loading="lazy" alt="L-shaped head bracket with open-top servo slot"><figcaption><b>04 Head bracket</b><br>62 × 70 × 55 mm</figcaption></figure>
       <figure><img src="assets/img/cad/v2_05_magnet_holder.png" width="750" height="600" loading="lazy" alt="Magnet holder with horn pocket and magnet cup"><figcaption><b>05 Magnet holder</b><br>43 × 24 × 44 mm</figcaption></figure>
-      <figure><img src="assets/img/cad/v2_06_leg_40mm.png" width="750" height="600" loading="lazy" alt="Platform leg"><figcaption><b>06 / 07 Legs</b> (×4)<br>36 × 36 × 144 mm (40 mm gap) or 154 mm (50 mm gap)</figcaption></figure>
+      <figure><img src="assets/img/cad/v2_06_leg_40mm.png" width="750" height="600" loading="lazy" alt="Platform leg"><figcaption><b>06 Legs</b> (×4)<br>36 × 36 × 144 mm (40 mm gap)</figcaption></figure>
       <figure><img src="assets/img/cad/v2_08_platform_sheet.png" width="750" height="600" loading="lazy" alt="Thin platform sheet with ruler ticks"><figcaption><b>08 Platform sheet</b><br>150 × 262 × 3.2 mm</figcaption></figure>
       <div class="card small">
         <b>Key numbers</b><br>
@@ -189,7 +189,7 @@
           <li>Bambu X1 Carbon: track, cart, gear, head bracket, magnet holder and legs.</li>
           <li>Bambu H2S: the 150 × 262&nbsp;mm platform sheet, which is too large for the X1C bed. We printed it instead of using glass.</li>
           <li>No supports. The parts were reshaped (45° chamfers, longer feet) so only short bridges are left.</li>
-          <li>Print only one gear. Print 4 legs at the height you want (40 or 50&nbsp;mm gap).</li>
+          <li>Print one gear and four 40&nbsp;mm legs.</li>
         </ul>
       </div>
       <figure style="margin-top:0">
@@ -303,7 +303,7 @@
           <tr><td>Young's modulus E</td><td class="n">84.5 kPa</td><td>Hu SI (to verify)</td></tr>
           <tr><td>Magnetization M</td><td class="n">62 kA/m</td><td>Hu SI (to verify)</td></tr>
           <tr><td>Magnet moment m</td><td class="n">8.1 A·m²</td><td>N52, 19.05 mm cube</td></tr>
-          <tr><td>Magnet–robot gap</td><td class="n">40 or 50 mm</td><td>Our stage</td></tr>
+          <tr><td>Magnet–robot gap</td><td class="n">40 mm</td><td>Our stage</td></tr>
           <tr><td>Friction μ, contact stiffness K<sub>c</sub></td><td class="n">0.6, 4000 µN/mm</td><td>Assumed</td></tr>
           <tr><td>Segments</td><td class="n">30</td><td>Chosen</td></tr>
         </tbody>
@@ -345,7 +345,7 @@
       <tbody>
         <tr><td data-l="#">A</td><td data-l="Condition">Static shape vs. magnet angle (0°, 45°, 90°, 135°, 180°), 40 mm gap</td><td data-l="Measure">Bend angle from side-view photos</td><td data-l="Status">To do</td></tr>
         <tr><td data-l="#">B</td><td data-l="Condition">Rolling, 40 mm gap, 10 magnet turns</td><td data-l="Measure">Distance per turn (mm/rev) from the ruler on the sheet</td><td data-l="Status">To do</td></tr>
-        <tr><td data-l="#">C</td><td data-l="Condition">Rolling, 50 mm gap (50 mm legs), 10 turns</td><td data-l="Measure">Distance per turn (mm/rev)</td><td data-l="Status">To do</td></tr>
+        <tr><td data-l="#">C</td><td data-l="Condition">Steered rolling, 40 mm gap: roll, turn the steering yaw 45°, keep rolling</td><td data-l="Measure">Change in heading (°) and path, from the top-view video</td><td data-l="Status">To do</td></tr>
         <tr><td data-l="#">D</td><td data-l="Condition">1.85 mm printed step</td><td data-l="Measure">Crosses or stuck; turns needed</td><td data-l="Status">To do</td></tr>
       </tbody>
     </table>
@@ -378,12 +378,12 @@
       <tbody>
         <tr><td>A: bend angle at 90°</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
         <tr><td>B: rolling, 40 mm (mm/rev)</td><td class="n">—</td><td class="n">≈5.9</td><td class="n">≈2.9</td><td class="n">—</td><td class="n">—</td></tr>
-        <tr><td>C: rolling, 50 mm (mm/rev)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+        <tr><td>C: steered rolling, heading change (°)</td><td class="n">—</td><td class="n">45*</td><td class="n">45*</td><td class="n">—</td><td class="n">—</td></tr>
         <tr><td>D: 1.85 mm step</td><td class="n">—</td><td class="n">—</td><td class="n">Stuck</td><td class="n">—</td><td class="n">—</td></tr>
       </tbody>
     </table>
     </div>
-    <p class="small mut">Error = (model − measured) / measured. A 1-in-1 match is not expected; the point is to see which model is closer and why.</p>
+    <p class="small mut">Error = (model − measured) / measured. A 1-in-1 match is not expected; the point is to see which model is closer and why.<br>* The simulator is 2D, so for steering it assumes the robot rolls in the plane the field turns in: its heading changes by the steering yaw angle.</p>
   </div>
 </section>
 
@@ -412,7 +412,7 @@
           <tr><td><a href="cad/v2/04_head_bracket.stl">04_head_bracket.stl</a></td><td>62 × 70 × 55</td><td class="n">1</td></tr>
           <tr><td><a href="cad/v2/05_magnet_holder.stl">05_magnet_holder.stl</a></td><td>43 × 24 × 44</td><td class="n">1</td></tr>
           <tr><td><a href="cad/v2/06_leg_40mm_x4.stl">06_leg_40mm_x4.stl</a></td><td>36 × 36 × 144</td><td class="n">4</td></tr>
-          <tr><td><a href="cad/v2/07_leg_50mm_x4.stl">07_leg_50mm_x4.stl</a></td><td>36 × 36 × 154</td><td class="n">4 (optional)</td></tr>
+          <tr><td><a href="cad/v2/07_leg_50mm_x4.stl">07_leg_50mm_x4.stl</a></td><td>36 × 36 × 154</td><td class="n">Not used (50 mm gap option)</td></tr>
           <tr><td><a href="cad/v2/08_platform_sheet.stl">08_platform_sheet.stl</a></td><td>150 × 262 × 3.2</td><td class="n">1 (H2S)</td></tr>
         </tbody>
       </table>
@@ -478,20 +478,20 @@
     <h2>Team, AI use &amp; References</h2>
 
     <h3>Team contributions</h3>
-    <div class="pending small"><b>To fill in:</b> who did what. Edit this table in <code>index.html</code>.</div>
     <div class="scroll">
     <table class="stack">
       <thead><tr><th>Task</th><th>Winry Xiaoyi Cigna</th><th>Reagan</th></tr></thead>
       <tbody>
-        <tr><td data-l="Task">CAD and design revisions</td><td data-l="Winry">—</td><td data-l="Reagan">—</td></tr>
-        <tr><td data-l="Task">Printing and assembly</td><td data-l="Winry">—</td><td data-l="Reagan">—</td></tr>
-        <tr><td data-l="Task">Arduino control</td><td data-l="Winry">—</td><td data-l="Reagan">—</td></tr>
-        <tr><td data-l="Task">Simulator and model refinement</td><td data-l="Winry">—</td><td data-l="Reagan">—</td></tr>
-        <tr><td data-l="Task">Robot sample and experiments</td><td data-l="Winry">—</td><td data-l="Reagan">—</td></tr>
-        <tr><td data-l="Task">Website and presentation</td><td data-l="Winry">—</td><td data-l="Reagan">—</td></tr>
+        <tr><td data-l="Task">CAD, design revisions and prototype testing</td><td data-l="Winry">✓</td><td data-l="Reagan">✓</td></tr>
+        <tr><td data-l="Task">Printing and assembly</td><td data-l="Winry">✓</td><td data-l="Reagan">✓</td></tr>
+        <tr><td data-l="Task">Arduino control</td><td data-l="Winry">✓</td><td data-l="Reagan">✓</td></tr>
+        <tr><td data-l="Task">Simulator and model refinement</td><td data-l="Winry">✓</td><td data-l="Reagan"></td></tr>
+        <tr><td data-l="Task">Physical testing and experiments</td><td data-l="Winry"></td><td data-l="Reagan">✓</td></tr>
+        <tr><td data-l="Task">Website and presentation</td><td data-l="Winry">✓</td><td data-l="Reagan">✓</td></tr>
       </tbody>
     </table>
     </div>
+    <p class="small">The refined simulator model (spatially varying field and gradient force) is the ME&nbsp;696 graduate-level contribution, done by Winry.</p>
 
     <h3>AI use statement</h3>
     <p>We used Claude (Anthropic) as a design and coding assistant. It wrote the Python scripts that generate the STL files, the Arduino program, the simulator code, the three diagrams marked <span class="tag">AI-generated diagram</span>, the CAD renders and a first draft of this website. We supplied the requirements, the measured servo, horn and magnet data, our sketch, and photos of every print problem. We printed, assembled and tested all hardware ourselves, and checked the simulator against the published data in Hu et al. (2018).</p>
