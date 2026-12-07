@@ -1,7 +1,7 @@
 # Magnetic field stage for a millimeter-scale soft robot
 
 ME 491/696 Final Project (Topic 1), University of Hawaiʻi at Mānoa, Fall 2026
-Team: Winry Xiaoyi Cigna and Reagan ____
+Team: Winry Xiaoyi Cigna and Reagan Chinen
 
 A 3-servo stage that slides, steers and spins a 19.05 mm N52 magnet under a printed sheet, so the field bends and rolls a magnetic soft robot. Also included: a 3D simulator with a baseline model and a refined model.
 
@@ -17,7 +17,7 @@ A 3-servo stage that slides, steers and spins a 19.05 mm N52 magnet under a prin
 | Path | Contents |
 |---|---|
 | `index.html` | The project website (all 5 required sections) |
-| `simulator.html` | Interactive simulator (single file; the 3D view loads three.js from cdnjs) |
+| `simulator.html` | Interactive simulator. The 3D view loads three.js from cdnjs, and its "Whole setup (CAD)" view loads the STLs in `cad/assembly/` |
 | `cad/v2/` | V2 STL parts, current version as built (mm) |
 | `cad/assembly/` | V2 parts placed in position, plus reference servo, horn and magnet models |
 | `cad/concept/` | Early concept CAD (not printed) |
@@ -25,14 +25,9 @@ A 3-servo stage that slides, steers and spins a 19.05 mm N52 magnet under a prin
 | `cad/source/` | Python scripts that generate the STLs |
 | `code/magnet_stage/magnet_stage.ino` | Arduino Uno control program |
 | `code/sim_core.js` | Simulator physics core |
+| `data/` | Measured magnetic field at five heights (CSV, one per trial) |
+| `assets/video/` | Experiment recordings: stage and sensor readout for each height |
 | `assets/` | Stylesheet, photos, CAD renders and diagrams |
 
-## Still to fill in (search `index.html` for `tag`, `pending` or `—`)
-- Reagan's last name
-- Team contributions table
-- Robot sample source (provided or made by us)
-- Experiment videos and data (Section 4) and the comparison table (Section 5)
-- AI reflection: rewrite the draft in your own words
-
-Adding a video: put the `.mp4` in `assets/video/` (keep it under about 25 MB) and add
-`<video src="assets/video/NAME.mp4" controls width="100%"></video>` in Section 4.
+## Still to add
+- Recordings of the robot itself (sheet deformation and steered rolling)

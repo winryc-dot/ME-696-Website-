@@ -156,7 +156,7 @@
           <li>Assembly and fit fixes</li>
           <li>Arduino control program with serial commands and data logging</li>
           <li>3D simulator with a baseline and a refined model</li>
-          <li>Experiments and comparison (in progress)</li>
+          <li>Field measurements at five heights and the model comparison</li>
         </ul>
       </div>
     </div>
@@ -271,7 +271,7 @@
     </div>
 
     <h3>Try it</h3>
-    <p>Use the tabs for deformation, rolling, the obstacle study and validation. Every control shows its units. Press <b>Default example</b> to load the standard case, and <b>Copy data as CSV</b> to export results. <a class="btn alt" href="simulator.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
+    <p>Use the tabs for deformation, rolling, the obstacle study and validation. Every control shows its units. <b>Default example</b> loads our Height&nbsp;1 test (44&nbsp;mm, 8.6&nbsp;rpm). <b>Whole setup (CAD)</b> shows our printed stage moving with the controls. <b>Copy data as CSV</b> exports results. <a class="btn alt" href="simulator.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
     <iframe class="sim" src="simulator.html" title="Interactive magnetic soft robot simulator" loading="lazy"></iframe>
     <p class="small mut">The 3D view loads three.js from cdnjs, so it needs an internet connection.</p>
 
@@ -332,33 +332,127 @@
 <section id="experiments">
   <div class="wrap">
     <h2><span class="num">4</span>Experiments</h2>
-    <p class="lead">We run the real robot on the stage under the same conditions as the simulator, and film each run from the side and from above.</p>
+    <p class="lead">We measured the field our stage actually makes. A 3D magnetic sensor sat above the spinning magnet at five heights, and we recorded the field it read at each one.</p>
 
-    <div class="pending"><b>In progress.</b> Recordings and measured data will be added here after testing. No values on this page are made up.</div>
+    <h3>Setup</h3>
+    <div class="grid2">
+      <ul>
+        <li><b>Sensor:</b> Infineon TLE493D-W2B6 3D Hall sensor (red evaluation board), read with Infineon's TLx493D GUI at about 1000 samples/s. It reports B<sub>x</sub>, B<sub>y</sub> and B<sub>z</sub> in mT.</li>
+        <li><b>Field source:</b> our V2 stage, with the continuous servo spinning the 19.05&nbsp;mm N52 magnet. From the data, one turn took 7.0&nbsp;s (8.6&nbsp;rpm) in every trial.</li>
+        <li><b>Recording:</b> a phone filmed the stage while the sensor readout was screen-recorded. We read B<sub>x</sub>, B<sub>y</sub>, B<sub>z</sub> off the readout 10 times a second (the display updates about twice a second).</li>
+      </ul>
+      <figure style="margin-top:0"><img src="assets/video/stage_height1_44mm.jpg" width="640" height="360" loading="lazy" alt="The red sensor board held just above the spinning magnet holder on the stage."><figcaption>The sensor board held above the magnet holder (Height 1).</figcaption></figure>
+    </div>
 
     <h3>Test conditions</h3>
+    <p>Five cases, one per sensor height. Everything else stayed the same. The last column is what the point-dipole model predicts if the height is the distance from the magnet center to the sensor.</p>
     <div class="scroll">
     <table class="stack">
-      <thead><tr><th>#</th><th>Condition</th><th>What we measure</th><th>Status</th></tr></thead>
+      <thead><tr><th>Case</th><th class="n">Height</th><th class="n">Dipole model, peak B<sub>z</sub></th><th>Recording</th></tr></thead>
       <tbody>
-        <tr><td data-l="#">A</td><td data-l="Condition">Static shape vs. magnet angle (0°, 45°, 90°, 135°, 180°), 40 mm gap</td><td data-l="Measure">Bend angle from side-view photos</td><td data-l="Status">To do</td></tr>
-        <tr><td data-l="#">B</td><td data-l="Condition">Rolling, 40 mm gap, 10 magnet turns</td><td data-l="Measure">Distance per turn (mm/rev) from the ruler on the sheet</td><td data-l="Status">To do</td></tr>
-        <tr><td data-l="#">C</td><td data-l="Condition">Steered rolling, 40 mm gap: roll, turn the steering yaw 45°, keep rolling</td><td data-l="Measure">Change in heading (°) and path, from the top-view video</td><td data-l="Status">To do</td></tr>
-        <tr><td data-l="#">D</td><td data-l="Condition">1.85 mm printed step</td><td data-l="Measure">Crosses or stuck; turns needed</td><td data-l="Status">To do</td></tr>
+        <tr><td data-l="Case">Height 1</td><td data-l="Height" class="n">44 mm</td><td data-l="Dipole Bz" class="n">19.0 mT</td><td data-l="Video">Trial 1</td></tr>
+        <tr><td data-l="Case">Height 2</td><td data-l="Height" class="n">48 mm</td><td data-l="Dipole Bz" class="n">14.6 mT</td><td data-l="Video">Trial 2</td></tr>
+        <tr><td data-l="Case">Height 3</td><td data-l="Height" class="n">52 mm</td><td data-l="Dipole Bz" class="n">11.5 mT</td><td data-l="Video">Trial 3</td></tr>
+        <tr><td data-l="Case">Height 4</td><td data-l="Height" class="n">56 mm</td><td data-l="Dipole Bz" class="n">9.2 mT</td><td data-l="Video">Trial 4</td></tr>
+        <tr><td data-l="Case">Height 5</td><td data-l="Height" class="n">60 mm</td><td data-l="Dipole Bz" class="n">7.5 mT</td><td data-l="Video">Trial 5</td></tr>
       </tbody>
     </table>
     </div>
 
     <h3>Procedure</h3>
     <ol>
-      <li>Set the supply to 6.0&nbsp;V, 3&nbsp;A limit. Connect the Uno over USB and open the Serial Monitor at 115200 baud.</li>
-      <li>Send <code>home</code>, then place the robot over the magnet.</li>
-      <li>Send <code>spin</code> with a slow speed and start both cameras. The Arduino prints a <code>LOG,ms,x,yaw,spin,follow</code> line for every move.</li>
-      <li>Repeat each condition 3 times. Read positions from the ruler ticks on the sheet.</li>
+      <li>Fix the sensor board at the height for the case, directly above the magnet.</li>
+      <li>Start the sensor readout and both recordings, then start the spin (<code>spin</code> command).</li>
+      <li>Record for about 45&nbsp;s (6 or more turns), then stop.</li>
+      <li>Repeat for the next height.</li>
     </ol>
 
+    <h3>Results</h3>
+    <figure>
+<svg class="viz" viewBox="0 0 720 510" role="img" aria-labelledby="chB-t"><title id="chB-t">Vertical field Bz over 30 seconds at each height, all on the same scale of plus or minus 50 millitesla</title>
+<line class="grid" x1="62" x2="700" y1="52.0" y2="52.0"/>
+<text class="tick" x="54" y="56.0" text-anchor="end">44 mm</text>
+<polyline class="s1 thin" points="62.0,35.0 64.1,26.1 66.3,26.1 68.4,26.1 70.5,26.1 72.6,26.1 74.8,26.1 76.9,23.2 79.0,23.2 81.1,23.2 83.3,23.2 85.4,24.6 87.5,24.6 89.6,24.6 91.8,24.6 93.9,24.6 96.0,24.6 98.2,32.8 100.3,32.8 102.4,32.8 104.5,32.8 106.7,45.8 108.8,45.8 110.9,45.8 113.0,45.8 115.2,45.8 117.3,45.8 119.4,58.5 121.5,58.5 123.7,58.5 125.8,58.5 127.9,70.1 130.1,70.1 132.2,70.1 134.3,70.1 136.4,70.1 138.6,70.1 140.7,78.5 142.8,78.5 144.9,78.5 147.1,78.5 149.2,78.5 151.3,81.5 153.4,81.5 155.6,81.5 157.7,81.5 159.8,81.5 162.0,79.1 164.1,79.1 166.2,79.1 168.3,79.1 170.5,79.1 172.6,70.9 174.7,70.9 176.8,70.9 179.0,70.9 181.1,70.9 183.2,59.2 185.3,59.2 187.5,59.2 189.6,59.2 191.7,59.2 193.9,47.4 196.0,47.4 198.1,47.4 200.2,47.4 202.4,47.4 204.5,35.4 206.6,35.4 208.7,35.4 210.9,35.4 213.0,35.4 215.1,26.2 217.2,26.2 219.4,26.2 221.5,26.2 223.6,26.2 225.8,23.0 227.9,23.0 230.0,23.0 232.1,23.0 234.3,23.0 236.4,24.6 238.5,24.6 240.6,24.6 242.8,24.6 244.9,24.6 247.0,32.8 249.1,32.8 251.3,32.8 253.4,32.8 255.5,32.8 257.7,45.9 259.8,45.9 261.9,45.9 264.0,45.9 266.2,45.9 268.3,58.3 270.4,58.3 272.5,58.3 274.7,58.3 276.8,58.3 278.9,70.3 281.0,70.3 283.2,70.3 285.3,70.3 287.4,70.3 289.6,78.6 291.7,78.6 293.8,78.6 295.9,78.6 298.1,78.6 300.2,81.5 302.3,81.5 304.4,81.5 306.6,81.5 308.7,81.5 310.8,81.5 312.9,78.8 315.1,78.8 317.2,78.8 319.3,78.8 321.5,78.8 323.6,70.6 325.7,70.6 327.8,70.6 330.0,70.6 332.1,58.8 334.2,58.8 336.3,58.8 338.5,58.8 340.6,58.8 342.7,58.8 344.8,46.8 347.0,46.8 349.1,46.8 351.2,46.8 353.4,46.8 355.5,35.2 357.6,35.2 359.7,35.2 361.9,35.2 364.0,35.2 366.1,26.0 368.2,26.0 370.4,26.0 372.5,26.0 374.6,26.0 376.7,23.1 378.9,23.1 381.0,23.1 383.1,23.1 385.3,23.1 387.4,25.0 389.5,25.0 391.6,25.0 393.8,25.0 395.9,25.0 398.0,34.7 400.1,34.7 402.3,34.7 404.4,34.7 406.5,34.7 408.6,47.0 410.8,47.0 412.9,47.0 415.0,47.0 417.2,47.0 419.3,59.8 421.4,59.8 423.5,59.8 425.7,59.8 427.8,59.8 429.9,71.5 432.0,71.5 434.2,71.5 436.3,71.5 438.4,71.5 440.5,79.2 442.7,79.2 444.8,79.2 446.9,79.2 449.1,79.2 451.2,81.7 453.3,81.7 455.4,81.7 457.6,81.7 459.7,81.7 461.8,78.4 463.9,78.4 466.1,78.4 468.2,78.4 470.3,78.4 472.4,68.6 474.6,68.6 476.7,68.6 478.8,68.6 481.0,68.6 483.1,57.0 485.2,57.0 487.3,57.0 489.5,57.0 491.6,57.0 493.7,57.0 495.8,44.9 498.0,44.9 500.1,44.9 502.2,44.9 504.3,44.9 506.5,33.1 508.6,33.1 510.7,33.1 512.9,33.1 515.0,33.1 517.1,25.1 519.2,25.1 521.4,25.1 523.5,25.1 525.6,22.8 527.7,22.8 529.9,22.8 532.0,22.8 534.1,22.8 536.2,25.7 538.4,25.7 540.5,25.7 542.6,25.7 544.8,25.7 546.9,25.7 549.0,36.3 551.1,36.3 553.3,36.3 555.4,36.3 557.5,36.3 559.6,48.9 561.8,48.9 563.9,48.9 566.0,48.9 568.1,48.9 570.3,61.5 572.4,61.5 574.5,61.5 576.7,61.5 578.8,61.5 580.9,72.9 583.0,72.9 585.2,72.9 587.3,72.9 589.4,72.9 591.5,79.9 593.7,79.9 595.8,79.9 597.9,79.9 600.0,79.9 602.2,81.5 604.3,81.5 606.4,81.5 608.6,81.5 610.7,81.5 612.8,77.6 614.9,77.6 617.1,77.6 619.2,77.6 621.3,77.6 623.4,67.2 625.6,67.2 627.7,67.2 629.8,67.2 631.9,67.2 634.1,56.1 636.2,56.1 638.3,56.1 640.5,56.1 642.6,56.1 644.7,44.0 646.8,44.0 649.0,44.0 651.1,44.0 653.2,44.0 655.3,32.5 657.5,32.5 659.6,32.5 661.7,32.5 663.8,32.5 666.0,24.9 668.1,24.9 670.2,24.9 672.4,24.9 674.5,24.9 676.6,22.7 678.7,22.7 680.9,22.7 683.0,22.7 685.1,22.7 687.2,25.8 689.4,25.8 691.5,25.8 693.6,25.8 695.7,25.8 697.9,36.8"/>
+<text class="tick" x="700" y="22.0" text-anchor="end">±40.6 mT</text>
+<line class="grid" x1="62" x2="700" y1="144.0" y2="144.0"/>
+<text class="tick" x="54" y="148.0" text-anchor="end">48 mm</text>
+<polyline class="s1 thin" points="62.0,143.4 64.1,143.4 66.3,143.4 68.4,143.4 70.5,143.4 72.6,143.4 74.8,143.4 76.9,143.4 79.0,143.4 81.1,143.4 83.3,144.1 85.4,144.1 87.5,144.1 89.6,144.1 91.8,144.1 93.9,152.5 96.0,152.5 98.2,152.5 100.3,152.5 102.4,152.5 104.5,159.5 106.7,159.5 108.8,159.5 110.9,159.5 113.0,159.5 115.2,163.8 117.3,163.8 119.4,163.8 121.5,163.8 123.7,163.8 125.8,163.9 127.9,163.9 130.1,163.9 132.2,163.9 134.3,163.9 136.4,160.4 138.6,160.4 140.7,160.4 142.8,160.4 144.9,160.4 147.1,153.6 149.2,153.6 151.3,153.6 153.4,153.6 155.6,153.6 157.7,145.1 159.8,145.1 162.0,145.1 164.1,145.1 166.2,145.1 168.3,137.0 170.5,137.0 172.6,137.0 174.7,137.0 176.8,137.0 179.0,129.5 181.1,129.5 183.2,129.5 185.3,129.5 187.5,129.5 189.6,124.7 191.7,124.7 193.9,124.7 196.0,124.7 198.1,124.7 200.2,124.7 202.4,124.2 204.5,124.2 206.6,124.2 208.7,124.2 210.9,124.2 213.0,127.4 215.1,127.4 217.2,127.4 219.4,127.4 221.5,127.4 223.6,134.5 225.8,134.5 227.9,134.5 230.0,134.5 232.1,143.6 234.3,143.6 236.4,143.6 238.5,143.6 240.6,143.6 242.8,143.6 244.9,152.6 247.0,152.6 249.1,152.6 251.3,152.6 253.4,152.6 255.5,159.7 257.7,159.7 259.8,159.7 261.9,159.7 264.0,159.7 266.2,163.7 268.3,163.7 270.4,163.7 272.5,163.7 274.7,163.7 276.8,164.0 278.9,164.0 281.0,164.0 283.2,164.0 285.3,164.0 287.4,159.8 289.6,159.8 291.7,159.8 293.8,159.8 295.9,159.8 298.1,152.4 300.2,152.4 302.3,152.4 304.4,152.4 306.6,152.4 308.7,144.1 310.8,144.1 312.9,144.1 315.1,144.1 317.2,144.1 319.3,136.1 321.5,136.1 323.6,136.1 325.7,136.1 327.8,136.1 330.0,128.9 332.1,128.9 334.2,128.9 336.3,128.9 338.5,128.9 340.6,124.6 342.7,124.6 344.8,124.6 347.0,124.6 349.1,124.6 351.2,124.4 353.4,124.4 355.5,124.4 357.6,124.4 359.7,124.4 361.9,128.0 364.0,128.0 366.1,128.0 368.2,128.0 370.4,128.0 372.5,135.3 374.6,135.3 376.7,135.3 378.9,135.3 381.0,135.3 383.1,144.7 385.3,144.7 387.4,144.7 389.5,144.7 391.6,144.7 393.8,153.4 395.9,153.4 398.0,153.4 400.1,153.4 402.3,153.4 404.4,160.2 406.5,160.2 408.6,160.2 410.8,160.2 412.9,160.2 415.0,163.8 417.2,163.8 419.3,163.8 421.4,163.8 423.5,163.8 425.7,163.7 427.8,163.7 429.9,163.7 432.0,163.7 434.2,163.7 436.3,159.5 438.4,159.5 440.5,159.5 442.7,159.5 444.8,159.5 446.9,152.2 449.1,152.2 451.2,152.2 453.3,152.2 455.4,152.2 457.6,143.6 459.7,143.6 461.8,143.6 463.9,143.6 466.1,143.6 468.2,143.6 470.3,135.7 472.4,135.7 474.6,135.7 476.7,135.7 478.8,135.7 481.0,128.6 483.1,128.6 485.2,128.6 487.3,128.6 489.5,128.6 491.6,124.5 493.7,124.5 495.8,124.5 498.0,124.5 500.1,124.5 502.2,124.5 504.3,124.5 506.5,124.5 508.6,124.5 510.7,124.5 512.9,128.3 515.0,128.3 517.1,128.3 519.2,128.3 521.4,128.3 523.5,135.7 525.6,135.7 527.7,135.7 529.9,135.7 532.0,135.7 534.1,145.1 536.2,145.1 538.4,145.1 540.5,145.1 542.6,145.1 544.8,153.6 546.9,153.6 549.0,153.6 551.1,153.6 553.3,153.6 555.4,160.5 557.5,160.5 559.6,160.5 561.8,160.5 563.9,160.5 566.0,163.9 568.1,163.9 570.3,163.9 572.4,163.9 574.5,163.9 576.7,163.6 578.8,163.6 580.9,163.6 583.0,163.6 585.2,163.6 587.3,159.1 589.4,159.1 591.5,159.1 593.7,159.1 595.8,159.1 597.9,151.9 600.0,151.9 602.2,151.9 604.3,151.9 606.4,151.9 608.6,143.3 610.7,143.3 612.8,143.3 614.9,143.3 617.1,143.3 619.2,135.1 621.3,135.1 623.4,135.1 625.6,135.1 627.7,135.1 629.8,128.1 631.9,128.1 634.1,128.1 636.2,128.1 638.3,128.1 640.5,128.1 642.6,124.3 644.7,124.3 646.8,124.3 649.0,124.3 651.1,124.6 653.2,124.6 655.3,124.6 657.5,124.6 659.6,124.6 661.7,124.6 663.8,128.9 666.0,128.9 668.1,128.9 670.2,128.9 672.4,128.9 674.5,136.4 676.6,136.4 678.7,136.4 680.9,136.4 683.0,136.4 685.1,145.9 687.2,145.9 689.4,145.9 691.5,145.9 693.6,145.9 695.7,154.4 697.9,154.4"/>
+<text class="tick" x="700" y="114.0" text-anchor="end">±27.7 mT</text>
+<line class="grid" x1="62" x2="700" y1="236.0" y2="236.0"/>
+<text class="tick" x="54" y="240.0" text-anchor="end">52 mm</text>
+<polyline class="s1 thin" points="70.5,236.3 72.6,236.3 74.8,236.3 76.9,236.3 79.0,236.3 91.8,232.4 93.9,232.4 96.0,232.4 98.2,232.4 100.3,232.4 102.4,228.4 104.5,228.4 106.7,228.4 108.8,228.4 110.9,228.4 113.0,225.9 115.2,225.9 117.3,225.9 119.4,225.9 121.5,225.9 123.7,225.5 125.8,225.5 127.9,225.5 130.1,225.5 132.2,225.5 134.3,227.1 136.4,227.1 138.6,227.1 140.7,227.1 142.8,227.1 144.9,230.6 147.1,230.6 149.2,230.6 151.3,230.6 153.4,230.6 155.6,235.5 157.7,235.5 159.8,235.5 162.0,235.5 164.1,235.5 166.2,240.2 168.3,240.2 170.5,240.2 172.6,240.2 174.7,240.2 176.8,244.0 179.0,244.0 181.1,244.0 183.2,244.0 185.3,244.0 187.5,246.4 189.6,246.4 191.7,246.4 193.9,246.4 196.0,246.4 198.1,246.7 200.2,246.7 202.4,246.7 204.5,246.7 206.6,246.7 208.7,246.7 210.9,244.7 213.0,244.7 215.1,244.7 217.2,244.7 219.4,244.7 221.5,241.1 223.6,241.1 225.8,241.1 227.9,241.1 230.0,236.7 232.1,236.7 234.3,236.7 236.4,236.7 238.5,236.7 240.6,232.3 242.8,232.3 244.9,232.3 247.0,232.3 249.1,232.3 251.3,232.3 253.4,228.2 255.5,228.2 257.7,228.2 259.8,228.2 261.9,228.2 264.0,225.7 266.2,225.7 268.3,225.7 270.4,225.7 272.5,225.7 274.7,225.4 276.8,225.4 278.9,225.4 281.0,225.4 283.2,225.4 285.3,227.3 287.4,227.3 289.6,227.3 291.7,227.3 293.8,227.3 295.9,231.1 298.1,231.1 300.2,231.1 302.3,231.1 304.4,231.1 306.6,236.1 308.7,236.1 310.8,236.1 312.9,236.1 315.1,236.1 317.2,240.8 319.3,240.8 321.5,240.8 323.6,240.8 325.7,240.8 327.8,244.5 330.0,244.5 332.1,244.5 334.2,244.5 336.3,244.5 338.5,246.7 340.6,246.7 342.7,246.7 344.8,246.7 347.0,246.7 349.1,246.5 351.2,246.5 353.4,246.5 355.5,246.5 357.6,246.5 359.7,244.2 361.9,244.2 364.0,244.2 366.1,244.2 368.2,244.2 370.4,240.5 372.5,240.5 374.6,240.5 376.7,240.5 378.9,240.5 381.0,235.7 383.1,235.7 385.3,235.7 387.4,235.7 389.5,235.7 391.6,231.3 393.8,231.3 395.9,231.3 398.0,231.3 400.1,231.3 402.3,227.7 404.4,227.7 406.5,227.7 408.6,227.7 410.8,227.7 412.9,227.7 415.0,225.5 417.2,225.5 419.3,225.5 421.4,225.5 423.5,225.5 425.7,225.5 427.8,225.5 429.9,225.5 432.0,225.5 434.2,225.5 436.3,228.1 438.4,228.1 440.5,228.1 442.7,228.1 444.8,228.1 446.9,232.2 449.1,232.2 451.2,232.2 453.3,232.2 455.4,232.2 457.6,237.4 459.7,237.4 461.8,237.4 463.9,237.4 466.1,237.4 468.2,241.8 470.3,241.8 472.4,241.8 474.6,241.8 476.7,241.8 478.8,245.3 481.0,245.3 483.1,245.3 485.2,245.3 487.3,245.3 489.5,246.8 491.6,246.8 493.7,246.8 495.8,246.8 498.0,246.8 500.1,246.1 502.2,246.1 504.3,246.1 506.5,246.1 508.6,246.1 510.7,243.4 512.9,243.4 515.0,243.4 517.1,243.4 519.2,243.4 532.0,234.7 534.1,234.7 536.2,234.7 538.4,234.7 540.5,234.7 542.6,230.3 544.8,230.3 546.9,230.3 549.0,230.3 551.1,230.3 553.3,226.8 555.4,226.8 557.5,226.8 559.6,226.8 561.8,226.8 563.9,225.3 566.0,225.3 568.1,225.3 570.3,225.3 572.4,225.3 574.5,226.0 576.7,226.0 578.8,226.0 580.9,226.0 583.0,226.0 585.2,226.0 587.3,228.9 589.4,228.9 591.5,228.9 593.7,228.9 595.8,233.6 597.9,233.6 600.0,233.6 602.2,233.6 604.3,233.6 606.4,238.6 608.6,238.6 610.7,238.6 612.8,238.6 614.9,238.6 617.1,243.1 619.2,243.1 621.3,243.1 623.4,243.1 625.6,243.1 627.7,243.1 629.8,245.8 631.9,245.8 634.1,245.8 636.2,245.8 638.3,245.8 640.5,246.8 642.6,246.8 644.7,246.8 646.8,246.8 649.0,246.8 651.1,245.7 653.2,245.7 655.3,245.7 657.5,245.7 659.6,245.7 661.7,242.5 663.8,242.5 666.0,242.5 668.1,242.5 670.2,242.5 672.4,238.2 674.5,238.2 676.6,238.2 683.0,233.5 685.1,233.5 687.2,233.5 689.4,233.5 691.5,233.5 693.6,229.2 695.7,229.2 697.9,229.2"/>
+<text class="tick" x="700" y="206.0" text-anchor="end">±14.8 mT</text>
+<line class="grid" x1="62" x2="700" y1="328.0" y2="328.0"/>
+<text class="tick" x="54" y="332.0" text-anchor="end">56 mm</text>
+<polyline class="s1 thin" points="62.0,333.0 64.1,333.0 66.3,333.0 68.4,333.0 70.5,333.0 72.6,333.0 74.8,333.0 76.9,333.0 79.0,333.1 81.1,333.1 83.3,333.1 85.4,333.1 87.5,333.1 89.6,333.1 91.8,333.1 93.9,333.1 96.0,333.1 98.2,333.1 100.3,333.0 102.4,333.0 104.5,333.0 106.7,333.0 108.8,333.0 110.9,332.3 113.0,332.3 115.2,332.3 117.3,332.3 119.4,332.3 121.5,330.2 123.7,330.2 125.8,330.2 127.9,330.2 130.1,330.2 132.2,327.9 134.3,327.9 136.4,327.9 138.6,327.9 140.7,327.9 142.8,325.6 144.9,325.6 147.1,325.6 149.2,325.6 151.3,325.6 153.4,323.6 155.6,323.6 157.7,323.6 159.8,323.6 162.0,323.6 164.1,322.4 166.2,322.4 168.3,322.4 170.5,322.4 172.6,322.4 174.7,322.6 176.8,322.6 179.0,322.6 181.1,322.6 183.2,322.6 185.3,323.8 187.5,323.8 189.6,323.8 191.7,323.8 193.9,323.8 196.0,326.0 198.1,326.0 200.2,326.0 202.4,326.0 204.5,326.0 206.6,326.0 208.7,328.7 210.9,328.7 213.0,328.7 215.1,328.7 217.2,328.7 219.4,331.1 221.5,331.1 223.6,331.1 225.8,331.1 227.9,333.0 230.0,333.0 232.1,333.0 234.3,333.0 236.4,333.0 238.5,333.7 240.6,333.7 242.8,333.7 244.9,333.7 247.0,333.7 249.1,333.7 251.3,333.4 253.4,333.4 255.5,333.4 257.7,333.4 259.8,333.4 261.9,332.0 264.0,332.0 266.2,332.0 268.3,332.0 270.4,332.0 272.5,329.8 274.7,329.8 276.8,329.8 278.9,329.8 281.0,329.8 283.2,327.5 285.3,327.5 287.4,327.5 289.6,327.5 291.7,327.5 293.8,325.0 295.9,325.0 298.1,325.0 300.2,325.0 302.3,325.0 304.4,323.1 306.6,323.1 308.7,323.1 310.8,323.1 312.9,323.1 315.1,322.5 317.2,322.5 319.3,322.5 321.5,322.5 323.6,322.5 325.7,322.9 327.8,322.9 330.0,322.9 332.1,322.9 334.2,322.9 336.3,324.4 338.5,324.4 340.6,324.4 342.7,324.4 344.8,324.4 347.0,326.9 349.1,326.9 351.2,326.9 353.4,326.9 355.5,326.9 357.6,329.3 359.7,329.3 361.9,329.3 364.0,329.3 366.1,329.3 368.2,331.5 370.4,331.5 372.5,331.5 374.6,331.5 376.7,331.5 378.9,333.1 381.0,333.1 383.1,333.1 385.3,333.1 387.4,333.1 389.5,333.7 391.6,333.7 393.8,333.7 395.9,333.7 398.0,333.7 400.1,333.7 402.3,332.9 404.4,332.9 406.5,332.9 408.6,332.9 410.8,331.5 412.9,331.5 415.0,331.5 417.2,331.5 419.3,331.5 421.4,331.5 423.5,329.1 425.7,329.1 427.8,329.1 429.9,329.1 432.0,326.5 434.2,326.5 436.3,326.5 438.4,326.5 440.5,326.5 442.7,324.3 444.8,324.3 446.9,324.3 449.1,324.3 451.2,324.3 453.3,324.3 455.4,322.6 457.6,322.6 459.7,322.6 461.8,322.6 463.9,322.6 466.1,322.1 468.2,322.1 470.3,322.1 472.4,322.1 474.6,322.1 476.7,323.1 478.8,323.1 481.0,323.1 483.1,323.1 485.2,323.1 487.3,325.1 489.5,325.1 491.6,325.1 493.7,325.1 495.8,325.1 498.0,327.8 500.1,327.8 502.2,327.8 504.3,327.8 506.5,327.8 508.6,330.3 510.7,330.3 512.9,330.3 515.0,330.3 517.1,330.3 519.2,332.5 521.4,332.5 523.5,332.5 525.6,332.5 527.7,332.5 529.9,333.7 532.0,333.7 534.1,333.7 536.2,333.7 538.4,333.7 540.5,333.9 542.6,333.9 544.8,333.9 546.9,333.9 549.0,333.9 551.1,332.8 553.3,332.8 555.4,332.8 557.5,332.8 559.6,332.8 561.8,330.6 563.9,330.6 566.0,330.6 568.1,330.6 570.3,330.6 572.4,328.4 574.5,328.4 576.7,328.4 578.8,328.4 580.9,328.4 583.0,325.7 585.2,325.7 587.3,325.7 589.4,325.7 591.5,325.7 593.7,323.5 595.8,323.5 597.9,323.5 600.0,323.5 602.2,323.5 604.3,323.5 606.4,322.3 608.6,322.3 610.7,322.3 612.8,322.3 614.9,322.4 617.1,322.4 619.2,322.4 621.3,322.4 623.4,322.4 625.6,322.4 627.7,323.6 629.8,323.6 631.9,323.6 634.1,323.6 636.2,323.6 638.3,325.9 640.5,325.9 642.6,325.9 644.7,325.9 646.8,325.9 649.0,328.7 651.1,328.7 653.2,328.7 655.3,328.7 657.5,328.7 659.6,331.4 661.7,331.4 663.8,331.4 666.0,331.4 668.1,331.4 670.2,333.1 672.4,333.1 674.5,333.1 676.6,333.1 678.7,333.1 680.9,334.0 683.0,334.0 685.1,334.0 687.2,334.0 689.4,334.0 691.5,333.6 693.6,333.6 695.7,333.6 697.9,333.6"/>
+<text class="tick" x="700" y="298.0" text-anchor="end">±8.1 mT</text>
+<line class="grid" x1="62" x2="700" y1="420.0" y2="420.0"/>
+<text class="tick" x="54" y="424.0" text-anchor="end">60 mm</text>
+<polyline class="s1 thin" points="62.0,419.2 64.1,419.2 66.3,419.2 68.4,419.3 70.5,419.3 72.6,419.3 74.8,419.3 76.9,419.3 79.0,419.3 81.1,419.3 83.3,419.3 85.4,419.3 87.5,419.3 89.6,419.3 91.8,419.3 93.9,419.3 96.0,419.3 98.2,419.3 100.3,419.3 102.4,419.3 104.5,419.3 106.7,419.3 108.8,419.3 110.9,419.3 113.0,419.3 115.2,419.3 117.3,419.3 119.4,419.3 121.5,419.3 123.7,419.3 125.8,419.3 127.9,419.3 130.1,419.3 132.2,419.3 134.3,420.2 136.4,420.2 138.6,420.2 140.7,420.2 142.8,422.1 144.9,422.1 147.1,422.1 149.2,422.1 151.3,422.1 153.4,422.1 155.6,423.6 157.7,423.6 159.8,423.6 162.0,423.6 164.1,423.6 166.2,424.2 168.3,424.2 170.5,424.2 172.6,424.2 174.7,424.2 176.8,424.3 179.0,424.3 181.1,424.3 183.2,424.3 185.3,424.3 187.5,423.5 189.6,423.5 191.7,423.5 193.9,423.5 196.0,423.5 198.1,422.0 200.2,422.0 202.4,422.0 204.5,422.0 206.6,422.0 208.7,420.2 210.9,420.2 213.0,420.2 215.1,420.2 217.2,420.2 219.4,418.4 221.5,418.4 223.6,418.4 225.8,418.4 227.9,418.4 230.0,416.9 232.1,416.9 234.3,416.9 236.4,416.9 238.5,416.9 240.6,416.0 242.8,416.0 244.9,416.0 247.0,416.0 249.1,416.0 251.3,415.9 253.4,415.9 255.5,415.9 257.7,415.9 259.8,415.9 261.9,416.6 264.0,416.6 266.2,416.6 268.3,416.6 270.4,416.6 272.5,418.0 274.7,418.0 276.8,418.0 278.9,418.0 281.0,418.0 283.2,420.2 285.3,420.2 287.4,420.2 289.6,420.2 291.7,420.2 293.8,422.0 295.9,422.0 298.1,422.0 300.2,422.0 302.3,422.0 304.4,423.4 306.6,423.4 308.7,423.4 310.8,423.4 312.9,423.4 315.1,424.3 317.2,424.3 319.3,424.3 321.5,424.3 323.6,424.3 325.7,424.3 327.8,424.3 330.0,424.3 332.1,424.3 334.2,424.3 336.3,424.3 338.5,423.5 340.6,423.5 342.7,423.5 344.8,423.5 347.0,422.1 349.1,422.1 351.2,422.1 353.4,422.1 355.5,422.1 357.6,420.1 359.7,420.1 361.9,420.1 364.0,420.1 366.1,420.1 368.2,418.2 370.4,418.2 372.5,418.2 374.6,418.2 376.7,418.2 378.9,418.2 381.0,416.7 383.1,416.7 385.3,416.7 387.4,416.7 389.5,416.7 391.6,415.9 393.8,415.9 395.9,415.9 398.0,415.9 400.1,415.9 402.3,415.8 404.4,415.8 406.5,415.8 408.6,415.8 410.8,415.8 412.9,416.7 415.0,416.7 417.2,416.7 419.3,416.7 421.4,416.7 423.5,418.2 425.7,418.2 427.8,418.2 429.9,418.2 432.0,418.2 434.2,420.3 436.3,420.3 438.4,420.3 440.5,420.3 442.7,420.3 444.8,422.2 446.9,422.2 449.1,422.2 451.2,422.2 453.3,422.2 455.4,423.6 457.6,423.6 459.7,423.6 461.8,423.6 463.9,423.6 466.1,424.3 468.2,424.3 470.3,424.3 472.4,424.3 474.6,424.3 476.7,424.3 478.8,424.3 481.0,424.3 483.1,424.3 485.2,424.3 487.3,423.4 489.5,423.4 491.6,423.4 493.7,423.4 495.8,423.4 498.0,421.8 500.1,421.8 502.2,421.8 504.3,421.8 506.5,421.8 508.6,419.8 510.7,419.8 512.9,419.8 515.0,419.8 517.1,419.8 519.2,418.1 521.4,418.1 523.5,418.1 525.6,418.1 527.7,418.1 529.9,416.6 532.0,416.6 534.1,416.6 536.2,416.6 538.4,416.6 540.5,416.6 542.6,415.9 544.8,415.9 546.9,415.9 549.0,415.9 551.1,415.9 553.3,415.9 555.4,415.9 557.5,415.9 559.6,415.9 561.8,415.9 563.9,416.9 566.0,416.9 568.1,416.9 570.3,416.9 572.4,416.9 574.5,418.5 576.7,418.5 578.8,418.5 580.9,418.5 583.0,418.5 585.2,420.7 587.3,420.7 589.4,420.7 591.5,420.7 593.7,420.7 595.8,422.3 597.9,422.3 600.0,422.3 602.2,422.3 604.3,422.3 606.4,423.7 608.6,423.7 610.7,423.7 612.8,423.7 614.9,423.7 617.1,424.5 619.2,424.5 621.3,424.5 623.4,424.5 625.6,424.5 627.7,424.2 629.8,424.2 631.9,424.2 634.1,424.2 636.2,424.2 638.3,423.1 640.5,423.1 642.6,423.1 644.7,423.1 646.8,423.1 649.0,421.4 651.1,421.4 653.2,421.4 655.3,421.4 657.5,421.4 659.6,419.5 661.7,419.5 663.8,419.5 666.0,419.5 668.1,419.5 670.2,417.8 672.4,417.8 674.5,417.8 676.6,417.8 678.7,417.8 680.9,416.4 683.0,416.4 685.1,416.4 687.2,416.4 689.4,416.4 691.5,415.8 693.6,415.8 695.7,415.8 697.9,415.8"/>
+<text class="tick" x="700" y="390.0" text-anchor="end">±5.9 mT</text>
+<text class="tick" x="62.0" y="478" text-anchor="middle">0</text>
+<text class="tick" x="168.3" y="478" text-anchor="middle">5</text>
+<text class="tick" x="274.7" y="478" text-anchor="middle">10</text>
+<text class="tick" x="381.0" y="478" text-anchor="middle">15</text>
+<text class="tick" x="487.3" y="478" text-anchor="middle">20</text>
+<text class="tick" x="593.7" y="478" text-anchor="middle">25</text>
+<text class="tick" x="700.0" y="478" text-anchor="middle">30</text>
+<text class="lab" x="381" y="500" text-anchor="middle">Time (s). Each row: ±50 mT scale</text>
+</svg>
+      <figcaption>B<sub>z</sub> (vertical field) over 30&nbsp;s at each height, all on the same ±50&nbsp;mT scale. The field rises and falls once per magnet turn and gets much weaker with height.</figcaption>
+    </figure>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Case</th><th class="n">Height</th><th class="n">Peak B<sub>z</sub> (mT)</th><th class="n">Peak B<sub>x</sub> (mT)</th><th class="n">B<sub>z</sub> / B<sub>x</sub></th><th class="n">Time per turn</th></tr></thead>
+      <tbody>
+        <tr><td>Height 1</td><td class="n">44 mm</td><td class="n">±40.6</td><td class="n">±23.9</td><td class="n">1.70</td><td class="n">7.1 s</td></tr>
+        <tr><td>Height 2</td><td class="n">48 mm</td><td class="n">±27.7</td><td class="n">±13.6</td><td class="n">2.04</td><td class="n">7.0 s</td></tr>
+        <tr><td>Height 3</td><td class="n">52 mm</td><td class="n">±14.8</td><td class="n">±7.5</td><td class="n">1.97</td><td class="n">7.1 s</td></tr>
+        <tr><td>Height 4</td><td class="n">56 mm</td><td class="n">±8.1</td><td class="n">±4.5</td><td class="n">1.79</td><td class="n">6.9 s</td></tr>
+        <tr><td>Height 5</td><td class="n">60 mm</td><td class="n">±5.9</td><td class="n">±3.2</td><td class="n">1.82</td><td class="n">7.0 s</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small mut">Peak = half the spread between the 3rd and 97th percentile of the readings, so one bad reading can't set it. B<sub>y</sub> (along the spin axis) stayed within ±4&nbsp;mT in every case. All readings: <a href="data/trial1_height44mm_field.csv">44</a> · <a href="data/trial2_height48mm_field.csv">48</a> · <a href="data/trial3_height52mm_field.csv">52</a> · <a href="data/trial4_height56mm_field.csv">56</a> · <a href="data/trial5_height60mm_field.csv">60&nbsp;mm</a> (.csv)</p>
+
     <h3>Recordings</h3>
-    <div class="pending small">Videos go here, for example <code>&lt;video src="assets/video/rolling-40mm.mp4" controls&gt;</code>. Keep each clip under about 25&nbsp;MB so GitHub accepts it.</div>
+    <details open>
+      <summary>Height 1: 44 mm</summary>
+      <div class="grid2">
+        <figure><video controls preload="none" playsinline poster="assets/video/stage_height1_44mm.jpg" width="1280" height="720"><source src="assets/video/stage_height1_44mm.mp4" type="video/mp4"></video><figcaption>Stage: the magnet spinning under the sensor.</figcaption></figure>
+        <figure><video controls preload="none" playsinline poster="assets/video/sensor_height1_44mm.jpg" width="640" height="656"><source src="assets/video/sensor_height1_44mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 1). <a href="data/trial1_height44mm_field.csv">Data (.csv)</a></figcaption></figure>
+      </div>
+    </details>
+    <details>
+      <summary>Height 2: 48 mm</summary>
+      <div class="grid2">
+        <figure><video controls preload="none" playsinline poster="assets/video/stage_height2_48mm.jpg" width="1280" height="720"><source src="assets/video/stage_height2_48mm.mp4" type="video/mp4"></video><figcaption>Stage: the magnet spinning under the sensor.</figcaption></figure>
+        <figure><video controls preload="none" playsinline poster="assets/video/sensor_height2_48mm.jpg" width="640" height="656"><source src="assets/video/sensor_height2_48mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 2). <a href="data/trial2_height48mm_field.csv">Data (.csv)</a></figcaption></figure>
+      </div>
+    </details>
+    <details>
+      <summary>Height 3: 52 mm</summary>
+      <div class="grid2">
+        <figure><video controls preload="none" playsinline poster="assets/video/stage_height3_52mm.jpg" width="1280" height="720"><source src="assets/video/stage_height3_52mm.mp4" type="video/mp4"></video><figcaption>Stage: the magnet spinning under the sensor.</figcaption></figure>
+        <figure><video controls preload="none" playsinline poster="assets/video/sensor_height3_52mm.jpg" width="640" height="656"><source src="assets/video/sensor_height3_52mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 3). <a href="data/trial3_height52mm_field.csv">Data (.csv)</a></figcaption></figure>
+      </div>
+    </details>
+    <details>
+      <summary>Height 4: 56 mm</summary>
+      <div class="grid2">
+        <figure><video controls preload="none" playsinline poster="assets/video/stage_height4_56mm.jpg" width="1280" height="720"><source src="assets/video/stage_height4_56mm.mp4" type="video/mp4"></video><figcaption>Stage: the magnet spinning under the sensor.</figcaption></figure>
+        <figure><video controls preload="none" playsinline poster="assets/video/sensor_height4_56mm.jpg" width="640" height="656"><source src="assets/video/sensor_height4_56mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 4). <a href="data/trial4_height56mm_field.csv">Data (.csv)</a></figcaption></figure>
+      </div>
+    </details>
+    <details>
+      <summary>Height 5: 60 mm</summary>
+      <div class="grid2">
+        <figure><video controls preload="none" playsinline poster="assets/video/stage_height5_60mm.jpg" width="1280" height="720"><source src="assets/video/stage_height5_60mm.mp4" type="video/mp4"></video><figcaption>Stage: the magnet spinning under the sensor.</figcaption></figure>
+        <figure><video controls preload="none" playsinline poster="assets/video/sensor_height5_60mm.jpg" width="640" height="656"><source src="assets/video/sensor_height5_60mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 5). <a href="data/trial5_height60mm_field.csv">Data (.csv)</a></figcaption></figure>
+      </div>
+    </details>
+
+    <div class="pending small"><b>Still to add:</b> recordings of the robot itself (sheet deformation and steered rolling).</div>
   </div>
 </section>
 
@@ -366,22 +460,88 @@
 <section id="comparison">
   <div class="wrap">
     <h2><span class="num">5</span>Comparison</h2>
-    <p class="lead">For each condition we compare the measured value with the baseline and refined simulator, and report the error.</p>
+    <p class="lead">Both simulator models get their field from a point dipole, so we checked that dipole against the measured field at the same five heights.</p>
 
-    <div class="pending"><b>Waiting on experiment data.</b> The simulator columns can be filled in now; the measured column comes from Section 4.</div>
-
+    <figure>
+<svg class="viz" viewBox="0 0 720 380" role="img" aria-labelledby="chA-t"><title id="chA-t">Peak vertical field Bz versus height: measured values and the point-dipole model</title>
+<line class="grid" x1="62" x2="570" y1="328.0" y2="328.0"/><text class="tick" x="54" y="332.0" text-anchor="end">0</text>
+<line class="grid" x1="62" x2="570" y1="267.2" y2="267.2"/><text class="tick" x="54" y="271.2" text-anchor="end">10</text>
+<line class="grid" x1="62" x2="570" y1="206.4" y2="206.4"/><text class="tick" x="54" y="210.4" text-anchor="end">20</text>
+<line class="grid" x1="62" x2="570" y1="145.6" y2="145.6"/><text class="tick" x="54" y="149.6" text-anchor="end">30</text>
+<line class="grid" x1="62" x2="570" y1="84.8" y2="84.8"/><text class="tick" x="54" y="88.8" text-anchor="end">40</text>
+<line class="grid" x1="62" x2="570" y1="24.0" y2="24.0"/><text class="tick" x="54" y="28.0" text-anchor="end">50</text>
+<text class="tick" x="112.8" y="348" text-anchor="middle">44</text>
+<text class="tick" x="214.4" y="348" text-anchor="middle">48</text>
+<text class="tick" x="316.0" y="348" text-anchor="middle">52</text>
+<text class="tick" x="417.6" y="348" text-anchor="middle">56</text>
+<text class="tick" x="519.2" y="348" text-anchor="middle">60</text>
+<line class="axis" x1="62" x2="570" y1="328.0" y2="328.0"/>
+<text class="lab" x="316" y="372" text-anchor="middle">Height (mm, as recorded)</text>
+<text class="lab" x="14" y="176" text-anchor="middle" transform="rotate(-90 14 176)">Peak Bz (mT)</text>
+<polyline class="s2 dash" points="87.4,204.1 99.1,208.0 110.8,211.8 122.6,215.4 134.3,218.8 146.0,222.1 157.7,225.3 169.5,228.3 181.2,231.2 192.9,234.1 204.6,236.8 216.4,239.4 228.1,241.9 239.8,244.3 251.5,246.6 263.2,248.8 275.0,251.0 286.7,253.1 298.4,255.1 310.1,257.0 321.9,258.9 333.6,260.7 345.3,262.4 357.0,264.1 368.8,265.7 380.5,267.3 392.2,268.8 403.9,270.3 415.6,271.7 427.4,273.1 439.1,274.4 450.8,275.7 462.5,276.9 474.3,278.1 486.0,279.3 497.7,280.4 509.4,281.5 521.2,282.6 532.9,283.6 544.6,284.6"/>
+<polyline class="s1" points="112.8,81.2 214.4,159.6 316.0,238.0 417.6,278.8 519.2,292.1"/>
+<g class="pt"><circle class="hit" cx="112.8" cy="81.2" r="14"/><circle class="m1" cx="112.8" cy="81.2" r="5"/><title>44 mm: measured 40.6 mT, dipole model 19.0 mT (-53%)</title></g>
+<g class="pt"><circle class="hit" cx="112.8" cy="212.5" r="12"/><circle class="m2" cx="112.8" cy="212.5" r="4"/><title>44 mm: dipole model 19.0 mT</title></g>
+<g class="pt"><circle class="hit" cx="214.4" cy="159.6" r="14"/><circle class="m1" cx="214.4" cy="159.6" r="5"/><title>48 mm: measured 27.7 mT, dipole model 14.6 mT (-47%)</title></g>
+<g class="pt"><circle class="hit" cx="214.4" cy="239.2" r="12"/><circle class="m2" cx="214.4" cy="239.2" r="4"/><title>48 mm: dipole model 14.6 mT</title></g>
+<g class="pt"><circle class="hit" cx="316.0" cy="238.0" r="14"/><circle class="m1" cx="316.0" cy="238.0" r="5"/><title>52 mm: measured 14.8 mT, dipole model 11.5 mT (-22%)</title></g>
+<g class="pt"><circle class="hit" cx="316.0" cy="258.1" r="12"/><circle class="m2" cx="316.0" cy="258.1" r="4"/><title>52 mm: dipole model 11.5 mT</title></g>
+<g class="pt"><circle class="hit" cx="417.6" cy="278.8" r="14"/><circle class="m1" cx="417.6" cy="278.8" r="5"/><title>56 mm: measured 8.1 mT, dipole model 9.2 mT (+15%)</title></g>
+<g class="pt"><circle class="hit" cx="417.6" cy="272.1" r="12"/><circle class="m2" cx="417.6" cy="272.1" r="4"/><title>56 mm: dipole model 9.2 mT</title></g>
+<g class="pt"><circle class="hit" cx="519.2" cy="292.1" r="14"/><circle class="m1" cx="519.2" cy="292.1" r="5"/><title>60 mm: measured 5.9 mT, dipole model 7.5 mT (+27%)</title></g>
+<g class="pt"><circle class="hit" cx="519.2" cy="282.4" r="12"/><circle class="m2" cx="519.2" cy="282.4" r="4"/><title>60 mm: dipole model 7.5 mT</title></g>
+<text class="dl" x="124.8" y="71.2">Measured</text>
+<text class="dl" x="578" y="288.6">Dipole model</text>
+</svg>
+      <figcaption>Peak vertical field: measured vs. point-dipole model (m = 8.1&nbsp;A·m², height taken as magnet center to sensor). Hover a point for its values.</figcaption>
+    </figure>
     <div class="scroll">
     <table>
-      <thead><tr><th>Condition</th><th class="n">Measured</th><th class="n">Baseline</th><th class="n">Refined</th><th class="n">Error, baseline</th><th class="n">Error, refined</th></tr></thead>
+      <thead><tr><th>Case</th><th class="n">Measured B<sub>z</sub> (mT)</th><th class="n">Model B<sub>z</sub> (mT)</th><th class="n">Error</th><th class="n">Measured B<sub>z</sub>/B<sub>x</sub></th><th class="n">Model B<sub>z</sub>/B<sub>x</sub></th></tr></thead>
       <tbody>
-        <tr><td>A: bend angle at 90°</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
-        <tr><td>B: rolling, 40 mm (mm/rev)</td><td class="n">—</td><td class="n">≈5.9</td><td class="n">≈2.9</td><td class="n">—</td><td class="n">—</td></tr>
-        <tr><td>C: steered rolling, heading change (°)</td><td class="n">—</td><td class="n">45*</td><td class="n">45*</td><td class="n">—</td><td class="n">—</td></tr>
-        <tr><td>D: 1.85 mm step</td><td class="n">—</td><td class="n">—</td><td class="n">Stuck</td><td class="n">—</td><td class="n">—</td></tr>
+        <tr><td>Height 1, 44 mm</td><td class="n">40.6</td><td class="n">19.0</td><td class="n">-53%</td><td class="n">1.70</td><td class="n">2.00</td></tr>
+        <tr><td>Height 2, 48 mm</td><td class="n">27.7</td><td class="n">14.6</td><td class="n">-47%</td><td class="n">2.04</td><td class="n">2.00</td></tr>
+        <tr><td>Height 3, 52 mm</td><td class="n">14.8</td><td class="n">11.5</td><td class="n">-22%</td><td class="n">1.97</td><td class="n">2.00</td></tr>
+        <tr><td>Height 4, 56 mm</td><td class="n">8.1</td><td class="n">9.2</td><td class="n">+15%</td><td class="n">1.79</td><td class="n">2.00</td></tr>
+        <tr><td>Height 5, 60 mm</td><td class="n">5.9</td><td class="n">7.5</td><td class="n">+27%</td><td class="n">1.82</td><td class="n">2.00</td></tr>
       </tbody>
     </table>
     </div>
-    <p class="small mut">Error = (model − measured) / measured. A 1-in-1 match is not expected; the point is to see which model is closer and why.<br>* The simulator is 2D, so for steering it assumes the robot rolls in the plane the field turns in: its heading changes by the steering yaw angle.</p>
+    <p class="small mut">Error = (model − measured) / measured.</p>
+
+    <div class="grid2">
+      <div>
+        <h3>What matches</h3>
+        <ul>
+          <li><b>The shape of the field.</b> A dipole predicts the vertical peak is exactly twice the horizontal one. We measured 1.7–2.0 at every height.</li>
+          <li><b>The field near the middle of the range.</b> At 52 and 56&nbsp;mm the model is within 22% and 15% of the measurement.</li>
+          <li><b>Steady spin.</b> One turn took 7.0&nbsp;s in all five trials, so the servo speed did not change between cases.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What doesn't</h3>
+        <ul>
+          <li><b>Close to the magnet the model is too weak.</b> At 44 and 48&nbsp;mm the measured field is about twice the prediction (−53% and −47%).</li>
+          <li><b>The measured field falls off faster.</b> It drops roughly as 1/h<sup>6.6</sup>; a dipole drops as 1/h<sup>3</sup>. So the model goes from under-predicting to over-predicting (+27% at 60&nbsp;mm).</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Why they differ</h3>
+    <ol>
+      <li><b>Where height is measured from.</b> The model assumes magnet center to sensor chip. The chip sits inside the board, and a few millimeters of offset changes the field a lot this close to the magnet.</li>
+      <li><b>Sensor position and tilt.</b> The board was clamped by hand at each height. Any sideways shift or tilt changes how much of the field lands on each axis.</li>
+      <li><b>Steel near the magnet.</b> The servo motors and screws next to the magnet can bend and concentrate its field. The model only has the magnet.</li>
+      <li><b>Cube vs. point.</b> A point dipole is within about 2% of a uniformly magnetized cube beyond 35&nbsp;mm, so this is a small part of the error.</li>
+    </ol>
+
+    <h3>What it means for the robot model, and next steps</h3>
+    <ul>
+      <li>The robot sits 40&nbsp;mm above the magnet. If the trend holds that close, the real field there is stronger than the dipole value, so the simulator likely <b>under-predicts</b> both the torque and the gradient force on the robot.</li>
+      <li><b>Improvement 1:</b> a rigid printed sensor mount on the cart, with the chip-to-magnet distance measured by caliper, including 40&nbsp;mm.</li>
+      <li><b>Improvement 2:</b> fit the magnet strength and a height offset to the measured curve, and feed that field into the simulator instead of the ideal dipole.</li>
+      <li><b>Improvement 3:</b> compare robot motion (bend angle and distance per turn) against both models once the robot recordings are in.</li>
+    </ul>
   </div>
 </section>
 
