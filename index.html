@@ -85,6 +85,25 @@
       <figcaption>End view: track 135&nbsp;mm wide, 40&nbsp;mm from the magnet center to the robot.</figcaption>
     </figure>
 
+    <h3 id="exploded">Exploded view</h3>
+    <p>Each part slides out along the direction it goes in during assembly. Drag to turn the view; the slider sets how far apart the parts are.</p>
+    <div class="xv" id="explode">
+      <div class="xv-view"><p class="xv-msg">The 3D exploded view loads when you scroll here.</p><div class="xv-labels" aria-hidden="true"></div></div>
+      <div class="xv-ctl">
+        <button class="btn" id="xvPlay" type="button">Explode</button>
+        <label class="xv-range">Explode <input id="xvT" type="range" min="0" max="1" step="0.01" value="0" aria-label="Explode amount"> <output id="xvOut">0%</output></label>
+        <label class="xv-chk"><input type="checkbox" id="xvLab" checked> Part labels</label>
+        <span class="xv-zoom"><button class="btn alt" id="xvIn" type="button" aria-label="Zoom in">+</button><button class="btn alt" id="xvOutZ" type="button" aria-label="Zoom out">−</button><button class="btn alt" id="xvView" type="button">Reset view</button></span>
+      </div>
+      <p class="small">Printed parts in white, yellow and teal; servos dark grey (reference models); magnet red. Loaded from the same STL files as <code>cad/assembly/</code> under Files.</p>
+    </div>
+
+    <h3 id="coordinates">Coordinates and angles</h3>
+    <figure>
+      <img src="assets/img/diagrams/coordinates.svg" width="1600" height="820" loading="lazy" alt="Two diagrams. Top view: the platform sheet with x along the track and y across it; origin O on the sheet directly above the magnet; cart x moves the magnet from minus 38 to plus 38 mm; steering yaw psi turns the rolling heading x-prime away from x, with the spin axis at right angles to the heading. Side view in the spin plane: sheet top at z = 0 with the robot at O; the magnet center 40 mm below; magnet angle theta is the south-to-north direction measured counterclockwise from x-prime, with 90 degrees pointing north up at the robot; the spin axis points out of the page and the yaw axis is vertical through the magnet.">
+      <figcaption>The coordinates and angles used by the stage commands and the simulator sliders: <b>cart x</b> (<span class="cmd">x</span>), <b>yaw ψ</b> (<span class="cmd">yaw</span>), <b>magnet angle θ</b> (turned by <span class="cmd">spin</span>) and <b>depth d</b>. <span class="tag">AI-generated diagram</span></figcaption>
+    </figure>
+
     <h3>V2 parts, with basic dimensions</h3>
     <div class="grid4">
       <figure><img src="assets/img/cad/v2_01_track_rail_rack.png" width="750" height="600" loading="lazy" alt="Track with dovetail rail and rack"><figcaption><b>01 Track, rail and rack</b><br>200 × 135 × 28 mm</figcaption></figure>
@@ -806,5 +825,6 @@
 <footer>
   <div class="wrap">ME 491/696 Final Project · University of Hawaiʻi at Mānoa · December 2026</div>
 </footer>
+<script src="assets/js/exploded.js" defer></script>
 </body>
 </html>
