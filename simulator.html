@@ -95,12 +95,13 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
         <label class="chk"><input type="checkbox" id="follow" checked> Cart follows the robot</label>
       </div>
       <div id="obsBox" hidden>
-        <div class="row"><label for="strat">Strategy</label><select id="strat"><option value="jump">Jump: field pulse (Hu robot)</option><option value="tumble">Tumble: rotating magnet</option></select><span></span></div>
+        <div class="row"><label for="strat">Strategy</label><select id="strat"><option value="jump">Jump: coil field reversal (Hu)</option><option value="stagejump">Jump: flip our stage magnet</option><option value="tumble">Tumble: rotating magnet</option></select><span></span></div>
         <div id="jumpBox">
-          <div class="row"><label for="pB">Pulse field</label><input id="pB" type="range" min="5" max="60" step="1" value="40"><output for="pB"></output></div>
-          <div class="row"><label for="pA">Pulse direction</label><input id="pA" type="range" min="0" max="355" step="5" value="240"><output for="pA"></output></div>
-          <div class="row"><label for="pR">Rise time</label><input id="pR" type="range" min="0.5" max="30" step="0.5" value="2"><output for="pR"></output></div>
-          <div class="row"><label for="pT">Pulse length</label><input id="pT" type="range" min="5" max="100" step="5" value="50"><output for="pT"></output></div>
+          <div class="coilOnly"><div class="row"><label for="pB">Coil field</label><input id="pB" type="range" min="5" max="40" step="0.5" value="16.5"><output for="pB"></output></div>
+          <div class="row"><label for="pA">Field direction</label><input id="pA" type="range" min="0" max="355" step="5" value="165"><output for="pA"></output></div>
+          <div class="row"><label for="pR">Reversal time</label><input id="pR" type="range" min="0.5" max="30" step="0.5" value="1"><output for="pR"></output></div></div>
+          <div class="stageOnly"><div class="row"><label for="pF">Flip time (180°)</label><input id="pF" type="range" min="0.02" max="1" step="0.01" value="0.39"><output for="pF"></output></div></div>
+          <div class="row"><label for="pZ">Landing damping ζ</label><input id="pZ" type="range" min="0.2" max="3" step="0.1" value="1"><output for="pZ"></output></div>
         </div>
         <div class="row"><label for="oh">Obstacle height</label><input id="oh" type="range" min="0.5" max="12" step="0.05" value="5"><output for="oh"></output></div>
         <div class="row"><label for="ow">Obstacle width</label><input id="ow" type="range" min="0.5" max="12" step="0.5" value="1"><output for="ow"></output></div>
@@ -150,7 +151,7 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
     <div><h2>Model, assumptions and limits</h2>
       <p>The sheet is a chain of 30 rigid segments joined by bending springs k = E w h³ / 12 l (reduced-order Kirchhoff rod), solved quasi-statically by L-BFGS energy minimisation. Each segment carries the body-fixed magnetisation m(s); the cube magnet is a point dipole of moment m = B<sub>r</sub>V/μ₀ = 8.1 A·m² (within 2 % of the exact cube field beyond 35 mm).</p>
       <p><b>Baseline</b> (Hu et al.): one uniform field B, the dipole field at the robot centroid; torque only, so no net magnetic force.<br><b>Refined</b> (graduate improvement): the field is evaluated at every segment, so the torque varies along the body, plus the gradient force ∇(m·B), gravity, Coulomb friction (anchored contacts) and self-contact.</p>
-      <p>Limits: planar (x–z) motion only. Steering yaw turns the stage magnet; the robot then turns about its own centre to lower its magnetic energy (when that torque beats friction), and keeps its 2D shape model in its new plane. When the magnet points straight up or down there is no turning torque, so turn it while the magnet is tilted or spinning; Deform, Roll and Tumble are quasi-static (no inertia); the Jump uses a dynamic model (BDF2 time steps of 0.02 ms with inertia and a contact dashpot at half of critical damping), whose jump height changes by about 5% between 0.025 and 0.01 ms steps; ground and obstacle contact through stiff penalties; E and M are taken from Hu et al.'s Supplementary Information and still need checking against it.</p></div>
+      <p>Limits: planar (x–z) motion only. Steering yaw turns the stage magnet; the robot then turns about its own centre to lower its magnetic energy (when that torque beats friction), and keeps its 2D shape model in its new plane. When the magnet points straight up or down there is no turning torque, so turn it while the magnet is tilted or spinning; Deform, Roll and Tumble are quasi-static (no inertia); the Jump uses a dynamic model (BDF2 time steps of 0.02 ms, inertia, a contact dashpot set by the landing damping ζ), whose height changes by about 4% when the step is halved, but strongly with ζ, which we could not measure; ground and obstacle contact through stiff penalties; E and M are taken from Hu et al.'s Supplementary Information and still need checking against it.</p></div>
   </div>
   <table class="stack" style="margin-top:12px"><thead><tr><th>Parameter</th><th class="n">Value</th><th>Source</th></tr></thead><tbody>
     <tr><td>Length L × width w × thickness t</td><td class="n">3.7 × 1.5 × 0.185 mm</td><td>Hu et al. 2018, Fig. 1a</td></tr>
@@ -556,7 +557,7 @@ if(typeof THREE==='undefined'){// minimal no-op THREE stub, only for offline log
 function O(){this.position=new V();this.rotation=new V();this.scale=new V(1,1,1);this.visible=true;this.children=[];}
 O.prototype.add=function(...a){this.children.push(...a);};O.prototype.lookAt=function(){};O.prototype.updateMatrixWorld=function(){};O.prototype.localToWorld=function(v){return v;};O.prototype.setDirection=function(){};O.prototype.setLength=function(){};O.prototype.updateProjectionMatrix=function(){};
 const T={Vector3:V,Scene:O,Group:O,Mesh:O,HemisphereLight:O,DirectionalLight:O,GridHelper:O,ArrowHelper:O,PerspectiveCamera:O,
-BoxGeometry:function(){},MeshStandardMaterial:function(){},Color:function(){},DoubleSide:2,BufferAttribute:function(){},BufferGeometry:function(){this.setAttribute=function(){};this.computeVertexNormals=function(){};},
+BoxGeometry:function(){},TorusGeometry:function(){},MeshStandardMaterial:function(){},Color:function(){},DoubleSide:2,BufferAttribute:function(){},BufferGeometry:function(){this.setAttribute=function(){};this.computeVertexNormals=function(){};},
 WebGLRenderer:function(){this.domElement=document.createElement('canvas');this.setSize=function(){};this.render=function(){};}};
 window.THREE=T;window.NO3D=true;})();
 }
@@ -567,13 +568,18 @@ const C = SimCore;
 const $ = id => document.getElementById(id);
 const probe=document.createElement('i'); probe.style.display='none'; document.body.appendChild(probe);
 const css = n => { probe.style.color='var('+n+')'; return getComputedStyle(probe).color; };
-const fmt = {d:v=>v+' mm',ang:v=>v+'°',mx:v=>(+v).toFixed(1)+' mm',yaw:v=>v+'°',rpm:v=>v+' rpm',oh:v=>(+v).toFixed(2)+' mm',ow:v=>v+' mm',beta:v=>v+'°',E:v=>v+' kPa',M:v=>v+' kA/m',k0:v=>(+v).toFixed(2)+'/mm',mu:v=>(+v).toFixed(2),pB:v=>v+' mT',pA:v=>v+'°',pR:v=>(+v).toFixed(1)+' ms',pT:v=>v+' ms'};
+const fmt = {d:v=>v+' mm',ang:v=>v+'°',mx:v=>(+v).toFixed(1)+' mm',yaw:v=>v+'°',rpm:v=>v+' rpm',oh:v=>(+v).toFixed(2)+' mm',ow:v=>v+' mm',beta:v=>v+'°',E:v=>v+' kPa',M:v=>v+' kA/m',k0:v=>(+v).toFixed(2)+'/mm',mu:v=>(+v).toFixed(2),pB:v=>(+v).toFixed(1)+' mT',pA:v=>v+'°',pR:v=>(+v).toFixed(1)+' ms',pF:v=>(+v).toFixed(2)+' s',pZ:v=>(+v).toFixed(1)};
 let savedProf=null, mode='deform', playing=false, P, R, Rb, trace=[], revs=0, x0ref=0, angF=90, doneAt=null;
 const W={hx:0,hz:0,psi:0};   // robot frame in the world: origin (three.js x, z) and heading about the vertical axis (rad)
-const JDT=2e-5, J={t:0, tr:[], snaps:[], peak:0, clear:null, done:false};
-const isJump=()=>mode==='obstacle'&&$('strat').value==='jump';
-const WALL_X=6;   // mm, near face of the wall in the jump study (robot front edge starts at 1.85 mm)
-function pulseB(t){ const u=ui(), B0=u.pB*1e-3, tr=u.pR*1e-3, on=u.pT*1e-3; return t<tr? B0*t/tr : (t<tr+on? B0 : 0); }
+const J={t:0, tr:[], snaps:[], peak:0, clear:null, done:false};
+const isJump=()=>mode==='obstacle'&&$('strat').value!=='tumble';     // both jump strategies (dynamic model)
+const isCoil=()=>mode==='obstacle'&&$('strat').value==='jump';        // uniform coil field, Hu Fig. 2h sequence
+const jdt=()=>isCoil()?2e-5:5e-5;                                     // s; the slow servo flip can use a longer step
+const WALL_X=3;   // mm, near face of the wall in the jump studies (robot front edge starts at 1.85 mm)
+// Hu et al. Fig. 2h: hold B to pre-curl the robot, then reverse the field (through zero) within the reversal time and hold it.
+function pulseB(t){ const u=ui(), B0=u.pB*1e-3, tr=u.pR*1e-3; return t<=0? B0 : t<tr? B0*(1-2*t/tr) : -B0; }
+function stageAngle(t){ const u=ui(); return u.ang+180*Math.min(1,Math.max(0,t)/u.pF); }   // servo turns the magnet 180°
+function jumpEnd(){ const u=ui(); return isCoil()? u.pR*1e-3+0.15 : u.pF+0.15; }
 function fieldAt(x,z){ if(P.uniform){ const a=P.uniform.ang*Math.PI/180; return [P.uniform.B*Math.cos(a),P.uniform.B*Math.sin(a)]; } return C.dipoleB(P,x,z); }
 const ui = () => Object.fromEntries(Object.keys(fmt).map(k=>[k,+$(k).value]));
 function params(model){
@@ -581,14 +587,15 @@ function params(model){
   const dxw=u.mx-W.hx, dzw=-W.hz, cp=Math.cos(W.psi), sp=Math.sin(W.psi);
   Object.assign(p,{d:u.d,magAngle:u.ang,magX:dxw*cp-dzw*sp,magY:dxw*sp+dzw*cp,yawRel:u.yaw-W.psi*180/Math.PI,beta:u.beta,E:u.E*1e3,M:u.M*1e3,kappa0:u.k0,mu:u.mu,profile:$('prof').value,model:model||$('model').value});
   p.obstacles = mode==='obstacle' ? (isJump()? [{x0:WALL_X,x1:WALL_X+u.ow,hgt:u.oh}] : [{x0:3,x1:3+u.ow,hgt:u.oh}]) : [];
-  if(isJump()){ p.uniform={B:pulseB(J.t),ang:u.pA}; }
+  if(isJump()){ p.contactDamping=u.pZ; }
+  if(isCoil()){ p.uniform={B:pulseB(J.t),ang:u.pA}; } else if(isJump()){ p.magAngle=stageAngle(J.t); }
   return p;
 }
 function newRobots(){
   J.t=0; J.tr=[]; J.snaps=[]; J.peak=0; J.clear=null; J.done=false;
   W.psi=isJump()?0:+$('yaw').value*Math.PI/180; W.hx=+$('mx').value*(1-Math.cos(W.psi)); W.hz=+$('mx').value*Math.sin(W.psi);
   angF=+$('ang').value; P=params(); const start = isJump() ? -P.L/2 : mode==='obstacle' ? -P.L-1.5 : P.magX-P.L/2;
-  R=C.makeRobot(P,start); C.relax(P,R,null,4);
+  R=C.makeRobot(P,start); if(isJump()){ for(let k=0;k<6;k++) C.relax(P,R,null,3); } else C.relax(P,R,null,4);
   Rb=null; if($('compare').checked){ const pb=params('baseline'); Rb=C.makeRobot(pb,start); C.relax(pb,Rb,null,4); }
   trace=[]; revs=0; doneAt=null; x0ref=C.centroid(R)[0];
   if(isJump()){ J.snaps.push(C.shape(R)); const c=C.centroid(R); J.tr.push([0,c[0],c[1],0]); }
@@ -642,6 +649,18 @@ const obs=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMate
 const bArrow=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),3,0x0a5cff,0.8,0.5); plane.add(bArrow);
 let focus='robot';
 
+// coil field shown in 3D for the coil-reversal jump: a 3 × 3 grid of arrows in the robot plane + two coil rings
+const coilG=new THREE.Group(); plane.add(coilG); const coilArrows=[];
+for(let i=0;i<3;i++) for(let k=0;k<3;k++){ const a=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(-2+i*6,1+k*4,-4),3,0x6aa8ff,0.8,0.5); coilArrows.push(a); coilG.add(a); }
+const ringMat=new THREE.MeshStandardMaterial({color:0xb87333,roughness:0.5,metalness:0.4});
+const ring1=new THREE.Mesh(new THREE.TorusGeometry(22,1.2,8,48),ringMat), ring2=new THREE.Mesh(new THREE.TorusGeometry(22,1.2,8,48),ringMat); coilG.add(ring1,ring2);
+function placeCoil(){
+  coilG.visible=isCoil(); if(!isCoil()) return;
+  const u=ui(), a=u.pA*Math.PI/180, B=pulseB(J.t), sg=B>=0?1:-1, dir=new THREE.Vector3(sg*Math.cos(a),sg*Math.sin(a),0), L=Math.max(0.6,3*Math.abs(B)/(u.pB*1e-3));
+  for(const ar of coilArrows){ ar.setDirection(dir); ar.setLength(L,0.8,0.5); ar.visible=Math.abs(B)>1e-5; }
+  for(const [rg,sgn] of [[ring1,1],[ring2,-1]]){ rg.position.set(4+sgn*18*Math.cos(a),5+sgn*18*Math.sin(a),0); rg.rotation.set(0,0,0); rg.lookAt(rg.position.x+Math.cos(a),rg.position.y+Math.sin(a),0); }
+}
+
 // ---------------- stage CAD (our printed parts + reference servos), loaded from cad/assembly/*.stl ----------------
 // CAD frame: x along the track, y across, z up, mm; magnet centre at (15,-28,104.1), sheet top at z=144.1.
 // Scene frame: three.js x = CAD x - 15, y = CAD z - 144.1, z = -(CAD y + 28)  (a proper rotation, so faces keep their winding).
@@ -684,7 +703,7 @@ function draw3(){
   const put=(rob,arr,par,show)=>{ const s=C.shape(rob); for(let j=0;j<arr.length;j++){const m=arr[j]; if(!show||j>=rob.N){m.visible=false;continue;} m.visible=true;
       const x=(s.X[j]+s.X[j+1])/2,z=(s.Z[j]+s.Z[j+1])/2; m.position.set(x,z,0); m.rotation.set(0,0,rob.th[j]); m.scale.set(rob.l*1.04,par.h,par.w);} };
   put(R,segs,P,true); put(Rb||R,ghost,P,!!Rb);
-  mag.position.set(+$('mx').value,-P.d,0); mag.rotation.set(0,yaw,(P.magAngle-90)*Math.PI/180); mag.visible=!isJump();
+  mag.position.set(+$('mx').value,-P.d,0); mag.rotation.set(0,yaw,(P.magAngle-90)*Math.PI/180); mag.visible=!isCoil(); placeCoil();
   if(P.obstacles.length){const o=P.obstacles[0];obs.visible=true;obs.scale.set(o.x1-o.x0,o.hgt,6);obs.position.set((o.x0+o.x1)/2,o.hgt/2,0);} else obs.visible=false;
   const c=C.centroid(R), B=fieldAt(c[0],c[1]), Bm=Math.hypot(B[0],B[1]);
   bArrow.visible=Bm>1e-6; if(Bm>1e-6){ bArrow.position.set(c[0],c[1]+1.4,0); bArrow.setDirection(new THREE.Vector3(B[0]/Bm,B[1]/Bm,0)); bArrow.setLength(Math.min(4,0.8+Bm*80),0.6,0.4); }
@@ -723,12 +742,17 @@ function drawSide(){
 function drawSideJump(){
   const W=sideC.clientWidth,H=sideC.clientHeight,dpr=devicePixelRatio||1; sideC.width=W*dpr; sideC.height=H*dpr;
   const g=sideC.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
-  const o=P.obstacles[0], x0=-4, x1=Math.max(30, o.x1+18), z1=Math.max(16, o.hgt+5, J.peak+3);
+  const o=P.obstacles[0], x0=-4, x1=Math.max(16, o.x1+12, ...J.tr.map(p=>p[1]+4)), z1=Math.max(8, o.hgt+4, J.peak+3);
   const sc=Math.min(W/(x1-x0),(H-34)/z1), X=x=>(x-x0)*sc+ (W-(x1-x0)*sc)/2, Z=z=>H-28-z*sc;
   g.strokeStyle=css('--line'); g.lineWidth=1;
-  for(let x=Math.ceil(x0/5)*5;x<=x1;x+=5){g.beginPath();g.moveTo(X(x),Z(z1));g.lineTo(X(x),Z(0));g.stroke();}
-  for(let z=5;z<=z1;z+=5){g.beginPath();g.moveTo(X(x0),Z(z));g.lineTo(X(x1),Z(z));g.stroke();}
+  for(let x=Math.ceil(x0/2)*2;x<=x1;x+=2){g.beginPath();g.moveTo(X(x),Z(z1));g.lineTo(X(x),Z(0));g.stroke();}
+  for(let z=2;z<=z1;z+=2){g.beginPath();g.moveTo(X(x0),Z(z));g.lineTo(X(x1),Z(z));g.stroke();}
   g.fillStyle=css('--card'); g.fillRect(0,Z(0),W,28); g.strokeStyle=css('--mut'); g.beginPath(); g.moveTo(0,Z(0)); g.lineTo(W,Z(0)); g.stroke();
+  { const cc=C.centroid(R), B=fieldAt(cc[0],cc[1]), Bm=Math.hypot(B[0],B[1]); if(isCoil()&&Bm>1e-6){
+    g.strokeStyle='rgba(106,168,255,0.55)'; g.fillStyle='rgba(106,168,255,0.55)'; g.lineWidth=1.5; const ux=B[0]/Bm, uz=-B[1]/Bm, Ln=10+12*Bm/(ui().pB*1e-3);
+    for(let gx=x0+2; gx<x1; gx+=4) for(let gz=2; gz<z1; gz+=4){ const px=X(gx), pz=Z(gz); g.beginPath(); g.moveTo(px-ux*Ln/2,pz-uz*Ln/2); g.lineTo(px+ux*Ln/2,pz+uz*Ln/2); g.stroke();
+      g.beginPath(); g.moveTo(px+ux*Ln/2,pz+uz*Ln/2); g.lineTo(px+ux*Ln/2-ux*5-uz*3,pz+uz*Ln/2-uz*5+ux*3); g.lineTo(px+ux*Ln/2-ux*5+uz*3,pz+uz*Ln/2-uz*5-ux*3); g.fill(); }
+  } }
   g.fillStyle='#8f86d9'; g.fillRect(X(o.x0),Z(o.hgt),Math.max(2,(o.x1-o.x0)*sc),o.hgt*sc);
   g.globalAlpha=0.28; g.strokeStyle=css('--ink'); g.lineWidth=1.5;              // snapshots every 10 ms: the complete traversal
   for(const sn of J.snaps){ g.beginPath(); sn.X.forEach((x,i)=>i?g.lineTo(X(x),Z(sn.Z[i])):g.moveTo(X(x),Z(sn.Z[i]))); g.stroke(); }
@@ -736,12 +760,17 @@ function drawSideJump(){
   J.tr.forEach((p,i)=>i?g.lineTo(X(p[1]),Z(p[2])):g.moveTo(X(p[1]),Z(p[2]))); g.stroke(); g.setLineDash([]);
   const s=C.shape(R); g.strokeStyle=css('--ink'); g.lineWidth=Math.max(3,P.h*sc); g.lineJoin='round'; g.lineCap='round';
   g.beginPath(); s.X.forEach((x,i)=>i?g.lineTo(X(x),Z(s.Z[i])):g.moveTo(X(x),Z(s.Z[i]))); g.stroke();
-  const B=fieldAt(0,0), Bm=Math.hypot(B[0],B[1]), bx=W-70, bz=40;
-  g.font='13px Figtree, system-ui, sans-serif'; g.fillStyle=css('--s'); g.fillText('B '+(Bm*1e3).toFixed(1)+' mT',bx-24,bz+44);
-  if(Bm>1e-6){ g.strokeStyle=css('--s'); g.lineWidth=3; g.beginPath(); g.moveTo(bx,bz); g.lineTo(bx+28*B[0]/Bm,bz-28*B[1]/Bm); g.stroke(); }
-  g.fillStyle=css('--mut'); g.fillRect(14,16,5*sc,3); g.fillText('5 mm',14+5*sc+6,21);
+  const cc=C.centroid(R), B=fieldAt(cc[0],cc[1]), Bm=Math.hypot(B[0],B[1]), bx=W-70, bz=40;
+  g.font='13px Figtree, system-ui, sans-serif';
+  if(isCoil() && Bm>1e-6){                                   // the coil field fills the whole workspace: draw it everywhere
+    g.fillStyle=css('--s'); g.fillText('Uniform field from electromagnet coils (not our stage): '+(Bm*1e3).toFixed(1)+' mT',X(x0)+8,Z(z1)+16);
+  } else if(!isCoil()){
+    g.fillStyle=css('--n'); g.fillText('Our stage magnet, '+P.d+' mm below the sheet, at '+Math.round(((P.magAngle%360)+360)%360)+'° · field at robot '+(Bm*1e3).toFixed(1)+' mT',X(x0)+8,Z(z1)+16);
+    const mx0=X(P.magX), my0=Z(0)+11; g.save(); g.translate(mx0,my0); g.rotate(-(P.magAngle-90)*Math.PI/180); g.fillStyle=css('--n'); g.fillRect(-5,-8,10,8); g.fillStyle=css('--s'); g.fillRect(-5,0,10,8); g.restore();
+  }
+  g.fillStyle=css('--mut'); g.fillRect(14,H-40,2*sc,3); g.fillText('2 mm',14+2*sc+6,H-35);
   g.fillText('wall '+o.hgt.toFixed(2)+' mm = '+(o.hgt/P.h).toFixed(1)+' t',X(o.x0)-20,Z(o.hgt)-6);
-  $('sideCap').textContent='Side view, 5 mm grid. Faint outlines every 10 ms show the complete traversal; dashed = path of the centroid.';
+  $('sideCap').textContent='Side view, 2 mm grid. Faint outlines every 10 ms show the complete traversal; dashed = path of the centroid.';
 }
 
 // ---------------- trace ----------------
@@ -793,20 +822,20 @@ function readouts(){
 }
 
 function readoutsJump(){
-  const c=C.centroid(R), s=C.shape(R), low=Math.min(...s.Z)-P.h/2, o=P.obstacles[0], u=ui(), Bnow=pulseB(J.t);
-  const st = Math.min(...s.X)>o.x1 ? (J.done?'complete':'complete: whole robot past the wall') : (J.t>0? 'in progress':'press Play');
-  const cells=[['Time',(J.t*1e3).toFixed(1)+' ms','sim time (played slowed down)'],['Pulse field',(Bnow*1e3).toFixed(1)+' mT',u.pA+'° from +x, uniform'],
+  const c=C.centroid(R), s=C.shape(R), low=Math.min(...s.Z)-P.h/2, o=P.obstacles[0], u=ui(), Bv=fieldAt(c[0],c[1]), Bnow=Math.hypot(Bv[0],Bv[1]);
+  const st = Math.min(...s.X)>o.x1 ? (J.done?'complete':'complete: whole robot past the wall') : (J.done? 'not crossed: the robot stays on this side' : J.t>0? 'in progress':'press Play');
+  const cells=[['Time',(J.t*1e3).toFixed(1)+' ms','sim time (played slowed down)'],isCoil()?['Coil field',(pulseB(J.t)*1e3).toFixed(1)+' mT',u.pA+'° from +x (negative = reversed)']:['Stage magnet',Math.round(((P.magAngle%360)+360)%360)+'°','field at robot '+(Bnow*1e3).toFixed(1)+' mT'],
     ['Lowest point',low.toFixed(2)+' mm','above the ground'],['Peak so far',J.peak.toFixed(2)+' mm','lowest point at its highest'],
     ['Clearance over wall',J.clear===null?'–':J.clear.toFixed(2)+' mm',J.clear!==null&&J.clear<0?'hit the wall':'lowest point − wall top, while above it'],['Traversal',st,'wall '+o.hgt.toFixed(2)+' mm = '+(o.hgt/P.h).toFixed(1)+' t']];
   $('read').innerHTML=cells.map(([a,b,d])=>`<div><span>${a}</span><b>${b}</b><span>${d}</span></div>`).join('');
-  $('ard').innerHTML='<b>Achievable with our stage? No.</b> A jump needs a uniform field of about 20–40 mT switched on within a few ms (a coil system). Our servo turns the magnet once every 7 s. With a 20 ms rise the hop drops to about 3 mm (try the Rise time slider).';
-  $('ohRatio').textContent=`h / t = ${(+$('oh').value/0.185).toFixed(1)} (t = 0.185 mm). The requirement is h ≥ 10 t = 1.85 mm. Wall: ${(+$('ow').value).toFixed(1)} mm thick, rigid, ${(WALL_X-1.85).toFixed(2)} mm in front of the robot. Traversal ${st}.`;
+  $('ard').innerHTML= isCoil() ? '<b>Achievable with our stage? No.</b> Hu et al. reverse a 16.5 mT field in about a millisecond with electromagnet coils. Our servo needs about 0.4 s to turn the magnet half a turn. Try a 20 ms reversal: the robot no longer clears the wall.' : '<b>This is what our stage can actually do.</b> The 270° servos turn about 60° in 0.13 s (DS3225 spec), so a half turn of the magnet takes about 0.39 s. The field changes too slowly to throw the robot: it only rocks or hops a fraction of a millimetre.';
+  $('ohRatio').textContent=`h / t = ${(+$('oh').value/0.185).toFixed(1)} (t = 0.185 mm). The requirement is h ≥ 10 t = 1.85 mm. Wall: ${(+$('ow').value).toFixed(1)} mm thick, rigid, ${(WALL_X-1.85).toFixed(2)} mm in front of the flat robot. Ground and wall: penalty contact, friction μ = ${(+$('mu').value).toFixed(2)}, landing damping ζ = ${(+$('pZ').value).toFixed(1)} of critical. Traversal ${st}.`;
 }
 function obstacleStatus(){ if(mode!=='obstacle') return ''; const s=C.shape(R), o=P.obstacles[0]; return Math.min(...s.X)>o.x1 ? 'complete: the whole robot is past the far edge.' : 'not complete yet.'; }
 
 // ---------------- CSV ----------------
 function csv(){
-  if(isJump()){ const u=ui(); const L=[`# ME696 simulator (SIMULATION) jump study,profile=${P.profile},pulse_mT=${u.pB},pulse_dir_deg=${u.pA},rise_ms=${u.pR},pulse_ms=${u.pT},wall_h_mm=${u.oh},wall_w_mm=${u.ow},wall_x_mm=${WALL_X},mu=${u.mu}`,'t_ms,centroid_x_mm,centroid_z_mm,lowest_point_mm']; J.tr.forEach(p=>L.push(`${(p[0]*1e3).toFixed(2)},${p[1].toFixed(4)},${p[2].toFixed(4)},${p[3].toFixed(4)}`)); return L.join('\n'); }
+  if(isJump()){ const u=ui(); const L=[`# ME696 simulator (SIMULATION) jump study,strategy=${$('strat').value},profile=${P.profile},coil_mT=${u.pB},field_dir_deg=${u.pA},reversal_ms=${u.pR},stage_flip_s=${u.pF},stage_start_deg=${u.ang},zeta=${u.pZ},wall_h_mm=${u.oh},wall_w_mm=${u.ow},wall_x_mm=${WALL_X},mu=${u.mu}`,'t_ms,centroid_x_mm,centroid_z_mm,lowest_point_mm']; J.tr.forEach(p=>L.push(`${(p[0]*1e3).toFixed(2)},${p[1].toFixed(4)},${p[2].toFixed(4)},${p[3].toFixed(4)}`)); return L.join('\n'); }
   const s=C.shape(R), u=ui(), lines=[`# ME696 magnetic soft robot simulator (SIMULATION),model=${P.model},profile=${P.profile},d_mm=${u.d},magnet_angle_deg=${u.ang},cart_x_mm=${u.mx},E_kPa=${u.E},M_kA_m=${u.M},beta_deg=${u.beta},mu=${u.mu}`,'node,s_mm,x_mm,z_mm'];
   s.X.forEach((x,i)=>lines.push(`${i},${(i*R.l).toFixed(4)},${x.toFixed(4)},${s.Z[i].toFixed(4)}`));
   lines.push('','revolutions,x_refined_mm,x_baseline_mm'); trace.forEach(t=>lines.push(`${t[0].toFixed(3)},${t[1].toFixed(4)},${t[2]===null?'':t[2].toFixed(4)}`));
@@ -818,14 +847,14 @@ let settle=0, last=performance.now();
 function step(){
   const now=performance.now(), dt=Math.min(0.05,(now-last)/1000); last=now;
   if(playing && isJump()){
-    const nS=Math.round(0.0006/JDT), o=P.obstacles[0];       // 0.6 ms of sim time per frame
-    for(let k=0;k<nS;k++){ P.uniform.B=pulseB(J.t); C.stepDyn(P,R,JDT); J.t+=JDT;
+    const dtj=jdt(), nS=Math.round((isCoil()?0.0006:0.003)/dtj), o=P.obstacles[0];       // sim time per frame: 0.6 ms (coil), 3 ms (servo flip)
+    for(let k=0;k<nS;k++){ if(isCoil()) P.uniform.B=pulseB(J.t); else P.magAngle=stageAngle(J.t); C.stepDyn(P,R,dtj); J.t+=dtj;
       const s=C.shape(R), low=Math.min(...s.Z)-P.h/2; J.peak=Math.max(J.peak,low);
       if(Math.max(...s.X)>o.x0 && Math.min(...s.X)<o.x1) J.clear = J.clear===null? low-o.hgt : Math.min(J.clear, low-o.hgt);
-      const n=Math.round(J.t/JDT); if(n%25===0){ const c=C.centroid(R); J.tr.push([J.t,c[0],c[1],low]); }
-      if(n%500===0) J.snaps.push(s); }
-    const u=ui(), tEnd=(u.pR+u.pT)*1e-3+0.15;
-    if(J.t>=tEnd){ J.done=true; playing=false; $('play').textContent='Play'; }
+      const n=Math.round(J.t/dtj); if(n%Math.round(0.0005/dtj)===0){ const c=C.centroid(R); J.tr.push([J.t,c[0],c[1],low]); }
+      if(n%Math.round(0.01/dtj)===0) J.snaps.push(s); }
+    if(!isCoil()){ $('ang').nextElementSibling.textContent=fmt.ang(Math.round(((P.magAngle%360)+360)%360)); }
+    if(J.t>=jumpEnd()){ J.done=true; playing=false; $('play').textContent='Play'; }
   } else if(playing && (mode==='roll'||mode==='obstacle')){
     const dA=Math.min(4, +$('rpm').value*6*dt); angF+=dA; $('ang').value=Math.round(((angF%360)+360)%360); $('ang').nextElementSibling.textContent=fmt.ang($('ang').value);
     revs+=dA/360;
@@ -845,17 +874,19 @@ function draw(){ draw3(); drawSide(); drawTrace(); readouts(); $('csv').value=cs
 // ---------------- UI wiring ----------------
 for(const k of Object.keys(fmt)){ const el=$(k), out=el.nextElementSibling; const up=()=>{out.textContent=fmt[k](el.value);}; up();
   el.addEventListener('input',()=>{up(); settle=6; if(['oh','ow','prof','beta','E','M','k0'].includes(k)) {} }); }
-['prof','beta','oh','ow','pB','pA','pR','pT'].forEach(k=>$(k).addEventListener('change',()=>{ playing=false; $('play').textContent='Play'; newRobots(); settle=isJump()?0:8; }));
+['prof','beta','oh','ow','pB','pA','pR','pF','pZ'].forEach(k=>$(k).addEventListener('change',()=>{ playing=false; $('play').textContent='Play'; newRobots(); settle=isJump()?0:8; }));
 $('strat').addEventListener('change',()=>setStrategy());
-function setStrategy(){ const j=$('strat').value==='jump'; playing=false; $('play').textContent='Play';
+function setStrategy(){ const st=$('strat').value, j=st!=='tumble'; playing=false; $('play').textContent='Play';
   $('jumpBox').hidden=!j; $('rollBox').hidden=j; $('prof').value=j?'harmonic':'uniform';
-  if(j){ $('oh').value=5; $('ow').value=1; $('mx').value=0; } else { $('oh').value=1.85; $('ow').value=6; $('mx').value=-2; $('ang').value=90; $('follow').checked=true; $('d').value=40; }
-  $('modeHint').textContent=hints.obstacle+' '+(j?hints.jump:hints.tumble); refreshOuts(); newRobots(); setFocus(focus); }
+  document.querySelectorAll('.coilOnly').forEach(e=>e.hidden=st!=='jump'); document.querySelectorAll('.stageOnly').forEach(e=>e.hidden=st!=='stagejump');
+  if(j){ $('oh').value=2; $('ow').value=0.5; $('mx').value=0; $('yaw').value=0; } else { $('oh').value=1.85; $('ow').value=6; $('mx').value=-2; $('ang').value=90; $('follow').checked=true; }
+  if(st==='stagejump'){ $('d').value=40; $('ang').value=165; } if(st==='tumble') $('d').value=40;
+  $('modeHint').textContent=hints.obstacle+' '+hints[st]; refreshOuts(); newRobots(); setFocus(focus); }
 $('ang').addEventListener('input',()=>{angF=+$('ang').value;});
 $('zIn').addEventListener('click',()=>{ctl.r=Math.max(2,ctl.r*0.75);}); $('zOut').addEventListener('click',()=>{ctl.r=Math.min(900,ctl.r/0.75);});
 $('model').addEventListener('change',()=>{newRobots(); settle=6;});
 $('compare').addEventListener('change',()=>{newRobots(); settle=6;});
-const hints={deform:'Static bending: set the magnet depth and angle. The robot settles at the equilibrium shape.',roll:'Rolling: Play spins the magnet at the chosen speed. Travel is measured from the start position.',obstacle:'Simulation-only obstacle study (h ≥ 10 t).',jump:'Jump: the Hu robot lies flat; a uniform field pulse snaps it into a curl, it pushes off the ground and flies over a rigid wall. Dynamic model with inertia. Press Play.',tumble:'Tumble: a uniformly magnetised sheet stands up and tumbles end over end over a 1.85 mm = 10 t block as the stage magnet turns (quasi-static). Pick harmonic here to see Hu’s robot get stuck.',validate:'Runs the four shapes of Hu et al. Fig. 1b in a uniform field and compares the net moment.'};
+const hints={deform:'Static bending: set the magnet depth and angle. The robot settles at the equilibrium shape.',roll:'Rolling: Play spins the magnet at the chosen speed. Travel is measured from the start position.',obstacle:'Simulation-only obstacle study (h ≥ 10 t).',jump:'Jump (Hu et al. Fig. 2h): a 16.5 mT coil field curls the robot, then reverses in about 1 ms. The robot snaps over, pushes off the ground and jumps a 2 mm wall. Dynamic model with inertia. Press Play.',stagejump:'Jump with our stage: the servo turns the magnet below half a turn as fast as it can (about 0.39 s). Press Play to see what our real hardware would do.',tumble:'Tumble: a uniformly magnetised sheet stands up and tumbles end over end over a 1.85 mm = 10 t block as the stage magnet turns (quasi-static). Pick harmonic here to see Hu’s robot get stuck.',validate:'Runs the four shapes of Hu et al. Fig. 1b in a uniform field and compares the net moment.'};
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
   if(b.dataset.mode!=='obstacle' && savedProf!==null){ $('prof').value=savedProf; savedProf=null; }
   mode=b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));

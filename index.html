@@ -308,7 +308,7 @@
       </table>
       </div>
       <ul class="small">
-        <li>Deform and Roll are quasi-static (no inertia), which is fine for slow spins well under 1 rev/s. The jump adds inertia; its height changes by about 5% when the time step is halved from 0.025 to 0.01&nbsp;ms.</li>
+        <li>Deform and Roll are quasi-static (no inertia), which is fine for slow spins well under 1 rev/s. The jump adds inertia; its height changes by about 4% (6.9 → 7.2&nbsp;mm) when the time step is halved from 0.02 to 0.01&nbsp;ms. The landing damping ζ matters far more (see the obstacle study).</li>
         <li>Steering: yaw turns the stage magnet. The robot turns about its own center to line up with the magnet's spin plane, whenever the magnetic turning torque beats ground friction, and keeps its 2D bending model in the new plane.</li>
         <li>2D: the robot only bends in the x–z plane.</li>
         <li>Linear elastic, no stretching, no twist.</li>
@@ -317,39 +317,40 @@
       </ul>
     </details>
 
-    <h3>Obstacle study (simulation only): jumping over a 5&nbsp;mm wall</h3>
-    <p>The rubric asks for traversal of an obstacle at least 10× the robot's thickness (h ≥ 10t = 1.85&nbsp;mm). Our provided Hu robot jumps over a <b>5&nbsp;mm wall, 27× its thickness</b>. In the simulator, open the <b>Obstacle</b> tab and press Play.</p>
+    <h3>Obstacle study (simulation only): jumping a 2&nbsp;mm wall</h3>
+    <p>The rubric asks for traversal of an obstacle at least 10× the robot's thickness (h ≥ 10t = 1.85&nbsp;mm). Our provided Hu robot jumps a <b>2&nbsp;mm wall (10.8 t)</b> using the field sequence from Hu et al.'s jumping experiment (Fig. 2h). Open the <b>Obstacle</b> tab in the simulator and press Play.</p>
     <div class="grid2">
-      <figure style="margin-top:0"><video controls preload="none" playsinline poster="assets/video/sim_jump_5mm_wall.jpg" width="960" height="504"><source src="assets/video/sim_jump_5mm_wall.mp4" type="video/mp4"></video>
-        <figcaption><span class="tag">Simulation</span> The full jump, slowed down 50×. Faint outlines every 10&nbsp;ms; dashed line = path of the centroid.</figcaption></figure>
-      <div>
+      <figure style="margin-top:0"><video controls preload="none" playsinline poster="assets/video/sim_jump_2mm_wall.jpg" width="960" height="540"><source src="assets/video/sim_jump_2mm_wall.mp4" type="video/mp4"></video>
+        <figcaption><span class="tag">Simulation</span> The full jump, slowed down about 50×. Blue arrows: the coil field, which flips direction at t = 0. Faint outlines every 10&nbsp;ms; dashed line = path of the centroid.</figcaption></figure>
+      <div class="scroll">
         <table>
           <tbody>
-            <tr><th>Robot</th><td>Provided Hu design: harmonic magnetization, β = 45°, 3.7 × 1.5 × 0.185&nbsp;mm, starts flat at rest</td></tr>
-            <tr><th>Obstacle</th><td>Rigid wall, 5&nbsp;mm high × 1&nbsp;mm thick, 4.15&nbsp;mm in front of the robot</td></tr>
-            <tr><th>Field sequence</th><td>Uniform 40&nbsp;mT pulse at 240°: rises in 2&nbsp;ms, held for 50&nbsp;ms, then off</td></tr>
-            <tr><th>Contact</th><td>Penalty contact with the ground and wall, Coulomb friction μ = 0.6, contact damping at half of critical, self-contact</td></tr>
+            <tr><th>Robot</th><td>Provided Hu design: harmonic magnetization, β = 45°, 3.7 × 1.5 × 0.185&nbsp;mm</td></tr>
+            <tr><th>Obstacle</th><td>Rigid wall, 2&nbsp;mm high × 0.5&nbsp;mm thick, 1.15&nbsp;mm in front of the flat robot</td></tr>
+            <tr><th>Field sequence</th><td>Uniform 16.5&nbsp;mT coil field at 165° curls the robot; the field then reverses through zero in 1&nbsp;ms and stays reversed (as in Hu Fig. 2h)</td></tr>
+            <tr><th>Contact</th><td>Penalty contact with ground and wall, Coulomb friction μ = 0.6, landing damping ζ = 1 (critical; assumed for a soft silicone body), self-contact</td></tr>
             <tr><th>Model</th><td>Same robot model plus inertia: BDF2 time steps of 0.02&nbsp;ms, each solved as an energy minimization</td></tr>
-            <tr><th>Result</th><td>Lowest point rises to 12.1&nbsp;mm and clears the wall top by 1.7&nbsp;mm. It first touches down about 26&nbsp;mm from where it started.</td></tr>
+            <tr><th>Result</th><td>The robot snaps over, pushes off the ground, rises to 6.9&nbsp;mm and clears the wall top by 1.4&nbsp;mm</td></tr>
           </tbody>
         </table>
       </div>
     </div>
-    <p><b>How it jumps:</b> the field pulse snaps the flat sheet into a curl in a few milliseconds. Its ends push hard against the ground and throw it up and forward, like Hu et al.'s jumping gait.</p>
-    <p><b>Achievable with our stage? No.</b> The jump needs the field to switch on within a few milliseconds, which takes an electromagnet coil system. Our servo turns the magnet once every 7&nbsp;s. The simulator shows how fast the height drops as the field gets slower:</p>
+    <p><b>How sure are we?</b> The jump height depends strongly on how much energy the robot loses when it hits the ground (ζ), which we could not measure. The table shows the range:</p>
     <div class="scroll">
     <table>
-      <thead><tr><th>Pulse field</th><th class="n">Rise time</th><th class="n">Jump height (lowest point)</th></tr></thead>
+      <thead><tr><th>Case</th><th class="n">Jump height (lowest point)</th><th>Clears the 2&nbsp;mm wall?</th></tr></thead>
       <tbody>
-        <tr><td>40 mT</td><td class="n">2 ms</td><td class="n">12.1 mm</td></tr>
-        <tr><td>40 mT</td><td class="n">5 ms</td><td class="n">7.1 mm</td></tr>
-        <tr><td>40 mT</td><td class="n">20 ms</td><td class="n">3.2 mm</td></tr>
-        <tr><td>25 mT (≈ our stage at 40 mm)</td><td class="n">2 ms</td><td class="n">8.2 mm</td></tr>
-        <tr><td>25 mT</td><td class="n">20 ms</td><td class="n">2.3 mm</td></tr>
+        <tr><td>Default: 16.5 mT, 1 ms reversal, ζ = 1</td><td class="n">6.9 mm</td><td>Yes, by 1.4 mm</td></tr>
+        <tr><td>Bouncier landing, ζ = 0.5</td><td class="n">10.8 mm</td><td>No: flies into the wall</td></tr>
+        <tr><td>More lossy landing, ζ = 2</td><td class="n">1.6 mm</td><td>No</td></tr>
+        <tr><td>Slower reversal, 5 ms</td><td class="n">4.2 mm</td><td>Yes, by 0.5 mm</td></tr>
+        <tr><td>Slower reversal, 20 ms</td><td class="n">1.8 mm</td><td>No</td></tr>
+        <tr><td><b>Our stage:</b> servo flips the magnet 180° in 0.39 s, 40 mm below</td><td class="n">0.3 mm</td><td>No</td></tr>
       </tbody>
     </table>
     </div>
-    <p>The Obstacle tab also has a second strategy, <b>Tumble</b>: a sheet with uniform magnetization stands up and tumbles over a 1.85&nbsp;mm step as the stage magnet turns. That field motion is possible with our stage, but it needs a differently magnetized sample than the one we were given.</p>
+    <p><b>Achievable with our stage? No.</b> The jump needs the field to reverse within a few milliseconds, which takes electromagnet coils like Hu et al.'s. Our fastest servo needs about 0.39&nbsp;s for a half turn (DS3225: 60° in 0.13&nbsp;s). The simulator's <b>"Jump: flip our stage magnet"</b> strategy shows the real hardware: the magnet below turns, and the robot only rocks and lifts 0.3&nbsp;mm.</p>
+    <p>A third strategy, <b>Tumble</b>, gets a sheet with uniform magnetization over a 1.85&nbsp;mm step as the stage magnet turns. Our stage can make that field motion, but it needs a differently magnetized sample than the one we were given.</p>
     <details>
       <summary>Simulator screenshots from development</summary>
       <div class="grid2">
