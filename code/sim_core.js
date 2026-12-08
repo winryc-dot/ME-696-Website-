@@ -59,7 +59,11 @@
     const rx = (x - P.magX) * 1e-3, ry = -(P.magY || 0) * 1e-3, rz = (z + P.d) * 1e-3;        // m
     const r2 = rx * rx + ry * ry + rz * rz, r = Math.sqrt(r2), r5 = r2 * r2 * r;
     const mr = mx * rx + my * ry + mz * rz;
-    return [MU0_4PI * (3 * mr * rx / r5 - mx / (r2 * r)), MU0_4PI * (3 * mr * rz / r5 - mz / (r2 * r))];
+    let k = 1;
+    if (P.calib) {                                    // V2: dipole shape, strength scaled to the sensor measurements
+      const hz = Math.min(70, Math.max(35, z + P.d)); k = P.calib.k50 * Math.pow(hz / 50, P.calib.n);
+    }
+    return [k * MU0_4PI * (3 * mr * rx / r5 - mx / (r2 * r)), k * MU0_4PI * (3 * mr * rz / r5 - mz / (r2 * r))];
   }
 
   function profileAngle(P, s) {               // body-frame angle of m at arc length s
@@ -245,6 +249,14 @@
       U -= muSeg * (Math.cos(a) * B[0] + Math.sin(a) * B[1]); }
     return U;                                         // µN·mm
   }
+  // V2: vertical magnetic force on the whole robot (µN, negative = pulled down toward the magnet)
+  function magPull(P, r) {
+    const q = getQ(r), [X, Z] = nodes(r, q), muSeg = P.M * P.w * P.h * r.l, dl = 1e-3; let F = 0;
+    for (let j = 0; j < r.N; j++) { const a = q[2 + j] + r.phi[j], mx = Math.cos(a), mz = Math.sin(a), cx = 0.5 * (X[j] + X[j + 1]), cz = 0.5 * (Z[j] + Z[j + 1]);
+      const bp = dipoleB(P, cx, cz + dl), bm = dipoleB(P, cx, cz - dl); F += muSeg * (mx * (bp[0] - bm[0]) + mz * (bp[1] - bm[1])) / (2 * dl); }
+    return F;
+  }
+  function shiftRobot(r, dx) { r.x0 += dx; for (const an of r.anchors.values()) an.x += dx; }
   function setAnchors(r, q) { const [X, Z] = nodes(r, q); r.anchors = new Map(); for (let i = 0; i <= r.N; i++) r.anchors.set(i, { x: X[i], z: Z[i] }); }
   // one quasi-static step: minimise, update friction anchors, repeat
   function relax(P, r, extra, iters) {
@@ -376,6 +388,6 @@
   }
   function centroid(r) { const s = shape(r); let x = 0, z = 0; for (let i = 0; i < s.X.length; i++) { x += s.X[i]; z += s.Z[i]; } return [x / s.X.length, z / s.Z.length]; }
 
-  const api = { setAnchors, defaults, dipoleB, makeRobot, relax, stepDyn, resetDyn, magEnergy, shape, netMoment, centroid, profileAngle, nodes, getQ };
+  const api = { setAnchors, defaults, dipoleB, makeRobot, relax, stepDyn, resetDyn, magEnergy, magPull, shiftRobot, shape, netMoment, centroid, profileAngle, nodes, getQ };
   if (typeof module !== 'undefined') module.exports = api; else root.SimCore = api;
 })(this);
