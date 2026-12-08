@@ -275,6 +275,11 @@
     <iframe class="sim" src="simulator.html" title="Interactive magnetic soft robot simulator" loading="lazy"></iframe>
     <p class="small mut">The 3D view loads three.js from cdnjs, so it needs an internet connection.</p>
 
+    <h3>Simulator V2: tuned to our tests</h3>
+    <p>After the experiments we made a second version that fixes two V1 limitations: the real field is stronger than the ideal dipole close to the magnet, and with the magnet held still the real robot slips instead of rolling away. V2 adds the measured field, the robot's resting curl and a slip model. Pick an experiment in the V2 menu and press Play to compare with that test. Results are in <a href="#comparison">Comparison</a>.</p>
+    <p><a class="btn" href="simulator_v2.html" target="_blank" rel="noopener">Open Simulator V2 ↗</a> <a class="btn alt" href="simulator.html" target="_blank" rel="noopener">Open V1 full screen ↗</a></p>
+    <iframe class="sim" src="simulator_v2.html" title="Simulator V2, tuned to our experiments" loading="lazy"></iframe>
+
     <h3>Validation against Hu et al. (2018), Fig. 1b</h3>
     <div class="grid2">
       <div class="scroll">
@@ -509,7 +514,10 @@
       </div>
     </details>
 
-    <div class="pending small"><b>Still to add:</b> a steered-rolling recording (turning the steering yaw while the robot rolls).</div>
+    <h3>Steered rolling</h3>
+    <p>With the robot rolling on the platform, we turned the steering servo (<code>yaw</code> command). The magnet's spin plane turns, and the robot turns with it and rolls off in the new direction.</p>
+    <figure style="max-width:900px"><video controls preload="none" playsinline poster="assets/video/steered_rolling.jpg" width="1280" height="720"><source src="assets/video/steered_rolling.mp4" type="video/mp4"></video>
+      <figcaption>Steering test (53&nbsp;s): the robot changes direction each time the head is turned. Zoomed 2× on the robot; inset: full view. Compare with the "Robot heading" readout in the simulator when you move the Steering yaw slider.</figcaption></figure>
   </div>
 </section>
 
