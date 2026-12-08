@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Magnetic soft robot simulator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: clinical lab instrument — precise, calm, every number with a unit.
    IDEA: a bench instrument: the specimen under the magnet is the hero, the control panel sits beside it.
    PICTURE: live 3D view of robot + magnet + sheet, with an exact 2D side profile beneath it.
-   COLOUR and TYPE: white bench, black ink; magnet red (N) / blue (S) as the only accents; Figtree.
+   COLOUR and TYPE: white bench, black ink; magnet red (N) / blue (S) as the only accents; Nunito.
    LAYOUT: viewer + side view left, controls right; below: readouts, trace, validation, assumptions. */
 :root{color-scheme:light;--bg:#eaf3fb;--ink:#14171b;--mut:#4f5967;--line:#c9d8e6;--card:#f8fbfe;--n:#e6261f;--s:#0a5cff;--amb:#ffb400;--ok:#00a05a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
 h2{font-size:22px;margin:0 0 10px;font-weight:800}
 h3{font-size:16px;margin:14px 0 6px}
@@ -24,30 +24,30 @@ h3{font-size:16px;margin:14px 0 6px}
 .tag{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--amb);color:#111;font-weight:600;font-size:13px;margin-left:6px;vertical-align:middle}
 .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-top:16px}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-.view{position:relative;height:clamp(300px,46vh,520px);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.view{position:relative;height:clamp(300px,46vh,520px);border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
 .view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.side{position:relative;height:250px;margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.side{position:relative;height:250px;margin-top:12px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg)}
 .side canvas{position:absolute;inset:0;width:100%;height:100%}
 .vbtn{position:absolute;top:8px;left:8px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
 .cap{position:absolute;right:10px;bottom:8px;font-size:13px;color:var(--mut);z-index:2}
-.panel{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)}
+.panel{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-button{font:600 15px Figtree,system-ui,sans-serif;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button{font:600 15px Nunito,system-ui,sans-serif;min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--s);outline-offset:2px}
 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button.go{background:var(--n);color:#fff;border-color:var(--n)}
 .row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.2em;align-items:center;gap:8px;margin:5px 0;font-size:15px}
 .row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--n);min-height:32px}
-select,input[type=number]{font:16px Figtree,system-ui,sans-serif;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+select,input[type=number]{font:16px Nunito,system-ui,sans-serif;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .chk{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px}
 .chk input{width:20px;height:20px;accent-color:var(--n)}
 .hint{font-size:13px;color:var(--mut);margin:6px 0 0}
 .read{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
-.read div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.read div{border:1px solid var(--line);border-radius:16px;padding:10px 12px}
 .read b{display:block;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .read span{font-size:13px;color:var(--mut)}
-.fig{position:relative;height:240px;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.fig{position:relative;height:240px;border:1px solid var(--line);border-radius:16px;margin-top:10px}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
@@ -733,7 +733,7 @@ function drawSide(){
     const x2=X(x+L*Math.cos(a)),z2=Z(z+L*Math.sin(a)); g.beginPath();g.moveTo(X(x),Z(z));g.lineTo(x2,z2);g.stroke(); g.beginPath(); g.arc(x2,z2,2,0,7); g.fillStyle=css('--n'); g.fill();}
   const B=C.dipoleB(P,c[0],c[1]),Bm=Math.hypot(B[0],B[1]); const bx=X(cx)+W*0.38, bz=Z(3.6);
   g.strokeStyle=css('--s'); g.lineWidth=3; g.beginPath(); g.moveTo(bx,bz); g.lineTo(bx+28*B[0]/Bm,bz-28*B[1]/Bm); g.stroke();
-  g.font='13px Figtree, system-ui, sans-serif'; const bt='B '+(Bm*1e3).toFixed(1)+' mT'; g.fillStyle=css('--bg'); g.fillRect(bx-34,bz+30,g.measureText(bt).width+8,18); g.fillStyle=css('--s'); g.fillText(bt,bx-30,bz+44);
+  g.font='13px Nunito, system-ui, sans-serif'; const bt='B '+(Bm*1e3).toFixed(1)+' mT'; g.fillStyle=css('--bg'); g.fillRect(bx-34,bz+30,g.measureText(bt).width+8,18); g.fillStyle=css('--s'); g.fillText(bt,bx-30,bz+44);
   g.fillStyle=css('--mut'); g.fillRect(14,H-9,sc,3); g.fillText('1 mm',14+sc+6,H-5);
   const ma=X(P.magX); if(ma>0&&ma<W){g.fillStyle=css('--n');g.beginPath();g.moveTo(ma,H-4);g.lineTo(ma-6,H-13);g.lineTo(ma+6,H-13);g.fill();}
   $('sideCap').textContent='Side profile, 1 mm grid · red marker = magnet x (magnet '+P.d+' mm below)';
@@ -761,7 +761,7 @@ function drawSideJump(){
   const s=C.shape(R); g.strokeStyle=css('--ink'); g.lineWidth=Math.max(3,P.h*sc); g.lineJoin='round'; g.lineCap='round';
   g.beginPath(); s.X.forEach((x,i)=>i?g.lineTo(X(x),Z(s.Z[i])):g.moveTo(X(x),Z(s.Z[i]))); g.stroke();
   const cc=C.centroid(R), B=fieldAt(cc[0],cc[1]), Bm=Math.hypot(B[0],B[1]), bx=W-70, bz=40;
-  g.font='13px Figtree, system-ui, sans-serif';
+  g.font='13px Nunito, system-ui, sans-serif';
   if(isCoil() && Bm>1e-6){                                   // the coil field fills the whole workspace: draw it everywhere
     g.fillStyle=css('--s'); g.fillText('Uniform field from electromagnet coils (not our stage): '+(Bm*1e3).toFixed(1)+' mT',X(x0)+8,Z(z1)+16);
   } else if(!isCoil()){
@@ -782,7 +782,7 @@ function drawTrace(){
   const L=44,B=26,T=10,Rr=10; const xs=trace.map(t=>t[0]), ys=trace.flatMap(t=>t[2]===null?[t[1]]:[t[1],t[2]]);
   const xm=Math.max(1,...xs), y0=Math.min(0,...ys), y1=Math.max(1,...ys);
   const X=v=>L+(W-L-Rr)*v/xm, Y=v=>H-B-(H-B-T)*(v-y0)/(y1-y0||1);
-  g.strokeStyle=css('--line'); g.fillStyle=css('--mut'); g.font='13px Figtree, system-ui, sans-serif';
+  g.strokeStyle=css('--line'); g.fillStyle=css('--mut'); g.font='13px Nunito, system-ui, sans-serif';
   for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4; g.beginPath(); g.moveTo(L,Y(v)); g.lineTo(W-Rr,Y(v)); g.stroke(); g.fillText(v.toFixed(1)+(i===4?' mm':''),4,Y(v)+(i===4?12:4));}
   g.fillText('revolutions',W-90,H-6); g.fillText('0',L,H-6); g.fillText(xm.toFixed(1),W-Rr-22,H-20);
   const ln=(k,col)=>{g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();let st=false;trace.forEach(t=>{if(t[k]===null)return; st?g.lineTo(X(t[0]),Y(t[k])):g.moveTo(X(t[0]),Y(t[k])); st=true;}); g.stroke();};
@@ -794,7 +794,7 @@ function drawTraceJump(){
   const g=traceC.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
   const L=44,B=26,T=10,Rr=10, tm=Math.max(100,...J.tr.map(p=>p[0]*1e3)), y1=Math.max(5,...J.tr.map(p=>p[3]), P.obstacles[0].hgt+1);
   const X=v=>L+(W-L-Rr)*v/tm, Y=v=>H-B-(H-B-T)*v/y1;
-  g.strokeStyle=css('--line'); g.fillStyle=css('--mut'); g.font='13px Figtree, system-ui, sans-serif';
+  g.strokeStyle=css('--line'); g.fillStyle=css('--mut'); g.font='13px Nunito, system-ui, sans-serif';
   for(let i=0;i<=4;i++){const v=y1*i/4; g.beginPath(); g.moveTo(L,Y(v)); g.lineTo(W-Rr,Y(v)); g.stroke(); g.fillText(v.toFixed(1)+(i===4?' mm':''),4,Y(v)+(i===4?12:4));}
   g.fillText('time (ms)',W-80,H-6); g.fillText('0',L,H-6); g.fillText(tm.toFixed(0),W-Rr-26,H-20);
   const hw=P.obstacles[0].hgt; g.setLineDash([5,4]); g.strokeStyle='#8f86d9'; g.beginPath(); g.moveTo(L,Y(hw)); g.lineTo(W-Rr,Y(hw)); g.stroke(); g.setLineDash([]);
