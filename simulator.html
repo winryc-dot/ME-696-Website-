@@ -92,7 +92,7 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
       <div class="row"><label for="yaw">Steering yaw</label><input id="yaw" type="range" min="-135" max="135" step="1" value="0"><output for="yaw"></output></div>
       <div id="rollBox" hidden>
         <div class="row"><label for="rpm">Spin speed</label><input id="rpm" type="range" min="5" max="120" step="0.1" value="8.6"><output for="rpm"></output></div>
-        <label class="chk"><input type="checkbox" id="follow" checked> Cart follows the robot</label>
+        <label class="chk"><input type="checkbox" id="follow"> Cart follows the robot</label>
       </div>
       <div id="obsBox" hidden>
         <div class="row"><label for="strat">Strategy</label><select id="strat"><option value="jump">Jump: coil field reversal (Hu)</option><option value="stagejump">Jump: flip our stage magnet</option><option value="tumble">Tumble: rotating magnet</option></select><span></span></div>
@@ -144,7 +144,7 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
 <section class="band" style="padding-top:0">
   <div class="cols">
     <div><h2>How to use it</h2>
-      <p><b>Deform</b>: set the magnet depth and angle and the robot settles into its equilibrium shape. These are the static bending experiments.<br><b>Roll</b>: Play spins the magnet. With "cart follows" on, the cart stays under the robot, like the Arduino <span class="cmd">follow</span> command.<br><b>Obstacle</b>: the simulation-only traversal study. Try Hu's harmonic profile first, then uniform.<br><b>Validate</b>: reproduces the paper's net moments.<br><b>Default example</b>: our Height 1 test, magnet 44 mm below the robot, spinning at the measured 8.6 rpm.<br><b>Whole setup (CAD)</b>: shows our printed stage. Cart x slides the cart (the gear rolls on the rack), Steering yaw turns the head and Play spins the magnet holder. Magnet depth lowers the stage and stretches the legs.</p>
+      <p><b>Deform</b>: set the magnet depth and angle and the robot settles into its equilibrium shape. These are the static bending experiments.<br><b>Roll</b>: Play spins the magnet. Drag Cart x to move the cart yourself, even while it is playing. Tick "Cart follows the robot" to have the cart stay under the robot automatically, like the Arduino <span class="cmd">follow</span> command; grabbing the Cart x slider turns that off again.<br><b>Obstacle</b>: the simulation-only traversal study. Try Hu's harmonic profile first, then uniform.<br><b>Validate</b>: reproduces the paper's net moments.<br><b>Default example</b>: our Height 1 test, magnet 44 mm below the robot, spinning at the measured 8.6 rpm.<br><b>Whole setup (CAD)</b>: shows our printed stage. Cart x slides the cart (the gear rolls on the rack), Steering yaw turns the head and Play spins the magnet holder. Magnet depth lowers the stage and stretches the legs.</p>
       <p>Tick "Run both models side by side" to see the baseline (yellow) and refined (black) predictions at once. Copy the data below into a spreadsheet to overlay on your measurements.</p>
       <button id="copy">Copy data as CSV</button> <span class="hint" id="copied"></span>
       <textarea id="csv" readonly aria-label="CSV data"></textarea></div>
@@ -883,6 +883,9 @@ function setStrategy(){ const st=$('strat').value, j=st!=='tumble'; playing=fals
   if(st==='stagejump'){ $('d').value=40; $('ang').value=165; } if(st==='tumble') $('d').value=40;
   $('modeHint').textContent=hints.obstacle+' '+hints[st]; refreshOuts(); newRobots(); setFocus(focus); }
 $('ang').addEventListener('input',()=>{angF=+$('ang').value;});
+// Manual cart control: grabbing Cart x hands the cart back to the user (turns off auto-follow).
+function takeCart(){ if($('follow').checked){ $('follow').checked=false; $('modeHint').textContent='Cart follow is off: you are moving the cart. Tick "Cart follows the robot" to hand it back.'; } }
+['pointerdown','keydown','input'].forEach(ev=>$('mx').addEventListener(ev,takeCart));
 $('zIn').addEventListener('click',()=>{ctl.r=Math.max(2,ctl.r*0.75);}); $('zOut').addEventListener('click',()=>{ctl.r=Math.min(900,ctl.r/0.75);});
 $('model').addEventListener('change',()=>{newRobots(); settle=6;});
 $('compare').addEventListener('change',()=>{newRobots(); settle=6;});
