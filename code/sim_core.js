@@ -12,6 +12,8 @@
  *                + magnetic gradient force  F = ∇(m·B), gravity and friction
  * Quasi-static (Deform, Roll, Tumble): inertia neglected (mm-scale, field rotation ≤ a few Hz); each actuation
  * step is an energy minimisation (L-BFGS) followed by a Coulomb friction-anchor update.
+ * Steering: the magnet's spin plane yaws about the vertical axis; the robot keeps its 2D shape model in its own
+ * plane and turns about the vertical axis (heading) to lower its magnetic energy, if that torque beats friction.
  * Dynamic (Jump): BDF2 time stepping written as an incremental potential (inertia + the same energy), solved by
  * damped Newton, with a contact dashpot (ζ = 0.5 of critical) so impacts lose energy like a soft body.
  */
@@ -37,7 +39,7 @@
       d: 40,               // mm, magnet centre below the robot surface
       magX: 0,             // mm, magnet x (cart position)
       magAngle: 90,        // deg, direction of the magnet moment in its spin plane (CCW from +x)
-      yaw: 0,              // deg, steering: turns the magnet's spin plane about the vertical axis (robot stays put)
+      magY: 0, yawRel: 0,  // mm, deg: magnet offset from the robot plane and spin-plane angle relative to it (steering)
       model: 'refined',    // 'baseline' | 'refined'
       gravity: true, ground: true,
       uniform: null,       // {B: T, ang: deg} → override with a uniform field (validation)
@@ -47,15 +49,16 @@
   }
 
   // ---------------- magnetic field of the point dipole (in the plane y = 0) ----------------
-  // Steering yaw ψ turns only the magnet's spin plane about the vertical axis: m = m (cos a cos ψ, cos a sin ψ, sin a).
-  // The robot stays in its own x–z plane (y = 0), where r has no y part, so the in-plane field is that of a moment
-  // (m cos a cos ψ, m sin a). The out-of-plane part B_y = −(μ0/4π) m cos a sin ψ / r³ is not modelled (2D robot).
+  // Point dipole in the robot's own frame (x along the robot, y sideways, z up; robot plane y = 0).
+  // magX: magnet x, magY: sideways offset of the magnet from the robot plane, d: depth below the surface,
+  // yawRel: steering angle of the magnet's spin plane relative to the robot plane (deg). Full 3D formula;
+  // the robot only feels the in-plane components (Bx, Bz). With magY = yawRel = 0 this is the planar case.
   function dipoleB(P, x, z) {
-    const a = P.magAngle * Math.PI / 180, cy = Math.cos((P.yaw || 0) * Math.PI / 180);
-    const mx = P.mMag * Math.cos(a) * cy, mz = P.mMag * Math.sin(a);
-    const rx = (x - P.magX) * 1e-3, rz = (z + P.d) * 1e-3;        // m
-    const r2 = rx * rx + rz * rz, r = Math.sqrt(r2), r5 = r2 * r2 * r;
-    const mr = mx * rx + mz * rz;
+    const a = P.magAngle * Math.PI / 180, dl = (P.yawRel || 0) * Math.PI / 180;
+    const mx = P.mMag * Math.cos(a) * Math.cos(dl), my = -P.mMag * Math.cos(a) * Math.sin(dl), mz = P.mMag * Math.sin(a);
+    const rx = (x - P.magX) * 1e-3, ry = -(P.magY || 0) * 1e-3, rz = (z + P.d) * 1e-3;        // m
+    const r2 = rx * rx + ry * ry + rz * rz, r = Math.sqrt(r2), r5 = r2 * r2 * r;
+    const mr = mx * rx + my * ry + mz * rz;
     return [MU0_4PI * (3 * mr * rx / r5 - mx / (r2 * r)), MU0_4PI * (3 * mr * rz / r5 - mz / (r2 * r))];
   }
 
@@ -235,6 +238,13 @@
     const f = (x, z) => dipoleB(P, x, z); f.varies = true; return f;
   }
 
+  // magnetic energy of the current shape (for the robot's heading about the vertical axis)
+  function magEnergy(P, r) {
+    const q = getQ(r), [X, Z] = nodes(r, q), muSeg = P.M * P.w * P.h * r.l; let U = 0;
+    for (let j = 0; j < r.N; j++) { const a = q[2 + j] + r.phi[j], B = dipoleB(P, 0.5 * (X[j] + X[j + 1]), 0.5 * (Z[j] + Z[j + 1]));
+      U -= muSeg * (Math.cos(a) * B[0] + Math.sin(a) * B[1]); }
+    return U;                                         // µN·mm
+  }
   function setAnchors(r, q) { const [X, Z] = nodes(r, q); r.anchors = new Map(); for (let i = 0; i <= r.N; i++) r.anchors.set(i, { x: X[i], z: Z[i] }); }
   // one quasi-static step: minimise, update friction anchors, repeat
   function relax(P, r, extra, iters) {
@@ -366,6 +376,6 @@
   }
   function centroid(r) { const s = shape(r); let x = 0, z = 0; for (let i = 0; i < s.X.length; i++) { x += s.X[i]; z += s.Z[i]; } return [x / s.X.length, z / s.Z.length]; }
 
-  const api = { setAnchors, defaults, dipoleB, makeRobot, relax, stepDyn, resetDyn, shape, netMoment, centroid, profileAngle, nodes, getQ };
+  const api = { setAnchors, defaults, dipoleB, makeRobot, relax, stepDyn, resetDyn, magEnergy, shape, netMoment, centroid, profileAngle, nodes, getQ };
   if (typeof module !== 'undefined') module.exports = api; else root.SimCore = api;
 })(this);

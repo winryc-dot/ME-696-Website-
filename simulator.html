@@ -150,7 +150,7 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
     <div><h2>Model, assumptions and limits</h2>
       <p>The sheet is a chain of 30 rigid segments joined by bending springs k = E w h³ / 12 l (reduced-order Kirchhoff rod), solved quasi-statically by L-BFGS energy minimisation. Each segment carries the body-fixed magnetisation m(s); the cube magnet is a point dipole of moment m = B<sub>r</sub>V/μ₀ = 8.1 A·m² (within 2 % of the exact cube field beyond 35 mm).</p>
       <p><b>Baseline</b> (Hu et al.): one uniform field B, the dipole field at the robot centroid; torque only, so no net magnetic force.<br><b>Refined</b> (graduate improvement): the field is evaluated at every segment, so the torque varies along the body, plus the gradient force ∇(m·B), gravity, Coulomb friction (anchored contacts) and self-contact.</p>
-      <p>Limits: planar (x–z) motion only. Steering yaw turns only the stage magnet: the robot stays in its own plane and feels the in-plane part of the field, so at 90° yaw it no longer rolls. The out-of-plane part, which on the real stage turns the robot to follow the magnet, is not modelled; Deform, Roll and Tumble are quasi-static (no inertia); the Jump uses a dynamic model (BDF2 time steps of 0.02 ms with inertia and a contact dashpot at half of critical damping), whose jump height changes by about 5% between 0.025 and 0.01 ms steps; ground and obstacle contact through stiff penalties; E and M are taken from Hu et al.'s Supplementary Information and still need checking against it.</p></div>
+      <p>Limits: planar (x–z) motion only. Steering yaw turns the stage magnet; the robot then turns about its own centre to lower its magnetic energy (when that torque beats friction), and keeps its 2D shape model in its new plane. When the magnet points straight up or down there is no turning torque, so turn it while the magnet is tilted or spinning; Deform, Roll and Tumble are quasi-static (no inertia); the Jump uses a dynamic model (BDF2 time steps of 0.02 ms with inertia and a contact dashpot at half of critical damping), whose jump height changes by about 5% between 0.025 and 0.01 ms steps; ground and obstacle contact through stiff penalties; E and M are taken from Hu et al.'s Supplementary Information and still need checking against it.</p></div>
   </div>
   <table class="stack" style="margin-top:12px"><thead><tr><th>Parameter</th><th class="n">Value</th><th>Source</th></tr></thead><tbody>
     <tr><td>Length L × width w × thickness t</td><td class="n">3.7 × 1.5 × 0.185 mm</td><td>Hu et al. 2018, Fig. 1a</td></tr>
@@ -181,6 +181,8 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
  *                + magnetic gradient force  F = ∇(m·B), gravity and friction
  * Quasi-static (Deform, Roll, Tumble): inertia neglected (mm-scale, field rotation ≤ a few Hz); each actuation
  * step is an energy minimisation (L-BFGS) followed by a Coulomb friction-anchor update.
+ * Steering: the magnet's spin plane yaws about the vertical axis; the robot keeps its 2D shape model in its own
+ * plane and turns about the vertical axis (heading) to lower its magnetic energy, if that torque beats friction.
  * Dynamic (Jump): BDF2 time stepping written as an incremental potential (inertia + the same energy), solved by
  * damped Newton, with a contact dashpot (ζ = 0.5 of critical) so impacts lose energy like a soft body.
  */
@@ -206,7 +208,7 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
       d: 40,               // mm, magnet centre below the robot surface
       magX: 0,             // mm, magnet x (cart position)
       magAngle: 90,        // deg, direction of the magnet moment in its spin plane (CCW from +x)
-      yaw: 0,              // deg, steering: turns the magnet's spin plane about the vertical axis (robot stays put)
+      magY: 0, yawRel: 0,  // mm, deg: magnet offset from the robot plane and spin-plane angle relative to it (steering)
       model: 'refined',    // 'baseline' | 'refined'
       gravity: true, ground: true,
       uniform: null,       // {B: T, ang: deg} → override with a uniform field (validation)
@@ -216,15 +218,16 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
   }
 
   // ---------------- magnetic field of the point dipole (in the plane y = 0) ----------------
-  // Steering yaw ψ turns only the magnet's spin plane about the vertical axis: m = m (cos a cos ψ, cos a sin ψ, sin a).
-  // The robot stays in its own x–z plane (y = 0), where r has no y part, so the in-plane field is that of a moment
-  // (m cos a cos ψ, m sin a). The out-of-plane part B_y = −(μ0/4π) m cos a sin ψ / r³ is not modelled (2D robot).
+  // Point dipole in the robot's own frame (x along the robot, y sideways, z up; robot plane y = 0).
+  // magX: magnet x, magY: sideways offset of the magnet from the robot plane, d: depth below the surface,
+  // yawRel: steering angle of the magnet's spin plane relative to the robot plane (deg). Full 3D formula;
+  // the robot only feels the in-plane components (Bx, Bz). With magY = yawRel = 0 this is the planar case.
   function dipoleB(P, x, z) {
-    const a = P.magAngle * Math.PI / 180, cy = Math.cos((P.yaw || 0) * Math.PI / 180);
-    const mx = P.mMag * Math.cos(a) * cy, mz = P.mMag * Math.sin(a);
-    const rx = (x - P.magX) * 1e-3, rz = (z + P.d) * 1e-3;        // m
-    const r2 = rx * rx + rz * rz, r = Math.sqrt(r2), r5 = r2 * r2 * r;
-    const mr = mx * rx + mz * rz;
+    const a = P.magAngle * Math.PI / 180, dl = (P.yawRel || 0) * Math.PI / 180;
+    const mx = P.mMag * Math.cos(a) * Math.cos(dl), my = -P.mMag * Math.cos(a) * Math.sin(dl), mz = P.mMag * Math.sin(a);
+    const rx = (x - P.magX) * 1e-3, ry = -(P.magY || 0) * 1e-3, rz = (z + P.d) * 1e-3;        // m
+    const r2 = rx * rx + ry * ry + rz * rz, r = Math.sqrt(r2), r5 = r2 * r2 * r;
+    const mr = mx * rx + my * ry + mz * rz;
     return [MU0_4PI * (3 * mr * rx / r5 - mx / (r2 * r)), MU0_4PI * (3 * mr * rz / r5 - mz / (r2 * r))];
   }
 
@@ -404,6 +407,13 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
     const f = (x, z) => dipoleB(P, x, z); f.varies = true; return f;
   }
 
+  // magnetic energy of the current shape (for the robot's heading about the vertical axis)
+  function magEnergy(P, r) {
+    const q = getQ(r), [X, Z] = nodes(r, q), muSeg = P.M * P.w * P.h * r.l; let U = 0;
+    for (let j = 0; j < r.N; j++) { const a = q[2 + j] + r.phi[j], B = dipoleB(P, 0.5 * (X[j] + X[j + 1]), 0.5 * (Z[j] + Z[j + 1]));
+      U -= muSeg * (Math.cos(a) * B[0] + Math.sin(a) * B[1]); }
+    return U;                                         // µN·mm
+  }
   function setAnchors(r, q) { const [X, Z] = nodes(r, q); r.anchors = new Map(); for (let i = 0; i <= r.N; i++) r.anchors.set(i, { x: X[i], z: Z[i] }); }
   // one quasi-static step: minimise, update friction anchors, repeat
   function relax(P, r, extra, iters) {
@@ -535,7 +545,7 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
   }
   function centroid(r) { const s = shape(r); let x = 0, z = 0; for (let i = 0; i < s.X.length; i++) { x += s.X[i]; z += s.Z[i]; } return [x / s.X.length, z / s.Z.length]; }
 
-  const api = { setAnchors, defaults, dipoleB, makeRobot, relax, stepDyn, resetDyn, shape, netMoment, centroid, profileAngle, nodes, getQ };
+  const api = { setAnchors, defaults, dipoleB, makeRobot, relax, stepDyn, resetDyn, magEnergy, shape, netMoment, centroid, profileAngle, nodes, getQ };
   if (typeof module !== 'undefined') module.exports = api; else root.SimCore = api;
 })(this);
 
@@ -559,6 +569,7 @@ const probe=document.createElement('i'); probe.style.display='none'; document.bo
 const css = n => { probe.style.color='var('+n+')'; return getComputedStyle(probe).color; };
 const fmt = {d:v=>v+' mm',ang:v=>v+'°',mx:v=>(+v).toFixed(1)+' mm',yaw:v=>v+'°',rpm:v=>v+' rpm',oh:v=>(+v).toFixed(2)+' mm',ow:v=>v+' mm',beta:v=>v+'°',E:v=>v+' kPa',M:v=>v+' kA/m',k0:v=>(+v).toFixed(2)+'/mm',mu:v=>(+v).toFixed(2),pB:v=>v+' mT',pA:v=>v+'°',pR:v=>(+v).toFixed(1)+' ms',pT:v=>v+' ms'};
 let savedProf=null, mode='deform', playing=false, P, R, Rb, trace=[], revs=0, x0ref=0, angF=90, doneAt=null;
+const W={hx:0,hz:0,psi:0};   // robot frame in the world: origin (three.js x, z) and heading about the vertical axis (rad)
 const JDT=2e-5, J={t:0, tr:[], snaps:[], peak:0, clear:null, done:false};
 const isJump=()=>mode==='obstacle'&&$('strat').value==='jump';
 const WALL_X=6;   // mm, near face of the wall in the jump study (robot front edge starts at 1.85 mm)
@@ -567,19 +578,41 @@ function fieldAt(x,z){ if(P.uniform){ const a=P.uniform.ang*Math.PI/180; return 
 const ui = () => Object.fromEntries(Object.keys(fmt).map(k=>[k,+$(k).value]));
 function params(model){
   const u=ui(), p=C.defaults();
-  Object.assign(p,{d:u.d,magAngle:u.ang,magX:u.mx,yaw:u.yaw,beta:u.beta,E:u.E*1e3,M:u.M*1e3,kappa0:u.k0,mu:u.mu,profile:$('prof').value,model:model||$('model').value});
+  const dxw=u.mx-W.hx, dzw=-W.hz, cp=Math.cos(W.psi), sp=Math.sin(W.psi);
+  Object.assign(p,{d:u.d,magAngle:u.ang,magX:dxw*cp-dzw*sp,magY:dxw*sp+dzw*cp,yawRel:u.yaw-W.psi*180/Math.PI,beta:u.beta,E:u.E*1e3,M:u.M*1e3,kappa0:u.k0,mu:u.mu,profile:$('prof').value,model:model||$('model').value});
   p.obstacles = mode==='obstacle' ? (isJump()? [{x0:WALL_X,x1:WALL_X+u.ow,hgt:u.oh}] : [{x0:3,x1:3+u.ow,hgt:u.oh}]) : [];
   if(isJump()){ p.uniform={B:pulseB(J.t),ang:u.pA}; }
   return p;
 }
 function newRobots(){
   J.t=0; J.tr=[]; J.snaps=[]; J.peak=0; J.clear=null; J.done=false;
+  W.psi=isJump()?0:+$('yaw').value*Math.PI/180; W.hx=+$('mx').value*(1-Math.cos(W.psi)); W.hz=+$('mx').value*Math.sin(W.psi);
   angF=+$('ang').value; P=params(); const start = isJump() ? -P.L/2 : mode==='obstacle' ? -P.L-1.5 : P.magX-P.L/2;
   R=C.makeRobot(P,start); C.relax(P,R,null,4);
   Rb=null; if($('compare').checked){ const pb=params('baseline'); Rb=C.makeRobot(pb,start); C.relax(pb,Rb,null,4); }
   trace=[]; revs=0; doneAt=null; x0ref=C.centroid(R)[0];
   if(isJump()){ J.snaps.push(C.shape(R)); const c=C.centroid(R); J.tr.push([0,c[0],c[1],0]); }
   pushTrace(); draw();
+}
+
+// Steering: the robot turns about the vertical axis (through its centroid) to lower its magnetic energy,
+// but only while that torque beats ground friction (μ × weight × L/4).
+function alignHeading(){
+  if(isJump()) return;
+  const c=C.centroid(R), cw=[W.hx+c[0]*Math.cos(W.psi), W.hz-c[0]*Math.sin(W.psi)];
+  const U=psi=>{ const o={hx:W.hx,hz:W.hz,psi:W.psi}; W.psi=psi; W.hx=cw[0]-c[0]*Math.cos(psi); W.hz=cw[1]+c[0]*Math.sin(psi);
+    const p=params(); const e=C.magEnergy(p,R); W.hx=o.hx; W.hz=o.hz; W.psi=o.psi; return e; };
+  const tauF=P.mu*P.rho*P.w*P.h*P.L*1e-9*9.81*1e6*P.L/4;          // µN·mm
+  let psi=W.psi;
+  for(let it=0;it<40;it++){
+    const h=0.002, tau=(U(psi+h)-U(psi-h))/(2*h);
+    if(Math.abs(tau)<=tauF) break;
+    const curv=(U(psi+h)-2*U(psi)+U(psi-h))/(h*h);
+    let st = curv>0 ? -tau/curv : -Math.sign(tau)*0.05; st=Math.max(-0.05,Math.min(0.05,st));
+    psi+=st;
+  }
+  W.psi=psi; W.hx=cw[0]-c[0]*Math.cos(psi); W.hz=cw[1]+c[0]*Math.sin(psi);
+  syncP();
 }
 function pushTrace(){ trace.push([revs, C.centroid(R)[0]-x0ref, Rb?C.centroid(Rb)[0]-x0ref:null]); if(trace.length>4000) trace.shift(); }
 
@@ -603,8 +636,8 @@ const grid=new THREE.GridHelper(60,60,0x9aa3b1,0xc9ced6); grid.position.y=0.002;
 const segGeo=new THREE.BoxGeometry(1,1,1); const segMat=new THREE.MeshStandardMaterial({color:0x22262c,roughness:0.6});
 const ghostMat=new THREE.MeshStandardMaterial({color:0xffb400,roughness:0.6,transparent:true,opacity:0.6});
 const segs=[], ghost=[]; for(let j=0;j<60;j++){const a=new THREE.Mesh(segGeo,segMat),b=new THREE.Mesh(segGeo,ghostMat);segs.push(a);ghost.push(b);plane.add(a);plane.add(b);}
-const mag=new THREE.Group(); const mN=new THREE.Mesh(new THREE.BoxGeometry(19.05,9.525,19.05),new THREE.MeshStandardMaterial({color:0xe6261f})); mN.position.y=4.76;
-const mS=new THREE.Mesh(new THREE.BoxGeometry(19.05,9.525,19.05),new THREE.MeshStandardMaterial({color:0x0a5cff})); mS.position.y=-4.76; mag.add(mN,mS); plane.add(mag);
+const mag=new THREE.Group(); scene.add(mag); const mN=new THREE.Mesh(new THREE.BoxGeometry(19.05,9.525,19.05),new THREE.MeshStandardMaterial({color:0xe6261f})); mN.position.y=4.76;
+const mS=new THREE.Mesh(new THREE.BoxGeometry(19.05,9.525,19.05),new THREE.MeshStandardMaterial({color:0x0a5cff})); mS.position.y=-4.76; mag.add(mN,mS);
 const obs=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x8f86d9,transparent:true,opacity:0.85})); plane.add(obs);
 const bArrow=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),3,0x0a5cff,0.8,0.5); plane.add(bArrow);
 let focus='robot';
@@ -636,8 +669,8 @@ function placeCAD(){
   if(!show) return;
   cad.mech.position.y=-(P.d-40);                       // the whole mechanism sits lower for a larger magnet depth
   cad.legs.scale.y=(104.1+P.d)/144.1;                  // legs stretch so the sheet stays on top of them
-  cad.cart.position.x=P.magX;                          // drive servo + rack move the cart along the track
-  cad.gear.rotation.y=P.magX/32;                       // 64-tooth module-1 gear, pitch radius 32 mm, rolling on the fixed rack
+  cad.cart.position.x=+$('mx').value;                  // drive servo + rack move the cart along the track
+  cad.gear.rotation.y=+$('mx').value/32;                       // 64-tooth module-1 gear, pitch radius 32 mm, rolling on the fixed rack
   cad.head.rotation.y=+$('yaw').value*Math.PI/180;     // steering servo turns the head about the vertical axis through the magnet
   cad.spin.rotation.z=(P.magAngle-90)*Math.PI/180;     // continuous servo spins the holder and magnet
 }
@@ -647,11 +680,11 @@ const ro3=new ResizeObserver(resize3); ro3.observe(view);
 function setFocus(f){focus=f; cam.near=f==='robot'?0.05:1; cam.updateProjectionMatrix();$('fRobot').classList.toggle('on',f==='robot');$('fAll').classList.toggle('on',f==='all');
   const c=C.centroid(R); if(f==='robot'){ctl.r=isJump()?40:11;ctl.th=0.5;ctl.ph=1.15;ctl.target.set(c[0],0.6,0);} else {ctl.r=430;ctl.th=0.75;ctl.ph=1.15;ctl.target.set(0,-60,0); loadCAD();} }
 function draw3(){
-  const yaw=+$('yaw').value*Math.PI/180; plane.rotation.y=0; plane.position.set(0,0,0);   // the robot stays in its plane; only the magnet turns
+  const yaw=+$('yaw').value*Math.PI/180; plane.rotation.y=W.psi; plane.position.set(W.hx,0,W.hz);   // robot frame: its own heading
   const put=(rob,arr,par,show)=>{ const s=C.shape(rob); for(let j=0;j<arr.length;j++){const m=arr[j]; if(!show||j>=rob.N){m.visible=false;continue;} m.visible=true;
       const x=(s.X[j]+s.X[j+1])/2,z=(s.Z[j]+s.Z[j+1])/2; m.position.set(x,z,0); m.rotation.set(0,0,rob.th[j]); m.scale.set(rob.l*1.04,par.h,par.w);} };
   put(R,segs,P,true); put(Rb||R,ghost,P,!!Rb);
-  mag.position.set(P.magX,-P.d,0); mag.rotation.set(0,yaw,(P.magAngle-90)*Math.PI/180); mag.visible=!isJump();
+  mag.position.set(+$('mx').value,-P.d,0); mag.rotation.set(0,yaw,(P.magAngle-90)*Math.PI/180); mag.visible=!isJump();
   if(P.obstacles.length){const o=P.obstacles[0];obs.visible=true;obs.scale.set(o.x1-o.x0,o.hgt,6);obs.position.set((o.x0+o.x1)/2,o.hgt/2,0);} else obs.visible=false;
   const c=C.centroid(R), B=fieldAt(c[0],c[1]), Bm=Math.hypot(B[0],B[1]);
   bArrow.visible=Bm>1e-6; if(Bm>1e-6){ bArrow.position.set(c[0],c[1]+1.4,0); bArrow.setDirection(new THREE.Vector3(B[0]/Bm,B[1]/Bm,0)); bArrow.setLength(Math.min(4,0.8+Bm*80),0.6,0.4); }
@@ -747,8 +780,8 @@ function readouts(){
   const span=Math.hypot(s.X[R.N]-s.X[0],s.Z[R.N]-s.Z[0]);
   const tip=(Math.atan2(s.Z[R.N]-s.Z[R.N-1],s.X[R.N]-s.X[R.N-1])*180/Math.PI);
   const per = revs>0.4 ? ((c[0]-x0ref)/revs).toFixed(2)+' mm' : '–';
-  const yr=(P.yaw||0)*Math.PI/180, rr=Math.hypot((c[0]-P.magX)*1e-3,(c[1]+P.d)*1e-3), By=Math.abs(1e-7*P.mMag*Math.cos(P.magAngle*Math.PI/180)*Math.sin(yr)/rr**3);
-  const weak=Bm<0.010; const cells=[['Field at robot',(Bm*1e3).toFixed(1)+' mT',Math.abs(P.yaw||0)>0.5?'in the robot plane; out-of-plane part '+(By*1e3).toFixed(1)+' mT is not modelled':weak?'below 10 mT: too weak to hold the C-shape; rolling is erratic (Hu et al. used 10–20 mT)':(Math.atan2(B[1],B[0])*180/Math.PI).toFixed(0)+'° from +x'],
+  const head=((W.psi*180/Math.PI)%360+360)%360, rel=((((P.yawRel%180)+180)%180)+90)%180-90;   // a plane: ±180° is the same plane
+  const weak=Bm<0.010; const cells=[['Robot heading',(head>180?head-360:head).toFixed(0)+'°',Math.abs(rel)>2?'turning: '+rel.toFixed(0)+'° from the magnet plane':'aligned with the magnet\'s spin plane'],['Field at robot',(Bm*1e3).toFixed(1)+' mT',weak?'below 10 mT: too weak to hold the C-shape; rolling is erratic (Hu et al. used 10–20 mT)':(Math.atan2(B[1],B[0])*180/Math.PI).toFixed(0)+'° from +x'],
     ['Net moment |M<sub>net</sub>|',m.mag.toFixed(1)+' µA·m²','body total'],['End-to-end span',span.toFixed(2)+' mm','straight = 3.70'],
     ['Tip angle',tip.toFixed(0)+'°','last segment, from +x'],['Centroid x',(c[0]).toFixed(2)+' mm','height '+c[1].toFixed(2)+' mm'],
     ['Travel per revolution',per,revs.toFixed(2)+' rev so far']];
@@ -796,14 +829,14 @@ function step(){
   } else if(playing && (mode==='roll'||mode==='obstacle')){
     const dA=Math.min(4, +$('rpm').value*6*dt); angF+=dA; $('ang').value=Math.round(((angF%360)+360)%360); $('ang').nextElementSibling.textContent=fmt.ang($('ang').value);
     revs+=dA/360;
-    if($('follow').checked){ $('mx').value=C.centroid(R)[0].toFixed(1); $('mx').nextElementSibling.textContent=fmt.mx($('mx').value); }
+    if($('follow').checked){ const cc=C.centroid(R); $('mx').value=(W.hx+cc[0]*Math.cos(W.psi)).toFixed(1); $('mx').nextElementSibling.textContent=fmt.mx($('mx').value); }
     syncP(); const nSub=Math.max(1,Math.ceil(dA)); const pb=Rb?params('baseline'):null;
     for(let k=nSub-1;k>=0;k--){ P.magAngle=angF-dA*k/nSub; C.relax(P,R,null,2); if(Rb){pb.magAngle=P.magAngle; pb.magX=P.magX; C.relax(pb,Rb,null,2);} }
-    pushTrace();
-    if($('follow').checked && Math.abs(C.centroid(R)[0])>=37.5){ playing=false; $('play').textContent='Play'; $('modeHint').textContent='Paused: the cart reached the end of the track (±38 mm). Press Reset to start again.'; }
+    alignHeading(); pushTrace();
+    if($('follow').checked && Math.abs(+$('mx').value)>=37.5){ playing=false; $('play').textContent='Play'; $('modeHint').textContent='Paused: the cart reached the end of the track (±38 mm). Press Reset to start again.'; }
     if(mode==='obstacle'){ const sh=C.shape(R); if(doneAt===null && Math.min(...sh.X)>P.obstacles[0].x1) doneAt=revs;
       if((doneAt!==null && revs>doneAt+0.5) || revs>10){ playing=false; $('play').textContent='Play'; } }
-  } else if(settle>0){ syncP(); C.relax(P,R,null,2); if(Rb){C.relax(params('baseline'),Rb,null,2);} settle--; }
+  } else if(settle>0){ syncP(); C.relax(P,R,null,2); alignHeading(); if(Rb){C.relax(params('baseline'),Rb,null,2);} settle--; }
   draw(); requestAnimationFrame(step);
 }
 function syncP(){ Object.assign(P,params()); }

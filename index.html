@@ -283,8 +283,8 @@
         <tbody>
           <tr><td>C-shape</td><td class="n">61.4</td><td class="n">62</td><td class="n">−1%</td></tr>
           <tr><td>V-shape</td><td class="n">33.9</td><td class="n">35</td><td class="n">−3%</td></tr>
-          <tr><td>Small bend II</td><td class="n">18.3</td><td class="n">13</td><td class="n">+41%</td></tr>
-          <tr><td>Small bend III</td><td class="n">19.0</td><td class="n">13</td><td class="n">+46%</td></tr>
+          <tr><td>Small bend II</td><td class="n">18.4</td><td class="n">13</td><td class="n">+42%</td></tr>
+          <tr><td>Small bend III</td><td class="n">19.1</td><td class="n">13</td><td class="n">+47%</td></tr>
         </tbody>
       </table>
       </div>
@@ -309,7 +309,7 @@
       </div>
       <ul class="small">
         <li>Deform and Roll are quasi-static (no inertia), which is fine for slow spins well under 1 rev/s. The jump adds inertia; its height changes by about 5% when the time step is halved from 0.025 to 0.01&nbsp;ms.</li>
-        <li>Steering yaw turns only the stage magnet. The robot stays in its own plane and responds to the in-plane part of the field; the out-of-plane part, which would turn the real robot, is not modeled.</li>
+        <li>Steering: yaw turns the stage magnet. The robot turns about its own center to line up with the magnet's spin plane, whenever the magnetic turning torque beats ground friction, and keeps its 2D bending model in the new plane.</li>
         <li>2D: the robot only bends in the x–z plane.</li>
         <li>Linear elastic, no stretching, no twist.</li>
         <li>The magnet is a point dipole. This is accurate at 40 mm from a 19 mm cube, less so up close.</li>
