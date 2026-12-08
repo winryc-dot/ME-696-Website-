@@ -365,20 +365,21 @@
 <section id="experiments">
   <div class="wrap">
     <h2><span class="num">4</span>Experiments</h2>
-    <p class="lead">We measured the field our stage actually makes. A 3D magnetic sensor sat above the spinning magnet at five heights, and we recorded the field it read at each one.</p>
+    <p class="lead">We put the robot on top of a 3D magnetic sensor, held it at five heights above the spinning magnet, and filmed how it bent and moved. The sensor under the robot recorded the field it felt at the same time.</p>
 
     <h3>Setup</h3>
     <div class="grid2">
       <ul>
-        <li><b>Sensor:</b> Infineon TLE493D-W2B6 3D Hall sensor (red evaluation board), read with Infineon's TLx493D GUI at about 1000 samples/s. It reports B<sub>x</sub>, B<sub>y</sub> and B<sub>z</sub> in mT.</li>
+        <li><b>Robot:</b> the provided Hu robot, placed on the Infineon TLE493D-W2B6 sensor board right over the sensor chip, so the chip reads the field at the robot.</li>
+        <li><b>Sensor:</b> read with Infineon's TLx493D GUI at about 1000 samples/s. It reports B<sub>x</sub>, B<sub>y</sub> and B<sub>z</sub> in mT.</li>
         <li><b>Field source:</b> our V2 stage, with the continuous servo spinning the 19.05&nbsp;mm N52 magnet. From the data, one turn took 7.0&nbsp;s (8.6&nbsp;rpm) in every trial.</li>
-        <li><b>Recording:</b> a phone filmed the stage while the sensor readout was screen-recorded. We read B<sub>x</sub>, B<sub>y</sub>, B<sub>z</sub> off the readout 10 times a second (the display updates about twice a second).</li>
+        <li><b>Recording:</b> a hand-held phone filmed the robot from the side while the sensor readout was screen-recorded. We read the field values off the readout 10 times a second, and tracked the robot in every video frame (below).</li>
       </ul>
-      <figure style="margin-top:0"><img src="assets/video/stage_height1_44mm.jpg" width="640" height="360" loading="lazy" alt="The red sensor board held just above the spinning magnet holder on the stage."><figcaption>The sensor board held above the magnet holder (Height 1).</figcaption></figure>
+      <figure style="margin-top:0"><img src="assets/video/robot_height1_44mm.jpg" width="720" height="404" loading="lazy" alt="Close-up of the curled robot on the red sensor board, outlined by the tracker."><figcaption>The robot on the sensor board, tracked (Height 1).</figcaption></figure>
     </div>
 
     <h3>Test conditions</h3>
-    <p>Five cases, one per sensor height. Everything else stayed the same. The last column is what the point-dipole model predicts if the height is the distance from the magnet center to the sensor.</p>
+    <p>Five cases, one per height of the robot and sensor above the magnet. Everything else stayed the same: magnet spinning at 8.6&nbsp;rpm, cart fixed, no steering. The last column is the point-dipole field if the height is measured from the magnet center.</p>
     <div class="scroll">
     <table class="stack">
       <thead><tr><th>Case</th><th class="n">Height</th><th class="n">Dipole model, peak B<sub>z</sub></th><th>Recording</th></tr></thead>
@@ -394,11 +395,34 @@
 
     <h3>Procedure</h3>
     <ol>
-      <li>Fix the sensor board at the height for the case, directly above the magnet.</li>
+      <li>Fix the sensor board at the height for the case, directly above the magnet, and place the robot on the sensor chip.</li>
       <li>Start the sensor readout and both recordings, then start the spin (<code>spin</code> command).</li>
       <li>Record for about 45&nbsp;s (6 or more turns), then stop.</li>
       <li>Repeat for the next height.</li>
+      <li>Afterwards: track the robot in every frame of the video (below) and read the field values off the sensor recording.</li>
     </ol>
+
+    <h3>Robot tracking</h3>
+    <p>A tracking script (Python, OpenCV) follows the robot in every frame:</p>
+    <ul>
+      <li>It locks the view to the sensor board, so the hand-held camera's shake is removed.</li>
+      <li>It finds the robot as the dark shape that is not part of the board, and outlines it.</li>
+      <li>It converts pixels to mm using the board's 2.54&nbsp;mm header-hole spacing (about 15&nbsp;px/mm).</li>
+      <li>It reports the robot's position x along the board and z up, from where it started, plus the angle of its outline.</li>
+    </ul>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Case</th><th class="n">Magnet turns</th><th class="n">Robot travel along the board</th><th class="n">Per magnet turn</th><th>What the robot did</th></tr></thead>
+      <tbody>
+        <tr><td>Height 1, 44 mm</td><td class="n">6.7</td><td class="n">4.0 mm</td><td class="n">0.6 mm</td><td>Stayed curled on the chip, flipping and rocking in place</td></tr>
+        <tr><td>Height 2, 48 mm</td><td class="n">7.5</td><td class="n">5.7 mm</td><td class="n">0.8 mm</td><td>Mostly flipped in place, drifted a little</td></tr>
+        <tr><td>Height 3, 52 mm</td><td class="n">6.2</td><td class="n">25.7 mm</td><td class="n">4.2 mm</td><td>Rolled along the board</td></tr>
+        <tr><td>Height 4, 56 mm</td><td class="n">6.8</td><td class="n">32.0 mm</td><td class="n">4.7 mm</td><td>Rolled along the board</td></tr>
+        <tr><td>Height 5, 60 mm</td><td class="n">6.7</td><td class="n">39.8 mm</td><td class="n">6.0 mm</td><td>Rolled the furthest</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small mut">Travel = median position over the last 2&nbsp;s minus the first 2&nbsp;s. The tracker found the robot in 85–98% of frames; when it loses it (blur, or the robot leaves the view), the outline turns grey and the last position is held. Tracked positions: <a href="data/track_height1_44mm.csv">44</a> · <a href="data/track_height2_48mm.csv">48</a> · <a href="data/track_height3_52mm.csv">52</a> · <a href="data/track_height4_56mm.csv">56</a> · <a href="data/track_height5_60mm.csv">60&nbsp;mm</a> (.csv)</p>
 
     <h3>Results</h3>
     <figure>
@@ -452,40 +476,40 @@
     <details open>
       <summary>Height 1: 44 mm</summary>
       <div class="grid2">
-        <figure><video controls preload="none" playsinline poster="assets/video/stage_height1_44mm.jpg" width="1280" height="720"><source src="assets/video/stage_height1_44mm.mp4" type="video/mp4"></video><figcaption>Stage: the magnet spinning under the sensor.</figcaption></figure>
+        <figure><video controls preload="none" playsinline poster="assets/video/robot_height1_44mm.jpg" width="1080" height="606"><source src="assets/video/robot_height1_44mm.mp4" type="video/mp4"></video><figcaption>Robot, tracked: outline, path (yellow) and position in mm. Inset: the original frame.</figcaption></figure>
         <figure><video controls preload="none" playsinline poster="assets/video/sensor_height1_44mm.jpg" width="640" height="656"><source src="assets/video/sensor_height1_44mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 1). <a href="data/trial1_height44mm_field.csv">Data (.csv)</a></figcaption></figure>
       </div>
     </details>
     <details>
       <summary>Height 2: 48 mm</summary>
       <div class="grid2">
-        <figure><video controls preload="none" playsinline poster="assets/video/stage_height2_48mm.jpg" width="1280" height="720"><source src="assets/video/stage_height2_48mm.mp4" type="video/mp4"></video><figcaption>Stage: the magnet spinning under the sensor.</figcaption></figure>
+        <figure><video controls preload="none" playsinline poster="assets/video/robot_height2_48mm.jpg" width="1080" height="606"><source src="assets/video/robot_height2_48mm.mp4" type="video/mp4"></video><figcaption>Robot, tracked: outline, path (yellow) and position in mm. Inset: the original frame.</figcaption></figure>
         <figure><video controls preload="none" playsinline poster="assets/video/sensor_height2_48mm.jpg" width="640" height="656"><source src="assets/video/sensor_height2_48mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 2). <a href="data/trial2_height48mm_field.csv">Data (.csv)</a></figcaption></figure>
       </div>
     </details>
     <details>
       <summary>Height 3: 52 mm</summary>
       <div class="grid2">
-        <figure><video controls preload="none" playsinline poster="assets/video/stage_height3_52mm.jpg" width="1280" height="720"><source src="assets/video/stage_height3_52mm.mp4" type="video/mp4"></video><figcaption>Stage: the magnet spinning under the sensor.</figcaption></figure>
+        <figure><video controls preload="none" playsinline poster="assets/video/robot_height3_52mm.jpg" width="1080" height="606"><source src="assets/video/robot_height3_52mm.mp4" type="video/mp4"></video><figcaption>Robot, tracked: outline, path (yellow) and position in mm. Inset: the original frame.</figcaption></figure>
         <figure><video controls preload="none" playsinline poster="assets/video/sensor_height3_52mm.jpg" width="640" height="656"><source src="assets/video/sensor_height3_52mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 3). <a href="data/trial3_height52mm_field.csv">Data (.csv)</a></figcaption></figure>
       </div>
     </details>
     <details>
       <summary>Height 4: 56 mm</summary>
       <div class="grid2">
-        <figure><video controls preload="none" playsinline poster="assets/video/stage_height4_56mm.jpg" width="1280" height="720"><source src="assets/video/stage_height4_56mm.mp4" type="video/mp4"></video><figcaption>Stage: the magnet spinning under the sensor.</figcaption></figure>
+        <figure><video controls preload="none" playsinline poster="assets/video/robot_height4_56mm.jpg" width="1080" height="606"><source src="assets/video/robot_height4_56mm.mp4" type="video/mp4"></video><figcaption>Robot, tracked: outline, path (yellow) and position in mm. Inset: the original frame.</figcaption></figure>
         <figure><video controls preload="none" playsinline poster="assets/video/sensor_height4_56mm.jpg" width="640" height="656"><source src="assets/video/sensor_height4_56mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 4). <a href="data/trial4_height56mm_field.csv">Data (.csv)</a></figcaption></figure>
       </div>
     </details>
     <details>
       <summary>Height 5: 60 mm</summary>
       <div class="grid2">
-        <figure><video controls preload="none" playsinline poster="assets/video/stage_height5_60mm.jpg" width="1280" height="720"><source src="assets/video/stage_height5_60mm.mp4" type="video/mp4"></video><figcaption>Stage: the magnet spinning under the sensor.</figcaption></figure>
+        <figure><video controls preload="none" playsinline poster="assets/video/robot_height5_60mm.jpg" width="1080" height="606"><source src="assets/video/robot_height5_60mm.mp4" type="video/mp4"></video><figcaption>Robot, tracked: outline, path (yellow) and position in mm. Inset: the original frame.</figcaption></figure>
         <figure><video controls preload="none" playsinline poster="assets/video/sensor_height5_60mm.jpg" width="640" height="656"><source src="assets/video/sensor_height5_60mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 5). <a href="data/trial5_height60mm_field.csv">Data (.csv)</a></figcaption></figure>
       </div>
     </details>
 
-    <div class="pending small"><b>Still to add:</b> recordings of the robot itself (sheet deformation and steered rolling).</div>
+    <div class="pending small"><b>Still to add:</b> a steered-rolling recording (turning the steering yaw while the robot rolls).</div>
   </div>
 </section>
 
@@ -493,7 +517,45 @@
 <section id="comparison">
   <div class="wrap">
     <h2><span class="num">5</span>Comparison</h2>
-    <p class="lead">Both simulator models get their field from a point dipole, so we checked that dipole against the measured field at the same five heights.</p>
+    <p class="lead">We compare the robot's motion and the magnet's field with the simulator, under the same conditions as each experiment.</p>
+
+    <h3>Robot travel: measured vs. both models</h3>
+    <p>The simulator was run with the same setup as each trial: magnet fixed below the start point, spinning for the same number of turns.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Case</th><th class="n">Measured (mm)</th><th class="n">Baseline (mm)</th><th class="n">Refined (mm)</th><th class="n">Error, baseline</th><th class="n">Error, refined</th></tr></thead>
+      <tbody>
+        <tr><td>Height 1, 44 mm (6.7 turns)</td><td class="n">4.0</td><td class="n">34.4</td><td class="n">25.6</td><td class="n">+760%</td><td class="n">+540%</td></tr>
+        <tr><td>Height 2, 48 mm (7.5 turns)</td><td class="n">5.7</td><td class="n">33.5</td><td class="n">31.0</td><td class="n">+488%</td><td class="n">+444%</td></tr>
+        <tr><td>Height 3, 52 mm (6.2 turns)</td><td class="n">25.7</td><td class="n">29.2</td><td class="n">27.6</td><td class="n">+14%</td><td class="n">+7%</td></tr>
+        <tr><td>Height 4, 56 mm (6.8 turns)</td><td class="n">32.0</td><td class="n">34.1</td><td class="n">32.8</td><td class="n">+7%</td><td class="n">+2%</td></tr>
+        <tr><td>Height 5, 60 mm (6.7 turns)</td><td class="n">39.8</td><td class="n">34.2</td><td class="n">22.2</td><td class="n">−14%</td><td class="n">−44%</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small mut">Error = (model − measured) / measured. Distances are along the board, from the tracked videos.</p>
+    <div class="grid2">
+      <div>
+        <h3>What we see</h3>
+        <ul>
+          <li><b>52–56 mm:</b> both models are close. The refined model is closer (+7% and +2%, vs. +14% and +7%).</li>
+          <li><b>60 mm:</b> the baseline is closer (−14%). The refined model under-predicts (−44%).</li>
+          <li><b>44–48 mm:</b> both models predict rolling, but the real robot stayed near the chip and flipped in place. Both over-predict the travel 5–9×.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Why</h3>
+        <ul>
+          <li><b>Close to the magnet the field is stronger than our dipole</b> (see the field check below, about 2× at 44&nbsp;mm). A stronger pull presses the robot down, so friction holds it in place and it flips instead of rolling.</li>
+          <li>The robot sat on a narrow board with the sensor chip as a small bump, not on a flat sheet.</li>
+          <li>The magnet stayed fixed, so the robot moved into a weaker field as it rolled away. That makes the result sensitive to friction and to E and M, which we took from Hu et al. rather than measuring.</li>
+        </ul>
+      </div>
+    </div>
+    <p><b>Improvements:</b> feed the simulator a field fitted to the sensor readings instead of the ideal dipole, measure friction on the platform, and repeat on the flat printed sheet with the cart following the robot.</p>
+
+    <h3>Field check: measured vs. the point dipole</h3>
+    <p>Both simulator models get their field from a point dipole, so we also checked that dipole against the sensor readings at the same five heights.</p>
 
     <figure>
 <svg class="viz" viewBox="0 0 720 380" role="img" aria-labelledby="chA-t"><title id="chA-t">Peak vertical field Bz versus height: measured values and the point-dipole model</title>
@@ -652,6 +714,11 @@
         <p class="small">Each script writes all STL files for its version.</p>
         <a href="cad/source/make_stage.py">make_stage.py</a> (concept) · <a href="cad/source/make_stage_v2.py">make_stage_v2.py</a> · <a href="cad/source/make_positioned.py">make_positioned.py</a>
       </div>
+      <div class="card">
+        <b>Robot tracking (Python, OpenCV)</b>
+        <p class="small">Locks the view to the sensor board, finds the robot in every frame and writes its position in mm.</p>
+        <a href="code/tracking/track_robot.py">track_robot.py</a> · <a href="code/tracking/stabilize.py">stabilize.py</a> · <a href="code/tracking/config.py">config.py</a>
+      </div>
     </div>
 
     <details>
@@ -689,7 +756,7 @@
     
 
     <h3>AI use statement</h3>
-    <p>We used Claude (Anthropic) as a design and coding assistant. It wrote the Python scripts that generate the STL files, the Arduino program, the simulator code, the three diagrams marked <span class="tag">AI-generated diagram</span>, the CAD renders and a first draft of this website. We supplied the requirements, the measured servo, horn and magnet data, our sketch, and photos of every print problem. We printed, assembled and tested all hardware ourselves, and checked the simulator against the published data in Hu et al. (2018).</p>
+    <p>We used Claude (Anthropic) as a design and coding assistant. It wrote the Python scripts that generate the STL files, the Arduino program, the simulator code, the diagrams marked <span class="tag">AI-generated diagram</span>, the CAD renders, the robot-tracking script for the experiment videos and a first draft of this website. We supplied the requirements, the measured servo, horn and magnet data, our sketch, and photos of every print problem. We printed, assembled and tested all hardware ourselves, and checked the simulator against the published data in Hu et al. (2018).</p>
     <details>
       <summary>Reflection <span class="tag">draft: rewrite in your own words</span></summary>
       <p>AI was fastest for parametric CAD and code, where we could change one number and rebuild. It was not reliable on its own for fit: the first horn pockets had sharp corners and the first servo pockets ignored the cables. Those problems only showed up when we printed real parts and measured real hardware, and each fix came from our photos and measurements. The simulator matched the paper for the large bends but not the small ones, which reminded us to treat model output as a prediction to test, not a result.</p>
