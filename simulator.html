@@ -95,8 +95,15 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
         <label class="chk"><input type="checkbox" id="follow" checked> Cart follows the robot</label>
       </div>
       <div id="obsBox" hidden>
-        <div class="row"><label for="oh">Obstacle height</label><input id="oh" type="range" min="0.5" max="3" step="0.05" value="1.85"><output for="oh"></output></div>
-        <div class="row"><label for="ow">Obstacle width</label><input id="ow" type="range" min="2" max="12" step="0.5" value="6"><output for="ow"></output></div>
+        <div class="row"><label for="strat">Strategy</label><select id="strat"><option value="jump">Jump: field pulse (Hu robot)</option><option value="tumble">Tumble: rotating magnet</option></select><span></span></div>
+        <div id="jumpBox">
+          <div class="row"><label for="pB">Pulse field</label><input id="pB" type="range" min="5" max="60" step="1" value="40"><output for="pB"></output></div>
+          <div class="row"><label for="pA">Pulse direction</label><input id="pA" type="range" min="0" max="355" step="5" value="240"><output for="pA"></output></div>
+          <div class="row"><label for="pR">Rise time</label><input id="pR" type="range" min="0.5" max="30" step="0.5" value="2"><output for="pR"></output></div>
+          <div class="row"><label for="pT">Pulse length</label><input id="pT" type="range" min="5" max="100" step="5" value="50"><output for="pT"></output></div>
+        </div>
+        <div class="row"><label for="oh">Obstacle height</label><input id="oh" type="range" min="0.5" max="12" step="0.05" value="5"><output for="oh"></output></div>
+        <div class="row"><label for="ow">Obstacle width</label><input id="ow" type="range" min="0.5" max="12" step="0.5" value="1"><output for="ow"></output></div>
         <p class="hint" id="ohRatio"></p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
@@ -109,7 +116,7 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
       <div class="row"><label for="prof">Magnetisation</label><select id="prof"><option value="harmonic">Harmonic, 1 wave (Hu)</option><option value="halfwave">Half wave</option><option value="uniform">Uniform along length</option></select><span></span></div>
       <div class="row"><label for="beta">Phase β</label><input id="beta" type="range" min="-180" max="180" step="5" value="45"><output for="beta"></output></div>
       <details><summary>Material and contact</summary>
-        <div class="row"><label for="E">Young's modulus</label><input id="E" type="range" min="40" max="200" step="1" value="84.5"><output for="E"></output></div>
+        <div class="row"><label for="E">Young's modulus</label><input id="E" type="range" min="40" max="200" step="0.5" value="84.5"><output for="E"></output></div>
         <div class="row"><label for="M">Magnetisation</label><input id="M" type="range" min="20" max="120" step="1" value="62"><output for="M"></output></div>
         <div class="row"><label for="k0">Residual curvature</label><input id="k0" type="range" min="-0.3" max="0.3" step="0.01" value="0"><output for="k0"></output></div>
         <div class="row"><label for="mu">Friction μ</label><input id="mu" type="range" min="0.1" max="1.5" step="0.05" value="0.6"><output for="mu"></output></div>
@@ -143,7 +150,7 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
     <div><h2>Model, assumptions and limits</h2>
       <p>The sheet is a chain of 30 rigid segments joined by bending springs k = E w h³ / 12 l (reduced-order Kirchhoff rod), solved quasi-statically by L-BFGS energy minimisation. Each segment carries the body-fixed magnetisation m(s); the cube magnet is a point dipole of moment m = B<sub>r</sub>V/μ₀ = 8.1 A·m² (within 2 % of the exact cube field beyond 35 mm).</p>
       <p><b>Baseline</b> (Hu et al.): one uniform field B, the dipole field at the robot centroid; torque only, so no net magnetic force.<br><b>Refined</b> (graduate improvement): the field is evaluated at every segment, so the torque varies along the body, plus the gradient force ∇(m·B), gravity, Coulomb friction (anchored contacts) and self-contact.</p>
-      <p>Limits: planar (x–z) motion only, so steering yaw only turns the 3D view and the robot is assumed to stay in the magnet's plane; no inertia, so dynamic jumping is out of scope; ground and obstacle contact through stiff penalties; E and M are taken from Hu et al.'s Supplementary Information and still need checking against it.</p></div>
+      <p>Limits: planar (x–z) motion only. Steering yaw turns only the stage magnet: the robot stays in its own plane and feels the in-plane part of the field, so at 90° yaw it no longer rolls. The out-of-plane part, which on the real stage turns the robot to follow the magnet, is not modelled; Deform, Roll and Tumble are quasi-static (no inertia); the Jump uses a dynamic model (BDF2 time steps of 0.02 ms with inertia and a contact dashpot at half of critical damping), whose jump height changes by about 5% between 0.025 and 0.01 ms steps; ground and obstacle contact through stiff penalties; E and M are taken from Hu et al.'s Supplementary Information and still need checking against it.</p></div>
   </div>
   <table class="stack" style="margin-top:12px"><thead><tr><th>Parameter</th><th class="n">Value</th><th>Source</th></tr></thead><tbody>
     <tr><td>Length L × width w × thickness t</td><td class="n">3.7 × 1.5 × 0.185 mm</td><td>Hu et al. 2018, Fig. 1a</td></tr>
@@ -172,8 +179,10 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
  *   'baseline' : spatially uniform B = B(robot centre), torque only (assumption of Hu et al. 2018)
  *   'refined'  : full point-dipole field of the cube magnet at every segment  → spatially varying torque
  *                + magnetic gradient force  F = ∇(m·B), gravity and friction
- * Quasi-static: inertia neglected (mm-scale, field rotation ≤ a few Hz); each actuation step is an
- * energy minimisation (L-BFGS) followed by a Coulomb friction-anchor update.
+ * Quasi-static (Deform, Roll, Tumble): inertia neglected (mm-scale, field rotation ≤ a few Hz); each actuation
+ * step is an energy minimisation (L-BFGS) followed by a Coulomb friction-anchor update.
+ * Dynamic (Jump): BDF2 time stepping written as an incremental potential (inertia + the same energy), solved by
+ * damped Newton, with a contact dashpot (ζ = 0.5 of critical) so impacts lose energy like a soft body.
  */
 (function (root) {
   'use strict';
@@ -196,7 +205,8 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
       mMag: 8.1,           // A·m²
       d: 40,               // mm, magnet centre below the robot surface
       magX: 0,             // mm, magnet x (cart position)
-      magAngle: 90,        // deg, direction of the magnet moment in the x–z plane (CCW from +x)
+      magAngle: 90,        // deg, direction of the magnet moment in its spin plane (CCW from +x)
+      yaw: 0,              // deg, steering: turns the magnet's spin plane about the vertical axis (robot stays put)
       model: 'refined',    // 'baseline' | 'refined'
       gravity: true, ground: true,
       uniform: null,       // {B: T, ang: deg} → override with a uniform field (validation)
@@ -206,9 +216,12 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
   }
 
   // ---------------- magnetic field of the point dipole (in the plane y = 0) ----------------
+  // Steering yaw ψ turns only the magnet's spin plane about the vertical axis: m = m (cos a cos ψ, cos a sin ψ, sin a).
+  // The robot stays in its own x–z plane (y = 0), where r has no y part, so the in-plane field is that of a moment
+  // (m cos a cos ψ, m sin a). The out-of-plane part B_y = −(μ0/4π) m cos a sin ψ / r³ is not modelled (2D robot).
   function dipoleB(P, x, z) {
-    const a = P.magAngle * Math.PI / 180;
-    const mx = P.mMag * Math.cos(a), mz = P.mMag * Math.sin(a);
+    const a = P.magAngle * Math.PI / 180, cy = Math.cos((P.yaw || 0) * Math.PI / 180);
+    const mx = P.mMag * Math.cos(a) * cy, mz = P.mMag * Math.sin(a);
     const rx = (x - P.magX) * 1e-3, rz = (z + P.d) * 1e-3;        // m
     const r2 = rx * rx + rz * rz, r = Math.sqrt(r2), r5 = r2 * r2 * r;
     const mr = mx * rx + mz * rz;
@@ -298,6 +311,18 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
           const ds = (X[i] - an.x) * c.t[0] + (Z[i] - an.z) * c.t[1];
           U += 0.5 * K * ds * ds;
           FX[i] -= K * ds * c.t[0]; FZ[i] -= K * ds * c.t[1];
+        }
+      }
+    }
+    // inertia (dynamic mode): backward-Euler incremental potential  ½ c_i |x_i − x̃_i|²,  c_i = m_i/Δt²
+    if (extra && extra.inertia) {
+      const I = extra.inertia;
+      for (let i = 0; i <= N; i++) {
+        const dx = X[i] - I.tx[i], dz = Z[i] - I.tz[i];
+        U += 0.5 * I.c[i] * (dx * dx + dz * dz); FX[i] -= I.c[i] * dx; FZ[i] -= I.c[i] * dz;
+        if (I.dk[i]) {                                  // contact damping along the normal (implicit dashpot)
+          const dn = (X[i] - I.X0[i]) * I.nx[i] + (Z[i] - I.Z0[i]) * I.nz[i];
+          U += 0.5 * I.dk[i] * dn * dn; FX[i] -= I.dk[i] * dn * I.nx[i]; FZ[i] -= I.dk[i] * dn * I.nz[i];
         }
       }
     }
@@ -402,6 +427,105 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
     return r;
   }
 
+  // ---------------- dynamic step (for jumping) ----------------
+  // BDF2 time step written as an energy minimisation (incremental potential, as in Li et al. 2020, IPC):
+  //   x(n+1) = argmin  U(x) + Σ m_i / (2 h'²) |x_i − x̃_i|²,   h' = 2Δt/3,
+  //   x̃ = (4 x(n) − x(n−1))/3 + (2Δt/9)(4 v(n) − v(n−1)),   v(n+1) = (3 x(n+1) − 4 x(n) + x(n−1)) / (2Δt)
+  // (first step: backward Euler). Lumped node masses; same bending, magnetic, gravity, contact and friction terms.
+  function stepDyn(P, r, dt) {
+    const N = r.N, q = getQ(r), [X, Z] = nodes(r, q);
+    if (!r.vx) { r.vx = new Float64Array(N + 1); r.vz = new Float64Array(N + 1); r.prev = null; r.qPrev = null; }
+    const mSeg = P.rho * P.w * P.h * r.l * 1e-9;                 // kg
+    const c = new Float64Array(N + 1), tx = new Float64Array(N + 1), tz = new Float64Array(N + 1);
+    const bdf = !!r.prev, hh = bdf ? 2 * dt / 3 : dt;
+    for (let i = 0; i <= N; i++) {
+      const m = mSeg * ((i === 0 || i === N) ? 0.5 : 1);
+      c[i] = m / (hh * hh) * 1e3;                                  // kg/s² → µN/mm
+      if (bdf) {
+        const p = r.prev;
+        tx[i] = (4 * X[i] - p.X[i]) / 3 + (2 * dt / 9) * (4 * r.vx[i] - p.vx[i]);
+        tz[i] = (4 * Z[i] - p.Z[i]) / 3 + (2 * dt / 9) * (4 * r.vz[i] - p.vz[i]);
+      } else { tx[i] = X[i] + dt * r.vx[i]; tz[i] = Z[i] + dt * r.vz[i]; }
+    }
+    // contact damping: dashpot  ζ · 2√(K m)  on nodes touching a surface at the start of the step
+    const dk = new Float64Array(N + 1), nx = new Float64Array(N + 1), nz = new Float64Array(N + 1);
+    const zeta = P.contactDamping === undefined ? 0.5 : P.contactDamping;
+    for (let i = 0; i <= N; i++) {
+      const cs = contacts(P, X[i], Z[i] - 0.02);       // small look-ahead band so impacts are caught
+      if (!cs.length) continue;
+      const m = mSeg * ((i === 0 || i === N) ? 0.5 : 1);
+      const Dc = zeta * 2 * Math.sqrt(P.Kc * 1e-3 * m) * 1e3;   // N·s/m → µN·s/mm
+      dk[i] = Dc / (bdf ? hh : dt); nx[i] = cs[0].n[0]; nz[i] = cs[0].n[1];
+    }
+    const Bf = makeB(P, r), extra = { inertia: { c, tx, tz, dk, nx, nz, X0: X, Z0: Z } };
+    if (!r.anchors.size) setAnchors(r, q);
+    const f = (qq, g) => energyGrad(P, r, qq, Bf, g, extra);
+    const q0 = Float64Array.from(q);
+    if (r.qPrev) for (let k = 0; k < q.length; k++) q[k] = 2 * q0[k] - r.qPrev[k];   // extrapolated first guess
+    newtonDyn(P, r, f, q, c, P.dynTol || 0.3, dk);
+    const [X1, Z1] = nodes(r, q);
+    const vxN = new Float64Array(N + 1), vzN = new Float64Array(N + 1);
+    for (let i = 0; i <= N; i++) {
+      if (bdf) { vxN[i] = (3 * X1[i] - 4 * X[i] + r.prev.X[i]) / (2 * dt); vzN[i] = (3 * Z1[i] - 4 * Z[i] + r.prev.Z[i]) / (2 * dt); }
+      else { vxN[i] = (X1[i] - X[i]) / dt; vzN[i] = (Z1[i] - Z[i]) / dt; }
+      const an = r.anchors.get(i), cs = contacts(P, X1[i], Z1[i]);
+      if (!cs.length) { an.x = X1[i]; an.z = Z1[i]; continue; }
+      const cc = cs[0], Nn = P.Kc * cc.pen;
+      const ds = (X1[i] - an.x) * cc.t[0] + (Z1[i] - an.z) * cc.t[1], lim = P.mu * Nn / P.Kc;
+      if (Math.abs(ds) > lim) { const mv = ds - Math.sign(ds) * lim; an.x += mv * cc.t[0]; an.z += mv * cc.t[1]; }
+    }
+    r.prev = { X, Z, vx: r.vx, vz: r.vz }; r.vx = vxN; r.vz = vzN; r.qPrev = q0;
+    setQ(r, q);
+    return r;
+  }
+
+  // Damped Newton for the dynamic step. Hessian approximated by Jᵀ C J (inertia) + bending + Jᵀ K J (contacts),
+  // which dominates at small Δt, so it converges in a few iterations; line search uses the true energy.
+  function newtonDyn(P, r, f, q, c, tol, dk) {
+    const n = q.length, N = r.N, l = r.l, kb = P.E * P.w * P.h ** 3 / (12 * l);
+    const g = new Float64Array(n), gN = new Float64Array(n), qN = new Float64Array(n), H = new Float64Array(n * n), d = new Float64Array(n);
+    let fx = f(q, g);
+    for (let it = 0; it < 30; it++) {
+      let gm = 0; for (let i = 0; i < n; i++) gm = Math.max(gm, Math.abs(g[i]));
+      if (gm < tol) break;
+      const [X, Z] = nodes(r, q), sn = new Float64Array(N), cs = new Float64Array(N);
+      for (let j = 0; j < N; j++) { sn[j] = Math.sin(q[2 + j]); cs[j] = Math.cos(q[2 + j]); }
+      H.fill(0);
+      for (let i = 0; i <= N; i++) {
+        let w = c[i] + (dk ? dk[i] : 0); const kc = contacts(P, X[i], Z[i]).length ? P.Kc : 0;
+        const wx = w + kc, wz = w + kc;
+        // node i depends on q0 (x), q1 (z), θ_j for j < i
+        const jx = new Float64Array(n), jz = new Float64Array(n);
+        jx[0] = 1; jz[1] = 1;
+        for (let j = 0; j < i; j++) { jx[2 + j] = -l * sn[j]; jz[2 + j] = l * cs[j]; }
+        const m = 2 + i;
+        for (let a = 0; a < m; a++) { const ax = jx[a] * wx, az = jz[a] * wz; if (!ax && !az) continue;
+          for (let b = 0; b < m; b++) H[a * n + b] += ax * jx[b] + az * jz[b]; }
+      }
+      for (let j = 1; j < N; j++) { const A = 2 + j, B = 1 + j; H[A * n + A] += kb; H[B * n + B] += kb; H[A * n + B] -= kb; H[B * n + A] -= kb; }
+      for (let i = 0; i < n; i++) { H[i * n + i] += 1e-9 + 1e-6 * H[i * n + i]; d[i] = -g[i]; }
+      // Cholesky solve H d = -g
+      for (let k = 0; k < n; k++) {
+        let s = H[k * n + k]; for (let p = 0; p < k; p++) s -= H[k * n + p] * H[k * n + p];
+        const dk = Math.sqrt(Math.max(s, 1e-12)); H[k * n + k] = dk;
+        for (let i = k + 1; i < n; i++) { let t = H[i * n + k]; for (let p = 0; p < k; p++) t -= H[i * n + p] * H[k * n + p]; H[i * n + k] = t / dk; }
+      }
+      for (let i = 0; i < n; i++) { let t = d[i]; for (let p = 0; p < i; p++) t -= H[i * n + p] * d[p]; d[i] = t / H[i * n + i]; }
+      for (let i = n - 1; i >= 0; i--) { let t = d[i]; for (let p = i + 1; p < n; p++) t -= H[p * n + i] * d[p]; d[i] = t / H[i * n + i]; }
+      let gd = 0; for (let i = 0; i < n; i++) gd += g[i] * d[i];
+      let t = 1, fn = 0;
+      for (let ls = 0; ls < 20; ls++) {
+        for (let i = 0; i < n; i++) qN[i] = q[i] + t * d[i];
+        fn = f(qN, gN);
+        if (fn <= fx + 1e-4 * t * gd) break;
+        t *= 0.5;
+      }
+      q.set(qN); g.set(gN); fx = fn;
+    }
+    return fx;
+  }
+  function resetDyn(r) { r.vx = null; r.vz = null; r.prev = null; r.qPrev = null; }
+
   // ---------------- outputs ----------------
   function shape(r) { const [X, Z] = nodes(r, getQ(r)); return { X: Array.from(X), Z: Array.from(Z) }; }
   function netMoment(P, r) {                       // µA·m²
@@ -411,7 +535,7 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
   }
   function centroid(r) { const s = shape(r); let x = 0, z = 0; for (let i = 0; i < s.X.length; i++) { x += s.X[i]; z += s.Z[i]; } return [x / s.X.length, z / s.Z.length]; }
 
-  const api = { setAnchors, defaults, dipoleB, makeRobot, relax, shape, netMoment, centroid, profileAngle, nodes, getQ };
+  const api = { setAnchors, defaults, dipoleB, makeRobot, relax, stepDyn, resetDyn, shape, netMoment, centroid, profileAngle, nodes, getQ };
   if (typeof module !== 'undefined') module.exports = api; else root.SimCore = api;
 })(this);
 
@@ -433,20 +557,28 @@ const C = SimCore;
 const $ = id => document.getElementById(id);
 const probe=document.createElement('i'); probe.style.display='none'; document.body.appendChild(probe);
 const css = n => { probe.style.color='var('+n+')'; return getComputedStyle(probe).color; };
-const fmt = {d:v=>v+' mm',ang:v=>v+'°',mx:v=>(+v).toFixed(1)+' mm',yaw:v=>v+'°',rpm:v=>v+' rpm',oh:v=>(+v).toFixed(2)+' mm',ow:v=>v+' mm',beta:v=>v+'°',E:v=>v+' kPa',M:v=>v+' kA/m',k0:v=>(+v).toFixed(2)+'/mm',mu:v=>(+v).toFixed(2)};
+const fmt = {d:v=>v+' mm',ang:v=>v+'°',mx:v=>(+v).toFixed(1)+' mm',yaw:v=>v+'°',rpm:v=>v+' rpm',oh:v=>(+v).toFixed(2)+' mm',ow:v=>v+' mm',beta:v=>v+'°',E:v=>v+' kPa',M:v=>v+' kA/m',k0:v=>(+v).toFixed(2)+'/mm',mu:v=>(+v).toFixed(2),pB:v=>v+' mT',pA:v=>v+'°',pR:v=>(+v).toFixed(1)+' ms',pT:v=>v+' ms'};
 let savedProf=null, mode='deform', playing=false, P, R, Rb, trace=[], revs=0, x0ref=0, angF=90, doneAt=null;
+const JDT=2e-5, J={t:0, tr:[], snaps:[], peak:0, clear:null, done:false};
+const isJump=()=>mode==='obstacle'&&$('strat').value==='jump';
+const WALL_X=6;   // mm, near face of the wall in the jump study (robot front edge starts at 1.85 mm)
+function pulseB(t){ const u=ui(), B0=u.pB*1e-3, tr=u.pR*1e-3, on=u.pT*1e-3; return t<tr? B0*t/tr : (t<tr+on? B0 : 0); }
+function fieldAt(x,z){ if(P.uniform){ const a=P.uniform.ang*Math.PI/180; return [P.uniform.B*Math.cos(a),P.uniform.B*Math.sin(a)]; } return C.dipoleB(P,x,z); }
 const ui = () => Object.fromEntries(Object.keys(fmt).map(k=>[k,+$(k).value]));
 function params(model){
   const u=ui(), p=C.defaults();
-  Object.assign(p,{d:u.d,magAngle:u.ang,magX:u.mx,beta:u.beta,E:u.E*1e3,M:u.M*1e3,kappa0:u.k0,mu:u.mu,profile:$('prof').value,model:model||$('model').value});
-  p.obstacles = mode==='obstacle' ? [{x0:3,x1:3+u.ow,hgt:u.oh}] : [];
+  Object.assign(p,{d:u.d,magAngle:u.ang,magX:u.mx,yaw:u.yaw,beta:u.beta,E:u.E*1e3,M:u.M*1e3,kappa0:u.k0,mu:u.mu,profile:$('prof').value,model:model||$('model').value});
+  p.obstacles = mode==='obstacle' ? (isJump()? [{x0:WALL_X,x1:WALL_X+u.ow,hgt:u.oh}] : [{x0:3,x1:3+u.ow,hgt:u.oh}]) : [];
+  if(isJump()){ p.uniform={B:pulseB(J.t),ang:u.pA}; }
   return p;
 }
 function newRobots(){
-  angF=+$('ang').value; P=params(); const start = mode==='obstacle' ? -P.L-1.5 : P.magX-P.L/2;
+  J.t=0; J.tr=[]; J.snaps=[]; J.peak=0; J.clear=null; J.done=false;
+  angF=+$('ang').value; P=params(); const start = isJump() ? -P.L/2 : mode==='obstacle' ? -P.L-1.5 : P.magX-P.L/2;
   R=C.makeRobot(P,start); C.relax(P,R,null,4);
   Rb=null; if($('compare').checked){ const pb=params('baseline'); Rb=C.makeRobot(pb,start); C.relax(pb,Rb,null,4); }
   trace=[]; revs=0; doneAt=null; x0ref=C.centroid(R)[0];
+  if(isJump()){ J.snaps.push(C.shape(R)); const c=C.centroid(R); J.tr.push([0,c[0],c[1],0]); }
   pushTrace(); draw();
 }
 function pushTrace(){ trace.push([revs, C.centroid(R)[0]-x0ref, Rb?C.centroid(Rb)[0]-x0ref:null]); if(trace.length>4000) trace.shift(); }
@@ -513,23 +645,24 @@ function placeCAD(){
 function resize3(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 const ro3=new ResizeObserver(resize3); ro3.observe(view);
 function setFocus(f){focus=f; cam.near=f==='robot'?0.05:1; cam.updateProjectionMatrix();$('fRobot').classList.toggle('on',f==='robot');$('fAll').classList.toggle('on',f==='all');
-  const c=C.centroid(R); if(f==='robot'){ctl.r=11;ctl.th=0.5;ctl.ph=1.15;ctl.target.set(c[0],0.6,0);} else {ctl.r=430;ctl.th=0.75;ctl.ph=1.15;ctl.target.set(0,-60,0); loadCAD();} }
+  const c=C.centroid(R); if(f==='robot'){ctl.r=isJump()?40:11;ctl.th=0.5;ctl.ph=1.15;ctl.target.set(c[0],0.6,0);} else {ctl.r=430;ctl.th=0.75;ctl.ph=1.15;ctl.target.set(0,-60,0); loadCAD();} }
 function draw3(){
-  const yaw=+$('yaw').value*Math.PI/180; plane.rotation.y=yaw; plane.position.set(P.magX*(1-Math.cos(yaw)),0,P.magX*Math.sin(yaw));
+  const yaw=+$('yaw').value*Math.PI/180; plane.rotation.y=0; plane.position.set(0,0,0);   // the robot stays in its plane; only the magnet turns
   const put=(rob,arr,par,show)=>{ const s=C.shape(rob); for(let j=0;j<arr.length;j++){const m=arr[j]; if(!show||j>=rob.N){m.visible=false;continue;} m.visible=true;
       const x=(s.X[j]+s.X[j+1])/2,z=(s.Z[j]+s.Z[j+1])/2; m.position.set(x,z,0); m.rotation.set(0,0,rob.th[j]); m.scale.set(rob.l*1.04,par.h,par.w);} };
   put(R,segs,P,true); put(Rb||R,ghost,P,!!Rb);
-  mag.position.set(P.magX,-P.d,0); mag.rotation.set(0,0,(P.magAngle-90)*Math.PI/180);
+  mag.position.set(P.magX,-P.d,0); mag.rotation.set(0,yaw,(P.magAngle-90)*Math.PI/180); mag.visible=!isJump();
   if(P.obstacles.length){const o=P.obstacles[0];obs.visible=true;obs.scale.set(o.x1-o.x0,o.hgt,6);obs.position.set((o.x0+o.x1)/2,o.hgt/2,0);} else obs.visible=false;
-  const c=C.centroid(R), B=C.dipoleB(P,c[0],c[1]), Bm=Math.hypot(B[0],B[1]);
-  bArrow.position.set(c[0],c[1]+1.4,0); bArrow.setDirection(new THREE.Vector3(B[0]/Bm,B[1]/Bm,0)); bArrow.setLength(Math.min(4,0.8+Bm*80),0.6,0.4);
-  if(focus==='robot'){ plane.updateMatrixWorld(); const wp=plane.localToWorld(new THREE.Vector3(c[0],0.6,0)); const t=ctl.target; t.x+=(wp.x-t.x)*0.15; t.z+=(wp.z-t.z)*0.15; }
+  const c=C.centroid(R), B=fieldAt(c[0],c[1]), Bm=Math.hypot(B[0],B[1]);
+  bArrow.visible=Bm>1e-6; if(Bm>1e-6){ bArrow.position.set(c[0],c[1]+1.4,0); bArrow.setDirection(new THREE.Vector3(B[0]/Bm,B[1]/Bm,0)); bArrow.setLength(Math.min(4,0.8+Bm*80),0.6,0.4); }
+  if(focus==='robot'){ plane.updateMatrixWorld(); const wp=plane.localToWorld(new THREE.Vector3(c[0],isJump()?Math.max(0.6,c[1]):0.6,0)); const t=ctl.target; t.x+=(wp.x-t.x)*0.15; t.y+=(wp.y-t.y)*0.15; t.z+=(wp.z-t.z)*0.15; }
   placeCAD(); scene.background=new THREE.Color(css('--card')); ctl.update(); renderer.render(scene,cam);
 }
 
 // ---------------- 2D side profile ----------------
 const sideC=$('sideC');
 function drawSide(){
+  if(isJump()) return drawSideJump();
   const W=sideC.clientWidth,H=sideC.clientHeight,dpr=devicePixelRatio||1; sideC.width=W*dpr; sideC.height=H*dpr;
   const g=sideC.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
   const c=C.centroid(R), span=Math.max(7, (P.obstacles.length? 14:7)), sc=Math.min(W/span,H/5.2);
@@ -548,47 +681,99 @@ function drawSide(){
     const x2=X(x+L*Math.cos(a)),z2=Z(z+L*Math.sin(a)); g.beginPath();g.moveTo(X(x),Z(z));g.lineTo(x2,z2);g.stroke(); g.beginPath(); g.arc(x2,z2,2,0,7); g.fillStyle=css('--n'); g.fill();}
   const B=C.dipoleB(P,c[0],c[1]),Bm=Math.hypot(B[0],B[1]); const bx=X(cx)+W*0.38, bz=Z(3.6);
   g.strokeStyle=css('--s'); g.lineWidth=3; g.beginPath(); g.moveTo(bx,bz); g.lineTo(bx+28*B[0]/Bm,bz-28*B[1]/Bm); g.stroke();
-  g.font='13px Figtree'; const bt='B '+(Bm*1e3).toFixed(1)+' mT'; g.fillStyle=css('--bg'); g.fillRect(bx-34,bz+30,g.measureText(bt).width+8,18); g.fillStyle=css('--s'); g.fillText(bt,bx-30,bz+44);
+  g.font='13px Figtree, system-ui, sans-serif'; const bt='B '+(Bm*1e3).toFixed(1)+' mT'; g.fillStyle=css('--bg'); g.fillRect(bx-34,bz+30,g.measureText(bt).width+8,18); g.fillStyle=css('--s'); g.fillText(bt,bx-30,bz+44);
   g.fillStyle=css('--mut'); g.fillRect(14,H-9,sc,3); g.fillText('1 mm',14+sc+6,H-5);
   const ma=X(P.magX); if(ma>0&&ma<W){g.fillStyle=css('--n');g.beginPath();g.moveTo(ma,H-4);g.lineTo(ma-6,H-13);g.lineTo(ma+6,H-13);g.fill();}
   $('sideCap').textContent='Side profile, 1 mm grid · red marker = magnet x (magnet '+P.d+' mm below)';
 }
 
+function drawSideJump(){
+  const W=sideC.clientWidth,H=sideC.clientHeight,dpr=devicePixelRatio||1; sideC.width=W*dpr; sideC.height=H*dpr;
+  const g=sideC.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const o=P.obstacles[0], x0=-4, x1=Math.max(30, o.x1+18), z1=Math.max(16, o.hgt+5, J.peak+3);
+  const sc=Math.min(W/(x1-x0),(H-34)/z1), X=x=>(x-x0)*sc+ (W-(x1-x0)*sc)/2, Z=z=>H-28-z*sc;
+  g.strokeStyle=css('--line'); g.lineWidth=1;
+  for(let x=Math.ceil(x0/5)*5;x<=x1;x+=5){g.beginPath();g.moveTo(X(x),Z(z1));g.lineTo(X(x),Z(0));g.stroke();}
+  for(let z=5;z<=z1;z+=5){g.beginPath();g.moveTo(X(x0),Z(z));g.lineTo(X(x1),Z(z));g.stroke();}
+  g.fillStyle=css('--card'); g.fillRect(0,Z(0),W,28); g.strokeStyle=css('--mut'); g.beginPath(); g.moveTo(0,Z(0)); g.lineTo(W,Z(0)); g.stroke();
+  g.fillStyle='#8f86d9'; g.fillRect(X(o.x0),Z(o.hgt),Math.max(2,(o.x1-o.x0)*sc),o.hgt*sc);
+  g.globalAlpha=0.28; g.strokeStyle=css('--ink'); g.lineWidth=1.5;              // snapshots every 10 ms: the complete traversal
+  for(const sn of J.snaps){ g.beginPath(); sn.X.forEach((x,i)=>i?g.lineTo(X(x),Z(sn.Z[i])):g.moveTo(X(x),Z(sn.Z[i]))); g.stroke(); }
+  g.globalAlpha=1; g.setLineDash([4,4]); g.strokeStyle=css('--s'); g.beginPath();
+  J.tr.forEach((p,i)=>i?g.lineTo(X(p[1]),Z(p[2])):g.moveTo(X(p[1]),Z(p[2]))); g.stroke(); g.setLineDash([]);
+  const s=C.shape(R); g.strokeStyle=css('--ink'); g.lineWidth=Math.max(3,P.h*sc); g.lineJoin='round'; g.lineCap='round';
+  g.beginPath(); s.X.forEach((x,i)=>i?g.lineTo(X(x),Z(s.Z[i])):g.moveTo(X(x),Z(s.Z[i]))); g.stroke();
+  const B=fieldAt(0,0), Bm=Math.hypot(B[0],B[1]), bx=W-70, bz=40;
+  g.font='13px Figtree, system-ui, sans-serif'; g.fillStyle=css('--s'); g.fillText('B '+(Bm*1e3).toFixed(1)+' mT',bx-24,bz+44);
+  if(Bm>1e-6){ g.strokeStyle=css('--s'); g.lineWidth=3; g.beginPath(); g.moveTo(bx,bz); g.lineTo(bx+28*B[0]/Bm,bz-28*B[1]/Bm); g.stroke(); }
+  g.fillStyle=css('--mut'); g.fillRect(14,16,5*sc,3); g.fillText('5 mm',14+5*sc+6,21);
+  g.fillText('wall '+o.hgt.toFixed(2)+' mm = '+(o.hgt/P.h).toFixed(1)+' t',X(o.x0)-20,Z(o.hgt)-6);
+  $('sideCap').textContent='Side view, 5 mm grid. Faint outlines every 10 ms show the complete traversal; dashed = path of the centroid.';
+}
+
 // ---------------- trace ----------------
 const traceC=$('traceC');
 function drawTrace(){
+  if(isJump()) return drawTraceJump();
   const W=traceC.clientWidth,H=traceC.clientHeight,dpr=devicePixelRatio||1; traceC.width=W*dpr; traceC.height=H*dpr;
   const g=traceC.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
   const L=44,B=26,T=10,Rr=10; const xs=trace.map(t=>t[0]), ys=trace.flatMap(t=>t[2]===null?[t[1]]:[t[1],t[2]]);
   const xm=Math.max(1,...xs), y0=Math.min(0,...ys), y1=Math.max(1,...ys);
   const X=v=>L+(W-L-Rr)*v/xm, Y=v=>H-B-(H-B-T)*(v-y0)/(y1-y0||1);
-  g.strokeStyle=css('--line'); g.fillStyle=css('--mut'); g.font='13px Figtree';
+  g.strokeStyle=css('--line'); g.fillStyle=css('--mut'); g.font='13px Figtree, system-ui, sans-serif';
   for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4; g.beginPath(); g.moveTo(L,Y(v)); g.lineTo(W-Rr,Y(v)); g.stroke(); g.fillText(v.toFixed(1)+(i===4?' mm':''),4,Y(v)+(i===4?12:4));}
   g.fillText('revolutions',W-90,H-6); g.fillText('0',L,H-6); g.fillText(xm.toFixed(1),W-Rr-22,H-20);
   const ln=(k,col)=>{g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();let st=false;trace.forEach(t=>{if(t[k]===null)return; st?g.lineTo(X(t[0]),Y(t[k])):g.moveTo(X(t[0]),Y(t[k])); st=true;}); g.stroke();};
   if(Rb) ln(2,'#ffb400'); ln(1,css('--ink'));
 }
 
+function drawTraceJump(){
+  const W=traceC.clientWidth,H=traceC.clientHeight,dpr=devicePixelRatio||1; traceC.width=W*dpr; traceC.height=H*dpr;
+  const g=traceC.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const L=44,B=26,T=10,Rr=10, tm=Math.max(100,...J.tr.map(p=>p[0]*1e3)), y1=Math.max(5,...J.tr.map(p=>p[3]), P.obstacles[0].hgt+1);
+  const X=v=>L+(W-L-Rr)*v/tm, Y=v=>H-B-(H-B-T)*v/y1;
+  g.strokeStyle=css('--line'); g.fillStyle=css('--mut'); g.font='13px Figtree, system-ui, sans-serif';
+  for(let i=0;i<=4;i++){const v=y1*i/4; g.beginPath(); g.moveTo(L,Y(v)); g.lineTo(W-Rr,Y(v)); g.stroke(); g.fillText(v.toFixed(1)+(i===4?' mm':''),4,Y(v)+(i===4?12:4));}
+  g.fillText('time (ms)',W-80,H-6); g.fillText('0',L,H-6); g.fillText(tm.toFixed(0),W-Rr-26,H-20);
+  const hw=P.obstacles[0].hgt; g.setLineDash([5,4]); g.strokeStyle='#8f86d9'; g.beginPath(); g.moveTo(L,Y(hw)); g.lineTo(W-Rr,Y(hw)); g.stroke(); g.setLineDash([]);
+  g.fillStyle='#8f86d9'; g.fillText('wall top',W-80,Y(hw)-4);
+  g.strokeStyle=css('--ink'); g.lineWidth=2.5; g.beginPath(); J.tr.forEach((p,i)=>i?g.lineTo(X(p[0]*1e3),Y(p[3])):g.moveTo(X(p[0]*1e3),Y(p[3]))); g.stroke();
+}
+
 // ---------------- readouts ----------------
 function readouts(){
+  if(isJump()) return readoutsJump();
   const c=C.centroid(R), B=C.dipoleB(P,c[0],c[1]), Bm=Math.hypot(B[0],B[1]), m=C.netMoment(P,R), s=C.shape(R);
   const span=Math.hypot(s.X[R.N]-s.X[0],s.Z[R.N]-s.Z[0]);
   const tip=(Math.atan2(s.Z[R.N]-s.Z[R.N-1],s.X[R.N]-s.X[R.N-1])*180/Math.PI);
   const per = revs>0.4 ? ((c[0]-x0ref)/revs).toFixed(2)+' mm' : '–';
-  const weak=Bm<0.010; const cells=[['Field at robot',(Bm*1e3).toFixed(1)+' mT',weak?'below 10 mT: too weak to hold the C-shape; rolling is erratic (Hu et al. used 10–20 mT)':(Math.atan2(B[1],B[0])*180/Math.PI).toFixed(0)+'° from +x'],
+  const yr=(P.yaw||0)*Math.PI/180, rr=Math.hypot((c[0]-P.magX)*1e-3,(c[1]+P.d)*1e-3), By=Math.abs(1e-7*P.mMag*Math.cos(P.magAngle*Math.PI/180)*Math.sin(yr)/rr**3);
+  const weak=Bm<0.010; const cells=[['Field at robot',(Bm*1e3).toFixed(1)+' mT',Math.abs(P.yaw||0)>0.5?'in the robot plane; out-of-plane part '+(By*1e3).toFixed(1)+' mT is not modelled':weak?'below 10 mT: too weak to hold the C-shape; rolling is erratic (Hu et al. used 10–20 mT)':(Math.atan2(B[1],B[0])*180/Math.PI).toFixed(0)+'° from +x'],
     ['Net moment |M<sub>net</sub>|',m.mag.toFixed(1)+' µA·m²','body total'],['End-to-end span',span.toFixed(2)+' mm','straight = 3.70'],
     ['Tip angle',tip.toFixed(0)+'°','last segment, from +x'],['Centroid x',(c[0]).toFixed(2)+' mm','height '+c[1].toFixed(2)+' mm'],
     ['Travel per revolution',per,revs.toFixed(2)+' rev so far']];
   if(Rb){const cb=C.centroid(Rb); cells.push(['Baseline − refined', (cb[0]-c[0]).toFixed(2)+' mm','centroid x difference']);}
   $('read').innerHTML=cells.map(([a,b,d])=>`<div><span>${a}</span><b>${b}</b><span>${d}</span></div>`).join('');
   const v=+$('mx').value; $('ard').innerHTML=`Legs: <b>${P.d<45?'40 mm':'50 mm'}</b> set (d = ${P.d} mm). Cart: <span class="cmd">x ${v.toFixed(1)}</span>. Steering: <span class="cmd">yaw ${$('yaw').value}</span>. `+
-    (mode==='roll'?`Spin: measure the rpm of <span class="cmd">spin</span> % once; ${$('rpm').value} rpm here. ${$('follow').checked?'Cart: <span class="cmd">follow</span> at the measured travel per revolution × rpm / 60 mm/s.':''}`:`Magnet angle ${$('ang').value}°: reach it with <span class="cmd">jog</span> and confirm with the Infineon sensor.`);
+    (mode==='obstacle'?'<b>Achievable with our stage?</b> The field rotation is: the stage spins the magnet at 40 mm. The uniformly magnetised sample is not: ours (Hu design) is harmonic. ':'')+(mode==='roll'?`Spin: measure the rpm of <span class="cmd">spin</span> % once; ${$('rpm').value} rpm here. ${$('follow').checked?'Cart: <span class="cmd">follow</span> at the measured travel per revolution × rpm / 60 mm/s.':''}`:`Magnet angle ${$('ang').value}°: reach it with <span class="cmd">jog</span> and confirm with the Infineon sensor.`);
   $('ohRatio').textContent=`h / t = ${(+$('oh').value/0.185).toFixed(1)} (t = 0.185 mm). The requirement is h ≥ 10 t = 1.85 mm. Traversal ${obstacleStatus()}`;
+}
+
+function readoutsJump(){
+  const c=C.centroid(R), s=C.shape(R), low=Math.min(...s.Z)-P.h/2, o=P.obstacles[0], u=ui(), Bnow=pulseB(J.t);
+  const st = Math.min(...s.X)>o.x1 ? (J.done?'complete':'complete: whole robot past the wall') : (J.t>0? 'in progress':'press Play');
+  const cells=[['Time',(J.t*1e3).toFixed(1)+' ms','sim time (played slowed down)'],['Pulse field',(Bnow*1e3).toFixed(1)+' mT',u.pA+'° from +x, uniform'],
+    ['Lowest point',low.toFixed(2)+' mm','above the ground'],['Peak so far',J.peak.toFixed(2)+' mm','lowest point at its highest'],
+    ['Clearance over wall',J.clear===null?'–':J.clear.toFixed(2)+' mm',J.clear!==null&&J.clear<0?'hit the wall':'lowest point − wall top, while above it'],['Traversal',st,'wall '+o.hgt.toFixed(2)+' mm = '+(o.hgt/P.h).toFixed(1)+' t']];
+  $('read').innerHTML=cells.map(([a,b,d])=>`<div><span>${a}</span><b>${b}</b><span>${d}</span></div>`).join('');
+  $('ard').innerHTML='<b>Achievable with our stage? No.</b> A jump needs a uniform field of about 20–40 mT switched on within a few ms (a coil system). Our servo turns the magnet once every 7 s. With a 20 ms rise the hop drops to about 3 mm (try the Rise time slider).';
+  $('ohRatio').textContent=`h / t = ${(+$('oh').value/0.185).toFixed(1)} (t = 0.185 mm). The requirement is h ≥ 10 t = 1.85 mm. Wall: ${(+$('ow').value).toFixed(1)} mm thick, rigid, ${(WALL_X-1.85).toFixed(2)} mm in front of the robot. Traversal ${st}.`;
 }
 function obstacleStatus(){ if(mode!=='obstacle') return ''; const s=C.shape(R), o=P.obstacles[0]; return Math.min(...s.X)>o.x1 ? 'complete: the whole robot is past the far edge.' : 'not complete yet.'; }
 
 // ---------------- CSV ----------------
 function csv(){
+  if(isJump()){ const u=ui(); const L=[`# ME696 simulator (SIMULATION) jump study,profile=${P.profile},pulse_mT=${u.pB},pulse_dir_deg=${u.pA},rise_ms=${u.pR},pulse_ms=${u.pT},wall_h_mm=${u.oh},wall_w_mm=${u.ow},wall_x_mm=${WALL_X},mu=${u.mu}`,'t_ms,centroid_x_mm,centroid_z_mm,lowest_point_mm']; J.tr.forEach(p=>L.push(`${(p[0]*1e3).toFixed(2)},${p[1].toFixed(4)},${p[2].toFixed(4)},${p[3].toFixed(4)}`)); return L.join('\n'); }
   const s=C.shape(R), u=ui(), lines=[`# ME696 magnetic soft robot simulator (SIMULATION),model=${P.model},profile=${P.profile},d_mm=${u.d},magnet_angle_deg=${u.ang},cart_x_mm=${u.mx},E_kPa=${u.E},M_kA_m=${u.M},beta_deg=${u.beta},mu=${u.mu}`,'node,s_mm,x_mm,z_mm'];
   s.X.forEach((x,i)=>lines.push(`${i},${(i*R.l).toFixed(4)},${x.toFixed(4)},${s.Z[i].toFixed(4)}`));
   lines.push('','revolutions,x_refined_mm,x_baseline_mm'); trace.forEach(t=>lines.push(`${t[0].toFixed(3)},${t[1].toFixed(4)},${t[2]===null?'':t[2].toFixed(4)}`));
@@ -599,7 +784,16 @@ function csv(){
 let settle=0, last=performance.now();
 function step(){
   const now=performance.now(), dt=Math.min(0.05,(now-last)/1000); last=now;
-  if(playing && (mode==='roll'||mode==='obstacle')){
+  if(playing && isJump()){
+    const nS=Math.round(0.0006/JDT), o=P.obstacles[0];       // 0.6 ms of sim time per frame
+    for(let k=0;k<nS;k++){ P.uniform.B=pulseB(J.t); C.stepDyn(P,R,JDT); J.t+=JDT;
+      const s=C.shape(R), low=Math.min(...s.Z)-P.h/2; J.peak=Math.max(J.peak,low);
+      if(Math.max(...s.X)>o.x0 && Math.min(...s.X)<o.x1) J.clear = J.clear===null? low-o.hgt : Math.min(J.clear, low-o.hgt);
+      const n=Math.round(J.t/JDT); if(n%25===0){ const c=C.centroid(R); J.tr.push([J.t,c[0],c[1],low]); }
+      if(n%500===0) J.snaps.push(s); }
+    const u=ui(), tEnd=(u.pR+u.pT)*1e-3+0.15;
+    if(J.t>=tEnd){ J.done=true; playing=false; $('play').textContent='Play'; }
+  } else if(playing && (mode==='roll'||mode==='obstacle')){
     const dA=Math.min(4, +$('rpm').value*6*dt); angF+=dA; $('ang').value=Math.round(((angF%360)+360)%360); $('ang').nextElementSibling.textContent=fmt.ang($('ang').value);
     revs+=dA/360;
     if($('follow').checked){ $('mx').value=C.centroid(R)[0].toFixed(1); $('mx').nextElementSibling.textContent=fmt.mx($('mx').value); }
@@ -618,25 +812,30 @@ function draw(){ draw3(); drawSide(); drawTrace(); readouts(); $('csv').value=cs
 // ---------------- UI wiring ----------------
 for(const k of Object.keys(fmt)){ const el=$(k), out=el.nextElementSibling; const up=()=>{out.textContent=fmt[k](el.value);}; up();
   el.addEventListener('input',()=>{up(); settle=6; if(['oh','ow','prof','beta','E','M','k0'].includes(k)) {} }); }
-['prof','beta','oh','ow'].forEach(k=>$(k).addEventListener('change',()=>{ newRobots(); settle=8; }));
+['prof','beta','oh','ow','pB','pA','pR','pT'].forEach(k=>$(k).addEventListener('change',()=>{ playing=false; $('play').textContent='Play'; newRobots(); settle=isJump()?0:8; }));
+$('strat').addEventListener('change',()=>setStrategy());
+function setStrategy(){ const j=$('strat').value==='jump'; playing=false; $('play').textContent='Play';
+  $('jumpBox').hidden=!j; $('rollBox').hidden=j; $('prof').value=j?'harmonic':'uniform';
+  if(j){ $('oh').value=5; $('ow').value=1; $('mx').value=0; } else { $('oh').value=1.85; $('ow').value=6; $('mx').value=-2; $('ang').value=90; $('follow').checked=true; $('d').value=40; }
+  $('modeHint').textContent=hints.obstacle+' '+(j?hints.jump:hints.tumble); refreshOuts(); newRobots(); setFocus(focus); }
 $('ang').addEventListener('input',()=>{angF=+$('ang').value;});
 $('zIn').addEventListener('click',()=>{ctl.r=Math.max(2,ctl.r*0.75);}); $('zOut').addEventListener('click',()=>{ctl.r=Math.min(900,ctl.r/0.75);});
 $('model').addEventListener('change',()=>{newRobots(); settle=6;});
 $('compare').addEventListener('change',()=>{newRobots(); settle=6;});
-const hints={deform:'Static bending: set the magnet depth and angle. The robot settles at the equilibrium shape.',roll:'Rolling: Play spins the magnet at the chosen speed. Travel is measured from the start position.',obstacle:'Simulation-only obstacle study. This tab switches the magnetisation to uniform (it stands up and tumbles end over end over a 1.85 mm = 10 t block) and switches it back when you leave. Pick the harmonic profile here to see Hu’s robot get stuck.',validate:'Runs the four shapes of Hu et al. Fig. 1b in a uniform field and compares the net moment.'};
+const hints={deform:'Static bending: set the magnet depth and angle. The robot settles at the equilibrium shape.',roll:'Rolling: Play spins the magnet at the chosen speed. Travel is measured from the start position.',obstacle:'Simulation-only obstacle study (h ≥ 10 t).',jump:'Jump: the Hu robot lies flat; a uniform field pulse snaps it into a curl, it pushes off the ground and flies over a rigid wall. Dynamic model with inertia. Press Play.',tumble:'Tumble: a uniformly magnetised sheet stands up and tumbles end over end over a 1.85 mm = 10 t block as the stage magnet turns (quasi-static). Pick harmonic here to see Hu’s robot get stuck.',validate:'Runs the four shapes of Hu et al. Fig. 1b in a uniform field and compares the net moment.'};
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
   if(b.dataset.mode!=='obstacle' && savedProf!==null){ $('prof').value=savedProf; savedProf=null; }
   mode=b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));
   $('rollBox').hidden=!(mode==='roll'||mode==='obstacle'); $('obsBox').hidden=mode!=='obstacle'; $('modeHint').textContent=hints[mode];
   playing=false; $('play').textContent='Play';
-  if(mode==='obstacle'){ if(savedProf===null) savedProf=$('prof').value; $('prof').value='uniform'; $('mx').value=-2; $('ang').value=90; $('follow').checked=true; $('d').value=40; refreshOuts(); }
+  if(mode==='obstacle'){ if(savedProf===null) savedProf=$('prof').value; setStrategy(); return; }
   if(mode==='roll'){ $('mx').value=0; $('ang').value=90; refreshOuts(); }
   if(mode==='validate'){ runValidation(); }
   newRobots(); setFocus(focus);
 }));
 function refreshOuts(){ for(const k of Object.keys(fmt)) $(k).nextElementSibling.textContent=fmt[k]($(k).value); }
 $('play').addEventListener('click',()=>{ playing=!playing; $('play').textContent=playing?'Pause':'Play'; if(mode==='deform'&&playing){ document.querySelector('[data-mode=roll]').click(); playing=true; $('play').textContent='Pause'; } });
-$('reset').addEventListener('click',()=>{ playing=false; $('play').textContent='Play'; if(mode!=='deform'){ $('ang').value=90; $('mx').value=mode==='obstacle'?-2:0; refreshOuts(); } newRobots(); });
+$('reset').addEventListener('click',()=>{ playing=false; $('play').textContent='Play'; if(mode!=='deform' && !isJump()){ $('ang').value=90; $('mx').value=mode==='obstacle'?-2:0; refreshOuts(); } newRobots(); });
 $('dflt').addEventListener('click',()=>{ const d={d:44,ang:90,mx:0,yaw:0,rpm:8.6,oh:1.85,ow:6,beta:45,E:84.5,M:62,k0:0,mu:0.6}; for(const k in d) $(k).value=d[k];
   savedProf=null; $('prof').value='harmonic'; $('model').value='refined'; $('compare').checked=false; refreshOuts(); document.querySelector('[data-mode=deform]').click(); });
 $('fRobot').addEventListener('click',()=>setFocus('robot')); $('fAll').addEventListener('click',()=>setFocus('all'));

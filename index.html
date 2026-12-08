@@ -163,8 +163,8 @@
 
     <h3>Wiring</h3>
     <figure>
-      <img src="assets/img/diagrams/wiring.svg" width="900" height="300" loading="lazy" alt="Wiring diagram: the Arduino Uno signal pins 9, 10 and 11 go to the drive, steering and spin servos; the servos are powered by a 6 V bench supply; all grounds are shared.">
-      <figcaption>Pin 9 drive, pin 10 steering, pin 11 spin. The servos run from the 6&nbsp;V supply, never from the Uno's 5&nbsp;V pin. <span class="tag">AI-generated diagram</span></figcaption>
+      <img src="assets/img/diagrams/wiring.svg" width="900" height="300" loading="lazy" alt="Wiring diagram: the Arduino Uno signal pins 9, 11 and 10 go to the drive, steering and spin servos; the servos are powered by a 6 V bench supply; all grounds are shared.">
+      <figcaption>Pin 9 drive, pin 11 steering, pin 10 spin. The servos run from the 6&nbsp;V supply, never from the Uno's 5&nbsp;V pin. <span class="tag">AI-generated diagram</span></figcaption>
     </figure>
   </div>
 </section>
@@ -308,16 +308,48 @@
       </table>
       </div>
       <ul class="small">
-        <li>Quasi-static: no inertia. Fine for slow spins (well under 1 rev/s).</li>
-        <li>2D: the robot only bends in the x–z plane. Steering is not modeled.</li>
+        <li>Deform and Roll are quasi-static (no inertia), which is fine for slow spins well under 1 rev/s. The jump adds inertia; its height changes by about 5% when the time step is halved from 0.025 to 0.01&nbsp;ms.</li>
+        <li>Steering yaw turns only the stage magnet. The robot stays in its own plane and responds to the in-plane part of the field; the out-of-plane part, which would turn the real robot, is not modeled.</li>
+        <li>2D: the robot only bends in the x–z plane.</li>
         <li>Linear elastic, no stretching, no twist.</li>
         <li>The magnet is a point dipole. This is accurate at 40 mm from a 19 mm cube, less so up close.</li>
         <li>Below about 10 mT the robot barely moves; the simulator shows a warning.</li>
       </ul>
     </details>
 
-    <h3>Obstacle study</h3>
-    <p>With a 1.85&nbsp;mm step (10× the robot thickness), the harmonic robot gets stuck in the simulator. A robot with uniform magnetization stands up and tumbles over the step in about 2–4 magnet turns.</p>
+    <h3>Obstacle study (simulation only): jumping over a 5&nbsp;mm wall</h3>
+    <p>The rubric asks for traversal of an obstacle at least 10× the robot's thickness (h ≥ 10t = 1.85&nbsp;mm). Our provided Hu robot jumps over a <b>5&nbsp;mm wall, 27× its thickness</b>. In the simulator, open the <b>Obstacle</b> tab and press Play.</p>
+    <div class="grid2">
+      <figure style="margin-top:0"><video controls preload="none" playsinline poster="assets/video/sim_jump_5mm_wall.jpg" width="960" height="504"><source src="assets/video/sim_jump_5mm_wall.mp4" type="video/mp4"></video>
+        <figcaption><span class="tag">Simulation</span> The full jump, slowed down 50×. Faint outlines every 10&nbsp;ms; dashed line = path of the centroid.</figcaption></figure>
+      <div>
+        <table>
+          <tbody>
+            <tr><th>Robot</th><td>Provided Hu design: harmonic magnetization, β = 45°, 3.7 × 1.5 × 0.185&nbsp;mm, starts flat at rest</td></tr>
+            <tr><th>Obstacle</th><td>Rigid wall, 5&nbsp;mm high × 1&nbsp;mm thick, 4.15&nbsp;mm in front of the robot</td></tr>
+            <tr><th>Field sequence</th><td>Uniform 40&nbsp;mT pulse at 240°: rises in 2&nbsp;ms, held for 50&nbsp;ms, then off</td></tr>
+            <tr><th>Contact</th><td>Penalty contact with the ground and wall, Coulomb friction μ = 0.6, contact damping at half of critical, self-contact</td></tr>
+            <tr><th>Model</th><td>Same robot model plus inertia: BDF2 time steps of 0.02&nbsp;ms, each solved as an energy minimization</td></tr>
+            <tr><th>Result</th><td>Lowest point rises to 12.1&nbsp;mm and clears the wall top by 1.7&nbsp;mm. It first touches down about 26&nbsp;mm from where it started.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p><b>How it jumps:</b> the field pulse snaps the flat sheet into a curl in a few milliseconds. Its ends push hard against the ground and throw it up and forward, like Hu et al.'s jumping gait.</p>
+    <p><b>Achievable with our stage? No.</b> The jump needs the field to switch on within a few milliseconds, which takes an electromagnet coil system. Our servo turns the magnet once every 7&nbsp;s. The simulator shows how fast the height drops as the field gets slower:</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Pulse field</th><th class="n">Rise time</th><th class="n">Jump height (lowest point)</th></tr></thead>
+      <tbody>
+        <tr><td>40 mT</td><td class="n">2 ms</td><td class="n">12.1 mm</td></tr>
+        <tr><td>40 mT</td><td class="n">5 ms</td><td class="n">7.1 mm</td></tr>
+        <tr><td>40 mT</td><td class="n">20 ms</td><td class="n">3.2 mm</td></tr>
+        <tr><td>25 mT (≈ our stage at 40 mm)</td><td class="n">2 ms</td><td class="n">8.2 mm</td></tr>
+        <tr><td>25 mT</td><td class="n">20 ms</td><td class="n">2.3 mm</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>The Obstacle tab also has a second strategy, <b>Tumble</b>: a sheet with uniform magnetization stands up and tumbles over a 1.85&nbsp;mm step as the stage magnet turns. That field motion is possible with our stage, but it needs a differently magnetized sample than the one we were given.</p>
     <details>
       <summary>Simulator screenshots from development</summary>
       <div class="grid2">
@@ -606,7 +638,7 @@
     <div class="grid3">
       <div class="card">
         <b>Arduino control</b>
-        <p class="small">Serial commands: <code>x</code> (mm), <code>yaw</code> (°), <code>spin</code> (speed), <code>xs</code>, <code>ys</code>, <code>stop</code>, <code>jog</code>, <code>follow</code>, <code>trim</code>, <code>home</code>, <code>status</code>, <code>help</code>.</p>
+        <p class="small">Serial commands: <code>x</code> (mm), <code>yaw</code> (°), <code>spin</code> (speed), <code>xs</code>, <code>ys</code>, <code>smax</code> and <code>sdead</code> (magnet speed tuning), <code>stop</code>, <code>jog</code>, <code>follow</code>, <code>trim</code>, <code>home</code>, <code>status</code>, <code>help</code>.</p>
         <a href="code/magnet_stage/magnet_stage.ino">magnet_stage.ino</a>
       </div>
       <div class="card">

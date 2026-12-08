@@ -10,8 +10,10 @@
  *   'baseline' : spatially uniform B = B(robot centre), torque only (assumption of Hu et al. 2018)
  *   'refined'  : full point-dipole field of the cube magnet at every segment  → spatially varying torque
  *                + magnetic gradient force  F = ∇(m·B), gravity and friction
- * Quasi-static: inertia neglected (mm-scale, field rotation ≤ a few Hz); each actuation step is an
- * energy minimisation (L-BFGS) followed by a Coulomb friction-anchor update.
+ * Quasi-static (Deform, Roll, Tumble): inertia neglected (mm-scale, field rotation ≤ a few Hz); each actuation
+ * step is an energy minimisation (L-BFGS) followed by a Coulomb friction-anchor update.
+ * Dynamic (Jump): BDF2 time stepping written as an incremental potential (inertia + the same energy), solved by
+ * damped Newton, with a contact dashpot (ζ = 0.5 of critical) so impacts lose energy like a soft body.
  */
 (function (root) {
   'use strict';
@@ -34,7 +36,8 @@
       mMag: 8.1,           // A·m²
       d: 40,               // mm, magnet centre below the robot surface
       magX: 0,             // mm, magnet x (cart position)
-      magAngle: 90,        // deg, direction of the magnet moment in the x–z plane (CCW from +x)
+      magAngle: 90,        // deg, direction of the magnet moment in its spin plane (CCW from +x)
+      yaw: 0,              // deg, steering: turns the magnet's spin plane about the vertical axis (robot stays put)
       model: 'refined',    // 'baseline' | 'refined'
       gravity: true, ground: true,
       uniform: null,       // {B: T, ang: deg} → override with a uniform field (validation)
@@ -44,9 +47,12 @@
   }
 
   // ---------------- magnetic field of the point dipole (in the plane y = 0) ----------------
+  // Steering yaw ψ turns only the magnet's spin plane about the vertical axis: m = m (cos a cos ψ, cos a sin ψ, sin a).
+  // The robot stays in its own x–z plane (y = 0), where r has no y part, so the in-plane field is that of a moment
+  // (m cos a cos ψ, m sin a). The out-of-plane part B_y = −(μ0/4π) m cos a sin ψ / r³ is not modelled (2D robot).
   function dipoleB(P, x, z) {
-    const a = P.magAngle * Math.PI / 180;
-    const mx = P.mMag * Math.cos(a), mz = P.mMag * Math.sin(a);
+    const a = P.magAngle * Math.PI / 180, cy = Math.cos((P.yaw || 0) * Math.PI / 180);
+    const mx = P.mMag * Math.cos(a) * cy, mz = P.mMag * Math.sin(a);
     const rx = (x - P.magX) * 1e-3, rz = (z + P.d) * 1e-3;        // m
     const r2 = rx * rx + rz * rz, r = Math.sqrt(r2), r5 = r2 * r2 * r;
     const mr = mx * rx + mz * rz;
@@ -136,6 +142,18 @@
           const ds = (X[i] - an.x) * c.t[0] + (Z[i] - an.z) * c.t[1];
           U += 0.5 * K * ds * ds;
           FX[i] -= K * ds * c.t[0]; FZ[i] -= K * ds * c.t[1];
+        }
+      }
+    }
+    // inertia (dynamic mode): backward-Euler incremental potential  ½ c_i |x_i − x̃_i|²,  c_i = m_i/Δt²
+    if (extra && extra.inertia) {
+      const I = extra.inertia;
+      for (let i = 0; i <= N; i++) {
+        const dx = X[i] - I.tx[i], dz = Z[i] - I.tz[i];
+        U += 0.5 * I.c[i] * (dx * dx + dz * dz); FX[i] -= I.c[i] * dx; FZ[i] -= I.c[i] * dz;
+        if (I.dk[i]) {                                  // contact damping along the normal (implicit dashpot)
+          const dn = (X[i] - I.X0[i]) * I.nx[i] + (Z[i] - I.Z0[i]) * I.nz[i];
+          U += 0.5 * I.dk[i] * dn * dn; FX[i] -= I.dk[i] * dn * I.nx[i]; FZ[i] -= I.dk[i] * dn * I.nz[i];
         }
       }
     }
@@ -240,6 +258,105 @@
     return r;
   }
 
+  // ---------------- dynamic step (for jumping) ----------------
+  // BDF2 time step written as an energy minimisation (incremental potential, as in Li et al. 2020, IPC):
+  //   x(n+1) = argmin  U(x) + Σ m_i / (2 h'²) |x_i − x̃_i|²,   h' = 2Δt/3,
+  //   x̃ = (4 x(n) − x(n−1))/3 + (2Δt/9)(4 v(n) − v(n−1)),   v(n+1) = (3 x(n+1) − 4 x(n) + x(n−1)) / (2Δt)
+  // (first step: backward Euler). Lumped node masses; same bending, magnetic, gravity, contact and friction terms.
+  function stepDyn(P, r, dt) {
+    const N = r.N, q = getQ(r), [X, Z] = nodes(r, q);
+    if (!r.vx) { r.vx = new Float64Array(N + 1); r.vz = new Float64Array(N + 1); r.prev = null; r.qPrev = null; }
+    const mSeg = P.rho * P.w * P.h * r.l * 1e-9;                 // kg
+    const c = new Float64Array(N + 1), tx = new Float64Array(N + 1), tz = new Float64Array(N + 1);
+    const bdf = !!r.prev, hh = bdf ? 2 * dt / 3 : dt;
+    for (let i = 0; i <= N; i++) {
+      const m = mSeg * ((i === 0 || i === N) ? 0.5 : 1);
+      c[i] = m / (hh * hh) * 1e3;                                  // kg/s² → µN/mm
+      if (bdf) {
+        const p = r.prev;
+        tx[i] = (4 * X[i] - p.X[i]) / 3 + (2 * dt / 9) * (4 * r.vx[i] - p.vx[i]);
+        tz[i] = (4 * Z[i] - p.Z[i]) / 3 + (2 * dt / 9) * (4 * r.vz[i] - p.vz[i]);
+      } else { tx[i] = X[i] + dt * r.vx[i]; tz[i] = Z[i] + dt * r.vz[i]; }
+    }
+    // contact damping: dashpot  ζ · 2√(K m)  on nodes touching a surface at the start of the step
+    const dk = new Float64Array(N + 1), nx = new Float64Array(N + 1), nz = new Float64Array(N + 1);
+    const zeta = P.contactDamping === undefined ? 0.5 : P.contactDamping;
+    for (let i = 0; i <= N; i++) {
+      const cs = contacts(P, X[i], Z[i] - 0.02);       // small look-ahead band so impacts are caught
+      if (!cs.length) continue;
+      const m = mSeg * ((i === 0 || i === N) ? 0.5 : 1);
+      const Dc = zeta * 2 * Math.sqrt(P.Kc * 1e-3 * m) * 1e3;   // N·s/m → µN·s/mm
+      dk[i] = Dc / (bdf ? hh : dt); nx[i] = cs[0].n[0]; nz[i] = cs[0].n[1];
+    }
+    const Bf = makeB(P, r), extra = { inertia: { c, tx, tz, dk, nx, nz, X0: X, Z0: Z } };
+    if (!r.anchors.size) setAnchors(r, q);
+    const f = (qq, g) => energyGrad(P, r, qq, Bf, g, extra);
+    const q0 = Float64Array.from(q);
+    if (r.qPrev) for (let k = 0; k < q.length; k++) q[k] = 2 * q0[k] - r.qPrev[k];   // extrapolated first guess
+    newtonDyn(P, r, f, q, c, P.dynTol || 0.3, dk);
+    const [X1, Z1] = nodes(r, q);
+    const vxN = new Float64Array(N + 1), vzN = new Float64Array(N + 1);
+    for (let i = 0; i <= N; i++) {
+      if (bdf) { vxN[i] = (3 * X1[i] - 4 * X[i] + r.prev.X[i]) / (2 * dt); vzN[i] = (3 * Z1[i] - 4 * Z[i] + r.prev.Z[i]) / (2 * dt); }
+      else { vxN[i] = (X1[i] - X[i]) / dt; vzN[i] = (Z1[i] - Z[i]) / dt; }
+      const an = r.anchors.get(i), cs = contacts(P, X1[i], Z1[i]);
+      if (!cs.length) { an.x = X1[i]; an.z = Z1[i]; continue; }
+      const cc = cs[0], Nn = P.Kc * cc.pen;
+      const ds = (X1[i] - an.x) * cc.t[0] + (Z1[i] - an.z) * cc.t[1], lim = P.mu * Nn / P.Kc;
+      if (Math.abs(ds) > lim) { const mv = ds - Math.sign(ds) * lim; an.x += mv * cc.t[0]; an.z += mv * cc.t[1]; }
+    }
+    r.prev = { X, Z, vx: r.vx, vz: r.vz }; r.vx = vxN; r.vz = vzN; r.qPrev = q0;
+    setQ(r, q);
+    return r;
+  }
+
+  // Damped Newton for the dynamic step. Hessian approximated by Jᵀ C J (inertia) + bending + Jᵀ K J (contacts),
+  // which dominates at small Δt, so it converges in a few iterations; line search uses the true energy.
+  function newtonDyn(P, r, f, q, c, tol, dk) {
+    const n = q.length, N = r.N, l = r.l, kb = P.E * P.w * P.h ** 3 / (12 * l);
+    const g = new Float64Array(n), gN = new Float64Array(n), qN = new Float64Array(n), H = new Float64Array(n * n), d = new Float64Array(n);
+    let fx = f(q, g);
+    for (let it = 0; it < 30; it++) {
+      let gm = 0; for (let i = 0; i < n; i++) gm = Math.max(gm, Math.abs(g[i]));
+      if (gm < tol) break;
+      const [X, Z] = nodes(r, q), sn = new Float64Array(N), cs = new Float64Array(N);
+      for (let j = 0; j < N; j++) { sn[j] = Math.sin(q[2 + j]); cs[j] = Math.cos(q[2 + j]); }
+      H.fill(0);
+      for (let i = 0; i <= N; i++) {
+        let w = c[i] + (dk ? dk[i] : 0); const kc = contacts(P, X[i], Z[i]).length ? P.Kc : 0;
+        const wx = w + kc, wz = w + kc;
+        // node i depends on q0 (x), q1 (z), θ_j for j < i
+        const jx = new Float64Array(n), jz = new Float64Array(n);
+        jx[0] = 1; jz[1] = 1;
+        for (let j = 0; j < i; j++) { jx[2 + j] = -l * sn[j]; jz[2 + j] = l * cs[j]; }
+        const m = 2 + i;
+        for (let a = 0; a < m; a++) { const ax = jx[a] * wx, az = jz[a] * wz; if (!ax && !az) continue;
+          for (let b = 0; b < m; b++) H[a * n + b] += ax * jx[b] + az * jz[b]; }
+      }
+      for (let j = 1; j < N; j++) { const A = 2 + j, B = 1 + j; H[A * n + A] += kb; H[B * n + B] += kb; H[A * n + B] -= kb; H[B * n + A] -= kb; }
+      for (let i = 0; i < n; i++) { H[i * n + i] += 1e-9 + 1e-6 * H[i * n + i]; d[i] = -g[i]; }
+      // Cholesky solve H d = -g
+      for (let k = 0; k < n; k++) {
+        let s = H[k * n + k]; for (let p = 0; p < k; p++) s -= H[k * n + p] * H[k * n + p];
+        const dk = Math.sqrt(Math.max(s, 1e-12)); H[k * n + k] = dk;
+        for (let i = k + 1; i < n; i++) { let t = H[i * n + k]; for (let p = 0; p < k; p++) t -= H[i * n + p] * H[k * n + p]; H[i * n + k] = t / dk; }
+      }
+      for (let i = 0; i < n; i++) { let t = d[i]; for (let p = 0; p < i; p++) t -= H[i * n + p] * d[p]; d[i] = t / H[i * n + i]; }
+      for (let i = n - 1; i >= 0; i--) { let t = d[i]; for (let p = i + 1; p < n; p++) t -= H[p * n + i] * d[p]; d[i] = t / H[i * n + i]; }
+      let gd = 0; for (let i = 0; i < n; i++) gd += g[i] * d[i];
+      let t = 1, fn = 0;
+      for (let ls = 0; ls < 20; ls++) {
+        for (let i = 0; i < n; i++) qN[i] = q[i] + t * d[i];
+        fn = f(qN, gN);
+        if (fn <= fx + 1e-4 * t * gd) break;
+        t *= 0.5;
+      }
+      q.set(qN); g.set(gN); fx = fn;
+    }
+    return fx;
+  }
+  function resetDyn(r) { r.vx = null; r.vz = null; r.prev = null; r.qPrev = null; }
+
   // ---------------- outputs ----------------
   function shape(r) { const [X, Z] = nodes(r, getQ(r)); return { X: Array.from(X), Z: Array.from(Z) }; }
   function netMoment(P, r) {                       // µA·m²
@@ -249,6 +366,6 @@
   }
   function centroid(r) { const s = shape(r); let x = 0, z = 0; for (let i = 0; i < s.X.length; i++) { x += s.X[i]; z += s.Z[i]; } return [x / s.X.length, z / s.Z.length]; }
 
-  const api = { setAnchors, defaults, dipoleB, makeRobot, relax, shape, netMoment, centroid, profileAngle, nodes, getQ };
+  const api = { setAnchors, defaults, dipoleB, makeRobot, relax, stepDyn, resetDyn, shape, netMoment, centroid, profileAngle, nodes, getQ };
   if (typeof module !== 'undefined') module.exports = api; else root.SimCore = api;
 })(this);

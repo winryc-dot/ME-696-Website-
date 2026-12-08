@@ -3,16 +3,18 @@
   ------------------------------------------------------------
   Servos (all DS3225-size):
     D9  -> DRIVE servo (270 deg)       gear on rack, moves the cart in x
-    D10 -> STEER servo (270 deg)       turns the head = rolling direction
-    D11 -> SPIN  servo (continuous)    spins the magnet = rolling
+    D11 -> STEER servo (270 deg)       turns the head = rolling direction
+    D10 -> SPIN  servo (continuous)    spins the magnet = rolling
 
   Open Serial Monitor at 115200 baud, line ending "Newline", and type commands:
 
     x <mm>          move cart to position (0 = centre, limit +/-38 mm)
     xs <mm/s>       cart speed for moves (default 10 mm/s)
     yaw <deg>       steering angle (-135..135, 0 = straight along the track)
-    ys <deg/s>      steering speed (default 30 deg/s)
+    ys <deg/s>      steering speed (default 10 deg/s)
     spin <pct>      magnet speed, -100..100 % (0 = stop). Sign = direction.
+    smax <us>       magnet top speed: pulse offset at 100 % (50..500, default 150)
+    sdead <us>      dead band: offset where the magnet starts turning (0..200, default 40)
     stop            stop the magnet and the cart where they are
     jog <pct> <ms>  spin the magnet for <ms> milliseconds, then stop (for small angle steps)
     follow <mm/s>   cart moves at this speed along x while the magnet spins (0 = off)
@@ -27,7 +29,7 @@
 #include <Servo.h>
 
 // ---------------- pins
-const uint8_t PIN_DRIVE = 9, PIN_STEER = 10, PIN_SPIN = 11;
+const uint8_t PIN_DRIVE = 9, PIN_STEER = 11, PIN_SPIN = 10;
 
 // ---------------- servo calibration (edit after testing)
 const int US_MIN = 500, US_MAX = 2500;   // pulse range for the 270 deg servos (0..270 deg)
@@ -37,7 +39,10 @@ const float STEER_CENTER_DEG = 135.0;    // servo angle when yaw = 0
 int   DRIVE_SIGN = +1;                   // flip to -1 if +x moves the cart the wrong way
 int   STEER_SIGN = +1;                   // flip to -1 if +yaw turns the wrong way
 int   SPIN_STOP_US = 1500;               // continuous servo "stop" pulse (use 'trim' to adjust)
-const int SPIN_SPAN_US = 500;            // +/-500 us = full speed
+int   SPIN_SPAN_US = 150;                // pulse offset at spin 100 % (was 500 = full servo speed).
+                                         // Smaller = slower magnet. Change live with 'smax'.
+int   SPIN_DEADBAND_US = 40;             // pulse offset where the magnet just starts to turn.
+                                         // Change live with 'sdead' (0..200).
 
 // ---------------- mechanism
 const float PITCH_RADIUS_MM = 32.0;      // 64-tooth module-1 gear
@@ -48,7 +53,7 @@ const float YAW_LIMIT_DEG = 135.0;
 Servo drive, steer, spin;
 
 float x_now = 0, x_target = 0, x_speed = 10.0;      // mm, mm/s
-float yaw_now = 0, yaw_target = 0, yaw_speed = 30.0; // deg, deg/s
+float yaw_now = 0, yaw_target = 0, yaw_speed = 10.0; // deg, deg/s
 float spin_pct = 0;
 float follow_speed = 0;                              // mm/s, signed
 long  jog_end_ms = -1;
@@ -62,7 +67,17 @@ int degToUs(float deg) {
 }
 void writeDrive() { drive.writeMicroseconds(degToUs(DRIVE_CENTER_DEG + DRIVE_SIGN * x_now / MM_PER_DEG)); }
 void writeSteer() { steer.writeMicroseconds(degToUs(STEER_CENTER_DEG + STEER_SIGN * yaw_now)); }
-void writeSpin()  { spin.writeMicroseconds(SPIN_STOP_US + (int)(SPIN_SPAN_US * spin_pct / 100.0)); }
+// Continuous servos ignore pulses close to the stop point (dead band), so any
+// non-zero spin starts just past the dead band and scales up to SPIN_SPAN_US.
+void writeSpin()  {
+  int off = 0;
+  if (spin_pct != 0) {
+    int span = max(SPIN_SPAN_US, SPIN_DEADBAND_US + 5);
+    off = SPIN_DEADBAND_US + (int)((span - SPIN_DEADBAND_US) * fabs(spin_pct) / 100.0 + 0.5);
+    if (spin_pct < 0) off = -off;
+  }
+  spin.writeMicroseconds(SPIN_STOP_US + off);
+}
 
 float stepToward(float now, float target, float maxStep) {
   float d = target - now;
@@ -77,7 +92,7 @@ void logLine() {
 }
 
 void printHelp() {
-  Serial.println(F("Commands: x <mm> | xs <mm/s> | yaw <deg> | ys <deg/s> | spin <pct> | stop |"));
+  Serial.println(F("Commands: x <mm> | xs <mm/s> | yaw <deg> | ys <deg/s> | spin <pct> | smax <us> | sdead <us> | stop |"));
   Serial.println(F("          jog <pct> <ms> | follow <mm/s> | trim <us> | home | status | help"));
 }
 
@@ -85,7 +100,10 @@ void printStatus() {
   Serial.print(F("x=")); Serial.print(x_now, 2); Serial.print(F(" mm (target ")); Serial.print(x_target, 2);
   Serial.print(F(")  yaw=")); Serial.print(yaw_now, 1); Serial.print(F(" deg (target ")); Serial.print(yaw_target, 1);
   Serial.print(F(")  spin=")); Serial.print(spin_pct, 1); Serial.print(F(" %  follow=")); Serial.print(follow_speed, 2);
-  Serial.print(F(" mm/s  trim=")); Serial.println(SPIN_STOP_US);
+  Serial.print(F(" mm/s  trim=")); Serial.print(SPIN_STOP_US);
+  Serial.print(F("  smax=")); Serial.print(SPIN_SPAN_US);
+  Serial.print(F("  sdead=")); Serial.print(SPIN_DEADBAND_US);
+  Serial.print(F("  ys=")); Serial.println(yaw_speed, 1);
 }
 
 void handle(String cmd) {
@@ -102,6 +120,8 @@ void handle(String cmd) {
   else if (key == "yaw")   { yaw_target = constrain(a, -YAW_LIMIT_DEG, YAW_LIMIT_DEG); }
   else if (key == "ys")    { yaw_speed = max(1.0f, a); }
   else if (key == "spin")  { spin_pct = constrain(a, -100, 100); jog_end_ms = -1; writeSpin(); }
+  else if (key == "smax")  { SPIN_SPAN_US = constrain((int)a, 50, 500); writeSpin(); printStatus(); return; }
+  else if (key == "sdead") { SPIN_DEADBAND_US = constrain((int)a, 0, 200); writeSpin(); printStatus(); return; }
   else if (key == "stop")  { spin_pct = 0; follow_speed = 0; x_target = x_now; jog_end_ms = -1; writeSpin(); }
   else if (key == "jog")   {
     int sp2 = rest.indexOf(' ');
