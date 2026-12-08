@@ -37,7 +37,6 @@
 
 <nav class="bar" aria-label="Sections">
   <div class="wrap">
-    <a href="#background">Background</a>
     <a href="#design">1 Design</a>
     <a href="#fabrication">2 Fabrication</a>
     <a href="#model">3 Modeling &amp; Simulation</a>
@@ -49,32 +48,6 @@
 </nav>
 
 <main>
-
-<!-- ============ BACKGROUND ============ -->
-<section id="background">
-  <div class="wrap">
-    <h2>Why build this?</h2>
-    <p class="lead">Tiny soft robots steered by magnets from outside the body could one day deliver drugs or do procedures inside the body without cutting it open.</p>
-
-    <div class="grid3">
-      <div class="card">
-        <b>The medical need</b>
-        <p class="small">Many places in the body are hard to reach: narrow vessels and the digestive or urinary tract. Today, reaching them usually means a catheter, an endoscope or surgery. A millimeter-scale robot could travel there and do the job from inside, with <b>targeted drug delivery</b> and <b>minimally invasive surgery</b> as the leading uses (Hu et al. 2018).</p>
-      </div>
-      <div class="card">
-        <b>Why magnets</b>
-        <p class="small">A robot this small has no room for a battery or motors. A magnetic field acts without contact and passes through tissue harmlessly, so it can <b>power and steer the robot from outside</b>, with no wires and no incision (Lectures 8–9). Rotating the field makes it roll; changing it quickly makes it bend or jump.</p>
-      </div>
-      <div class="card">
-        <b>Why soft</b>
-        <p class="small">A soft body is gentle on tissue and can <b>change shape</b>. Hu et al.'s sheet uses this to switch between rolling, walking, jumping, swimming and crawling, so one robot can cross wet and dry ground and obstacles that would stop a rigid one.</p>
-      </div>
-    </div>
-
-    <h3>What our project asks</h3>
-    <p>Hu et al. drove their robot with a set of electromagnet coils, which is costly, bulky and needs a lot of power. We asked whether a <b>cheap desktop stage that moves one permanent magnet</b> with three hobby servos can make the same robot bend, roll and steer, and whether a <b>simulator</b> can predict what it will do. Prediction matters in medicine because inside the body you can't watch the robot directly: you have to trust the model to know where the field will take it.</p>
-  </div>
-</section>
 
 <!-- ============ 1 DESIGN ============ -->
 <section id="design">
@@ -110,6 +83,25 @@
     <figure style="max-width:760px">
       <img src="assets/img/cad/v2_assembly_end.png" width="1350" height="840" loading="lazy" alt="End view with dimensions: track width 135 mm and a 40 mm gap from the magnet center to the robot surface.">
       <figcaption>End view: track 135&nbsp;mm wide, 40&nbsp;mm from the magnet center to the robot.</figcaption>
+    </figure>
+
+    <h3 id="exploded">Exploded view</h3>
+    <p>Each part slides out along the direction it goes in during assembly. Drag to turn the view; the slider sets how far apart the parts are.</p>
+    <div class="xv" id="explode">
+      <div class="xv-view"><p class="xv-msg">The 3D exploded view loads when you scroll here.</p><div class="xv-labels" aria-hidden="true"></div></div>
+      <div class="xv-ctl">
+        <button class="btn" id="xvPlay" type="button">Explode</button>
+        <label class="xv-range">Explode <input id="xvT" type="range" min="0" max="1" step="0.01" value="0" aria-label="Explode amount"> <output id="xvOut">0%</output></label>
+        <label class="xv-chk"><input type="checkbox" id="xvLab" checked> Part labels</label>
+        <span class="xv-zoom"><button class="btn alt" id="xvIn" type="button" aria-label="Zoom in">+</button><button class="btn alt" id="xvOutZ" type="button" aria-label="Zoom out">−</button><button class="btn alt" id="xvView" type="button">Reset view</button></span>
+      </div>
+      <p class="small">Printed parts in white, yellow and teal; servos dark grey (reference models); magnet red. Loaded from the same STL files as <code>cad/assembly/</code> under Files.</p>
+    </div>
+
+    <h3 id="coordinates">Coordinates and angles</h3>
+    <figure>
+      <img src="assets/img/diagrams/coordinates.svg" width="1600" height="820" loading="lazy" alt="Two diagrams. Top view: the platform sheet with x along the track and y across it; origin O on the sheet directly above the magnet; cart x moves the magnet from minus 38 to plus 38 mm; steering yaw psi turns the rolling heading x-prime away from x, with the spin axis at right angles to the heading. Side view in the spin plane: sheet top at z = 0 with the robot at O; the magnet center 40 mm below; magnet angle theta is the south-to-north direction measured counterclockwise from x-prime, with 90 degrees pointing north up at the robot; the spin axis points out of the page and the yaw axis is vertical through the magnet.">
+      <figcaption>The coordinates and angles used by the stage commands and the simulator sliders: <b>cart x</b> (<span class="cmd">x</span>), <b>yaw ψ</b> (<span class="cmd">yaw</span>), <b>magnet angle θ</b> (turned by <span class="cmd">spin</span>) and <b>depth d</b>. <span class="tag">AI-generated diagram</span></figcaption>
     </figure>
 
     <h3>V2 parts, with basic dimensions</h3>
@@ -833,5 +825,6 @@
 <footer>
   <div class="wrap">ME 491/696 Final Project · University of Hawaiʻi at Mānoa · December 2026</div>
 </footer>
+<script src="assets/js/exploded.js" defer></script>
 </body>
 </html>
