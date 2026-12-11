@@ -60,10 +60,12 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
 @media(max-width:600px){.row{grid-template-columns:7.5em minmax(0,1fr) 4.6em}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 .v2box{border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:12px 0;max-width:900px;background:var(--card)} .v2box ol{margin:6px 0 8px;padding-left:20px} .v2box li{margin:3px 0}
+.embedded .paramsBlock{display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<script>if(window.self!==window.top)document.documentElement.classList.add("embedded");</script>
 <section class="band">
   <h1>Simulator V2: tuned to our tests <span class="tag">Simulation</span></h1>
   <p class="sub">Version 2 of our simulator. It keeps the V1 model and adds three changes that come from our own experiments, so it matches what the real robot did on the stage (magnet fixed in place, spinning). Every result on this page is a model prediction, not an experimental measurement. <a href="simulator.html">Open V1</a>.</p>
@@ -165,6 +167,7 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
       <p><b>Baseline</b> (Hu et al.): one uniform field B, the dipole field at the robot centroid; torque only, so no net magnetic force.<br><b>Refined</b> (graduate improvement): the field is evaluated at every segment, so the torque varies along the body, plus the gradient force ∇(m·B), gravity, Coulomb friction (anchored contacts) and self-contact.</p>
       <p>Limits: planar (x–z) motion only. Steering yaw turns the stage magnet; the robot then turns about its own centre to lower its magnetic energy (when that torque beats friction), and keeps its 2D shape model in its new plane. When the magnet points straight up or down there is no turning torque, so turn it while the magnet is tilted or spinning; Deform, Roll and Tumble are quasi-static (no inertia); the Jump uses a dynamic model (BDF2 time steps of 0.02 ms, inertia, a contact dashpot set by the landing damping ζ), whose height changes by about 4% when the step is halved, but strongly with ζ, which we could not measure; ground and obstacle contact through stiff penalties; E and M are taken from Hu et al.'s Supplementary Information and still need checking against it.</p></div>
   </div>
+  <div class="paramsBlock">
   <table class="stack" style="margin-top:12px"><thead><tr><th>Parameter</th><th class="n">Value</th><th>Source</th></tr></thead><tbody>
     <tr><td>Length L × width w × thickness t</td><td class="n">3.7 × 1.5 × 0.185 mm</td><td>Hu et al. 2018, Fig. 1a</td></tr>
     <tr><td>Young's modulus E</td><td class="n">84.5 kPa</td><td>Hu et al. SI (to verify); calibration knob</td></tr>
@@ -176,6 +179,7 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
     <tr><td>Friction μ</td><td class="n">0.6</td><td>Assumed (silicone on PLA); to calibrate from rolling runs</td></tr>
   </tbody></table>
   <p class="hint" style="margin-top:14px">References: W. Hu, G. Z. Lum, M. Mastrangeli, M. Sitti, "Small-scale soft-bodied robot with multimodal locomotion," Nature 554, 81–85 (2018). Source code: this page (view source). Built with AI assistance (Claude); physics checked by a finite-difference gradient test and against Hu et al. Fig. 1b.</p>
+  </div>
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

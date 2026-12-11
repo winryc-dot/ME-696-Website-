@@ -305,11 +305,49 @@
     <p>Use the tabs for deformation, rolling, the obstacle study and validation. Every control shows its units. <b>Default example</b> loads our Height&nbsp;1 test (44&nbsp;mm, 8.6&nbsp;rpm). <b>Whole setup (CAD)</b> shows our printed stage moving with the controls. <b>Copy data as CSV</b> exports results. <a class="btn alt" href="simulator.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
     <iframe class="sim" src="simulator.html" title="Interactive magnetic soft robot simulator" loading="lazy"></iframe>
     <p class="small mut">The 3D view loads three.js from cdnjs, so it needs an internet connection.</p>
+    <h4>Simulator V1 parameters</h4>
+    <div class="scroll">
+    <table>
+          <thead><tr><th>Parameter</th><th class="n">Value</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td>Length L × width w × thickness t</td><td class="n">3.7 × 1.5 × 0.185&nbsp;mm</td><td>Hu et al. 2018, Fig. 1a</td></tr>
+            <tr><td>Young's modulus E</td><td class="n">84.5&nbsp;kPa</td><td>Hu et al. SI (to verify); calibration knob</td></tr>
+            <tr><td>Magnetisation |m|</td><td class="n">62&nbsp;kA/m</td><td>Hu et al. SI (to verify); reproduces the 62&nbsp;µA·m² C-shape</td></tr>
+            <tr><td>Profile phase β</td><td class="n">45°</td><td>Hu et al. Fig. 1a</td></tr>
+            <tr><td>Density</td><td class="n">1827&nbsp;kg/m³</td><td>Ecoflex 00-10 : NdFeB = 1:1 by mass</td></tr>
+            <tr><td>Magnet moment</td><td class="n">8.1&nbsp;A·m²</td><td>N52 19.05&nbsp;mm cube, B<sub>r</sub> = 1.48&nbsp;T (spec sheet)</td></tr>
+            <tr><td>Magnet depth d</td><td class="n">40 / 50&nbsp;mm</td><td>Our stage: the two printed leg heights</td></tr>
+            <tr><td>Residual curvature</td><td class="n">0</td><td>Flat sheet, as in Hu et al.</td></tr>
+            <tr><td>Friction μ</td><td class="n">0.6</td><td>Assumed (silicone on PLA); to calibrate from rolling runs</td></tr>
+          </tbody>
+    </table>
+    </div>
+    <p class="small mut">Default values; the sliders in the simulator change E, |m|, β, residual curvature and μ. Source: Hu et al. (2018), see References.</p>
 
     <h3>Simulator V2: tuned to our tests</h3>
     <p>After the experiments we made a second version that fixes two V1 limitations: the real field is stronger than the ideal dipole close to the magnet, and with the magnet held still the real robot slips instead of rolling away. V2 adds the measured field, the robot's resting curl and a slip model. Pick an experiment in the V2 menu and press Play to compare with that test. Results are in <a href="#comparison">Comparison</a>.</p>
     <p><a class="btn" href="simulator_v2.html" target="_blank" rel="noopener">Open Simulator V2 ↗</a> <a class="btn alt" href="simulator.html" target="_blank" rel="noopener">Open V1 full screen ↗</a></p>
     <iframe class="sim" src="simulator_v2.html" title="Simulator V2, tuned to our experiments" loading="lazy"></iframe>
+    <h4>Simulator V2 parameters</h4>
+    <div class="scroll">
+    <table>
+          <thead><tr><th>Parameter</th><th class="n">Value</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td>Length L × width w × thickness t</td><td class="n">3.7 × 1.5 × 0.185&nbsp;mm</td><td>Hu et al. 2018, Fig. 1a</td></tr>
+            <tr><td>Young's modulus E</td><td class="n">84.5&nbsp;kPa</td><td>Hu et al. SI (to verify); calibration knob</td></tr>
+            <tr><td>Magnetisation |m|</td><td class="n">62&nbsp;kA/m</td><td>Hu et al. SI (to verify); reproduces the 62&nbsp;µA·m² C-shape</td></tr>
+            <tr><td>Profile phase β</td><td class="n">45°</td><td>Hu et al. Fig. 1a</td></tr>
+            <tr><td>Density</td><td class="n">1827&nbsp;kg/m³</td><td>Ecoflex 00-10 : NdFeB = 1:1 by mass</td></tr>
+            <tr><td>Magnet moment</td><td class="n">8.1&nbsp;A·m²</td><td>N52 19.05&nbsp;mm cube, B<sub>r</sub> = 1.48&nbsp;T (spec sheet)</td></tr>
+            <tr><td>Magnet depth d</td><td class="n">44–60&nbsp;mm</td><td>Our five test heights (Height 1–5)</td></tr>
+            <tr><td>Field strength</td><td class="n">Measured fit</td><td>Dipole scaled to our sensor readings: B ≈ 2.64·10<sup>12</sup> h<sup>−6.56</sup>&nbsp;mT, within ±11% (44–60&nbsp;mm)</td></tr>
+            <tr><td>Residual curvature</td><td class="n">1.0&nbsp;/mm</td><td>Our robot rests curled, about 1.8&nbsp;mm across in the videos</td></tr>
+            <tr><td>Slip threshold F<sub>c</sub></td><td class="n">100&nbsp;µN</td><td>Fitted to our five rolling tests</td></tr>
+            <tr><td>Friction μ</td><td class="n">0.6</td><td>Assumed (silicone on PLA)</td></tr>
+          </tbody>
+    </table>
+    </div>
+    <p class="small mut">Rows from residual curvature down differ from V1. Untick "Measured field" or "Slip" in V2 to go back to the V1 behaviour for that part.</p>
 
     <h3>Validation against Hu et al. (2018), Fig. 1b</h3>
     <div class="grid2">
