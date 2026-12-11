@@ -68,16 +68,17 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
 <script>if(window.self!==window.top)document.documentElement.classList.add("embedded");</script>
 <section class="band">
   <h1>Simulator V2: tuned to our tests <span class="tag">Simulation</span></h1>
-  <p class="sub">Version 2 of our simulator. It keeps the V1 model and adds three changes that come from our own experiments, so it matches what the real robot did on the stage (magnet fixed in place, spinning). Every result on this page is a model prediction, not an experimental measurement. <a href="simulator.html">Open V1</a>.</p>
+  <p class="sub">Version 2 of our simulator. It keeps the V1 model and adds four changes that come from our own experiments (robot on the platform in front of a cm ruler, magnet fixed in place, spinning), so it matches what the real robot did. Every result on this page is a model prediction, not an experimental measurement. <a href="simulator.html">Open V1</a>.</p>
   <div class="v2box"><b>What V2 changes</b>
     <ol>
-      <li><b>Measured field strength.</b> The dipole field is scaled to our sensor readings: B<sub>measured</sub> ≈ 2.64·10<sup>12</sup> h<sup>−6.56</sup> mT (h in mm, fit within ±11% from 44 to 60&nbsp;mm). At 44&nbsp;mm that is 2.3× the ideal dipole.</li>
-      <li><b>Resting curl.</b> Our robot rests curled, about 1.8&nbsp;mm across in the videos, so V2 uses a residual curvature of 1.0&nbsp;/mm instead of a flat sheet.</li>
-      <li><b>Slip.</b> When the magnet stays in place and pulls the robot down hard, the real robot flips in place instead of rolling away. V2 lets each rolling step slip by s = 1 / (1 + (F<sub>c</sub>/F)<sup>3</sup>), where F is the magnetic pull on the robot. F<sub>c</sub> = 100&nbsp;µN, fitted to our five tests.</li>
+      <li><b>Measured field strength.</b> The dipole field is scaled to our sensor readings: B<sub>measured</sub> ≈ 1.41·10<sup>9</sup> h<sup>−4.88</sup> mT (h in mm, fit within ±13% from 45 to 61&nbsp;mm). That is 0.71× the ideal dipole at 45&nbsp;mm and about 0.4× at 57–61&nbsp;mm.</li>
+      <li><b>Resting curl.</b> Our robot rests curled into a C, so V2 uses a residual curvature of 0.75&nbsp;/mm instead of a flat sheet.</li>
+      <li><b>Stiffness.</b> With Hu et al.'s E = 84.5&nbsp;kPa the model rolls only about half as far per turn as our robot. V2 uses E = 500&nbsp;kPa, fitted to our five tests. Treat it as an effective stiffness, not a measured one.</li>
+      <li><b>Slip.</b> Each rolling step can slip by s = 1 / (1 + (F<sub>c</sub>/F)<sup>3</sup>), where F is the magnetic pull on the robot. F<sub>c</sub> = 100&nbsp;µN. In the new tests the pull is weak, so slip is small and barely changes the result.</li>
     </ol>
     <label class="chk"><input type="checkbox" id="v2field" checked> Measured field</label> <label class="chk"><input type="checkbox" id="v2slip" checked> Slip</label>
     <div class="row"><label for="Fc">Slip threshold F<sub>c</sub></label><input id="Fc" type="range" min="20" max="400" step="5" value="100"><output for="Fc"></output></div>
-    <div class="row"><label for="exp">Experiment</label><select id="exp"><option value="">Free run</option><option value="1">Height 1: 44 mm, 6.7 turns</option><option value="2">Height 2: 48 mm, 7.5 turns</option><option value="3">Height 3: 52 mm, 6.2 turns</option><option value="4">Height 4: 56 mm, 6.8 turns</option><option value="5">Height 5: 60 mm, 6.7 turns</option></select><span></span></div>
+    <div class="row"><label for="exp">Experiment</label><select id="exp"><option value="">Free run</option><option value="1">Height 1: 45 mm, 2.3 turns</option><option value="2">Height 2: 49 mm, 2.2 turns</option><option value="3">Height 3: 53 mm, 2.2 turns</option><option value="4">Height 4: 57 mm, 2.2 turns</option><option value="5">Height 5: 61 mm, 2.1 turns</option></select><span></span></div>
     <p class="hint" id="expRes">Pick an experiment, then press Play in the Roll tab: the magnet spins for the same number of turns and the result is compared with the tracked video.</p>
   </div>
 
@@ -100,12 +101,12 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
       <p class="hint" id="modeHint"></p>
 
       <h3>Magnet and cart</h3>
-      <div class="row"><label for="d">Magnet depth d</label><input id="d" type="range" min="25" max="70" step="1" value="44"><output for="d"></output></div>
+      <div class="row"><label for="d">Magnet depth d</label><input id="d" type="range" min="25" max="70" step="1" value="45"><output for="d"></output></div>
       <div class="row"><label for="ang">Magnet angle</label><input id="ang" type="range" min="0" max="360" step="1" value="90"><output for="ang"></output></div>
       <div class="row"><label for="mx">Cart x</label><input id="mx" type="range" min="-38" max="38" step="0.5" value="0"><output for="mx"></output></div>
       <div class="row"><label for="yaw">Steering yaw</label><input id="yaw" type="range" min="-135" max="135" step="1" value="0"><output for="yaw"></output></div>
       <div id="rollBox" hidden>
-        <div class="row"><label for="rpm">Spin speed</label><input id="rpm" type="range" min="5" max="120" step="0.1" value="8.6"><output for="rpm"></output></div>
+        <div class="row"><label for="rpm">Spin speed</label><input id="rpm" type="range" min="5" max="120" step="0.1" value="11.5"><output for="rpm"></output></div>
         <label class="chk"><input type="checkbox" id="follow"> Cart follows the robot (off: magnet fixed, as in our tests)</label>
       </div>
       <div id="obsBox" hidden>
@@ -131,9 +132,9 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
       <div class="row"><label for="prof">Magnetisation</label><select id="prof"><option value="harmonic">Harmonic, 1 wave (Hu)</option><option value="halfwave">Half wave</option><option value="uniform">Uniform along length</option></select><span></span></div>
       <div class="row"><label for="beta">Phase β</label><input id="beta" type="range" min="-180" max="180" step="5" value="45"><output for="beta"></output></div>
       <details><summary>Material and contact</summary>
-        <div class="row"><label for="E">Young's modulus</label><input id="E" type="range" min="40" max="200" step="0.5" value="84.5"><output for="E"></output></div>
+        <div class="row"><label for="E">Young's modulus</label><input id="E" type="range" min="40" max="1000" step="0.5" value="500"><output for="E"></output></div>
         <div class="row"><label for="M">Magnetisation</label><input id="M" type="range" min="20" max="120" step="1" value="62"><output for="M"></output></div>
-        <div class="row"><label for="k0">Residual curvature</label><input id="k0" type="range" min="-0.3" max="1.5" step="0.05" value="1"><output for="k0"></output></div>
+        <div class="row"><label for="k0">Residual curvature</label><input id="k0" type="range" min="-0.3" max="1.5" step="0.05" value="0.75"><output for="k0"></output></div>
         <div class="row"><label for="mu">Friction μ</label><input id="mu" type="range" min="0.1" max="1.5" step="0.05" value="0.6"><output for="mu"></output></div>
       </details>
       <h3>Matching Arduino commands</h3>
@@ -158,7 +159,7 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
 <section class="band" style="padding-top:0">
   <div class="cols">
     <div><h2>How to use it</h2>
-      <p><b>Deform</b>: set the magnet depth and angle and the robot settles into its equilibrium shape. These are the static bending experiments.<br><b>Roll</b>: Play spins the magnet. With "cart follows" on, the cart stays under the robot, like the Arduino <span class="cmd">follow</span> command.<br><b>Obstacle</b>: the simulation-only traversal study. Try Hu's harmonic profile first, then uniform.<br><b>Validate</b>: reproduces the paper's net moments.<br><b>Default example</b>: our Height 3 test, magnet 52 mm below the robot, fixed in place, spinning at the measured 8.6 rpm.<br><b>Whole setup (CAD)</b>: shows our printed stage. Cart x slides the cart (the gear rolls on the rack), Steering yaw turns the head and Play spins the magnet holder. Magnet depth lowers the stage and stretches the legs.</p>
+      <p><b>Deform</b>: set the magnet depth and angle and the robot settles into its equilibrium shape. These are the static bending experiments.<br><b>Roll</b>: Play spins the magnet. With "cart follows" on, the cart stays under the robot, like the Arduino <span class="cmd">follow</span> command.<br><b>Obstacle</b>: the simulation-only traversal study. Try Hu's harmonic profile first, then uniform.<br><b>Validate</b>: reproduces the paper's net moments.<br><b>Default example</b>: our Height 3 test, magnet 53 mm below the robot, fixed in place, spinning at the measured 11.5 rpm (one turn in about 5.2 s). V2 starts with E = 500 kPa; set E back to 84.5 kPa to compare with Hu et al. in the Validate tab.<br><b>Whole setup (CAD)</b>: shows our printed stage. Cart x slides the cart (the gear rolls on the rack), Steering yaw turns the head and Play spins the magnet holder. Magnet depth lowers the stage and stretches the legs.</p>
       <p>Tick "Run both models side by side" to see the baseline (yellow) and refined (black) predictions at once. Copy the data below into a spreadsheet to overlay on your measurements.</p>
       <button id="copy">Copy data as CSV</button> <span class="hint" id="copied"></span>
       <textarea id="csv" readonly aria-label="CSV data"></textarea></div>
@@ -169,14 +170,17 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
   </div>
   <div class="paramsBlock">
   <table class="stack" style="margin-top:12px"><thead><tr><th>Parameter</th><th class="n">Value</th><th>Source</th></tr></thead><tbody>
-    <tr><td>Length L × width w × thickness t</td><td class="n">3.7 × 1.5 × 0.185 mm</td><td>Hu et al. 2018, Fig. 1a</td></tr>
-    <tr><td>Young's modulus E</td><td class="n">84.5 kPa</td><td>Hu et al. SI (to verify); calibration knob</td></tr>
-    <tr><td>Magnetisation |m|</td><td class="n">62 kA/m</td><td>Hu et al. SI (to verify); reproduces the 62 µA·m² C-shape</td></tr>
+    <tr><td>Length L × width w × thickness t</td><td class="n">3.7 × 1.5 × 0.185&nbsp;mm</td><td>Hu et al. 2018, Fig. 1a</td></tr>
+    <tr><td>Young's modulus E</td><td class="n">500&nbsp;kPa</td><td>Fitted to our five rolling tests (effective value; Hu et al. SI gives 84.5&nbsp;kPa)</td></tr>
+    <tr><td>Magnetisation |m|</td><td class="n">62&nbsp;kA/m</td><td>Hu et al. SI (to verify); reproduces the 62&nbsp;µA·m² C-shape</td></tr>
     <tr><td>Profile phase β</td><td class="n">45°</td><td>Hu et al. Fig. 1a</td></tr>
-    <tr><td>Density</td><td class="n">1827 kg/m³</td><td>Ecoflex 00-10 : NdFeB = 1:1 by mass</td></tr>
-    <tr><td>Magnet moment</td><td class="n">8.1 A·m²</td><td>N52 19.05 mm cube, B<sub>r</sub> = 1.48 T (spec sheet)</td></tr>
-    <tr><td>Magnet depth d</td><td class="n">40 / 50 mm</td><td>Our stage: the two printed leg heights</td></tr>
-    <tr><td>Friction μ</td><td class="n">0.6</td><td>Assumed (silicone on PLA); to calibrate from rolling runs</td></tr>
+    <tr><td>Density</td><td class="n">1827&nbsp;kg/m³</td><td>Ecoflex 00-10 : NdFeB = 1:1 by mass</td></tr>
+    <tr><td>Magnet moment</td><td class="n">8.1&nbsp;A·m²</td><td>N52 19.05&nbsp;mm cube, B<sub>r</sub> = 1.48&nbsp;T (spec sheet)</td></tr>
+    <tr><td>Magnet depth d</td><td class="n">45–61&nbsp;mm</td><td>Our five test heights (Height 1–5)</td></tr>
+    <tr><td>Field strength</td><td class="n">Measured fit</td><td>Dipole scaled to our sensor readings: B ≈ 1.41·10<sup>9</sup> h<sup>−4.88</sup>&nbsp;mT, within ±13% (45–61&nbsp;mm)</td></tr>
+    <tr><td>Residual curvature</td><td class="n">0.75&nbsp;/mm</td><td>Our robot rests curled into a C; fitted together with E</td></tr>
+    <tr><td>Slip threshold F<sub>c</sub></td><td class="n">100&nbsp;µN</td><td>Kept from the first tests; the pull is weak in the new tests, so it has little effect</td></tr>
+    <tr><td>Friction μ</td><td class="n">0.6</td><td>Assumed (silicone on the platform)</td></tr>
   </tbody></table>
   <p class="hint" style="margin-top:14px">References: W. Hu, G. Z. Lum, M. Mastrangeli, M. Sitti, "Small-scale soft-bodied robot with multimodal locomotion," Nature 554, 81–85 (2018). Source code: this page (view source). Built with AI assistance (Claude); physics checked by a finite-difference gradient test and against Hu et al. Fig. 1b.</p>
   </div>
@@ -600,7 +604,7 @@ const fmt = {d:v=>v+' mm',ang:v=>v+'°',mx:v=>(+v).toFixed(1)+' mm',yaw:v=>v+'°
 let savedProf=null, mode='deform', playing=false, P, R, Rb, trace=[], revs=0, x0ref=0, angF=90, doneAt=null;
 const W={hx:0,hz:0,psi:0};
 const V2={slip:0,F:0,exp:null};
-const EXP={1:{d:44,turns:6.70,meas:4.0},2:{d:48,turns:7.45,meas:5.7},3:{d:52,turns:6.19,meas:25.7},4:{d:56,turns:6.81,meas:32.0},5:{d:60,turns:6.65,meas:39.8}};   // robot frame in the world: origin (three.js x, z) and heading about the vertical axis (rad)
+const EXP={1:{d:45,turns:2.32,meas:16.2},2:{d:49,turns:2.25,meas:16.1},3:{d:53,turns:2.20,meas:13.1},4:{d:57,turns:2.17,meas:13.1},5:{d:61,turns:2.09,meas:13.8}};   // robot frame in the world: origin (three.js x, z) and heading about the vertical axis (rad)
 const J={t:0, tr:[], snaps:[], peak:0, clear:null, done:false};
 const isJump=()=>mode==='obstacle'&&$('strat').value!=='tumble';     // both jump strategies (dynamic model)
 const isCoil=()=>mode==='obstacle'&&$('strat').value==='jump';        // uniform coil field, Hu Fig. 2h sequence
@@ -617,7 +621,7 @@ function params(model){
   const dxw=u.mx-W.hx, dzw=-W.hz, cp=Math.cos(W.psi), sp=Math.sin(W.psi);
   Object.assign(p,{d:u.d,magAngle:u.ang,magX:dxw*cp-dzw*sp,magY:dxw*sp+dzw*cp,yawRel:u.yaw-W.psi*180/Math.PI,beta:u.beta,E:u.E*1e3,M:u.M*1e3,kappa0:u.k0,mu:u.mu,profile:$('prof').value,model:model||$('model').value});
   p.obstacles = mode==='obstacle' ? (isJump()? [{x0:WALL_X,x1:WALL_X+u.ow,hgt:u.oh}] : [{x0:3,x1:3+u.ow,hgt:u.oh}]) : [];
-  if($('v2field').checked) p.calib={k50:1.453,n:-3.561};
+  if($('v2field').checked) p.calib={k50:0.566,n:-1.876};
   if(isJump()){ p.contactDamping=u.pZ; }
   if(isCoil()){ p.uniform={B:pulseB(J.t),ang:u.pA}; } else if(isJump()){ p.magAngle=stageAngle(J.t); }
   return p;
@@ -936,7 +940,7 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',(
 function refreshOuts(){ for(const k of Object.keys(fmt)) $(k).nextElementSibling.textContent=fmt[k]($(k).value); }
 $('play').addEventListener('click',()=>{ playing=!playing; $('play').textContent=playing?'Pause':'Play'; if(mode==='deform'&&playing){ document.querySelector('[data-mode=roll]').click(); playing=true; $('play').textContent='Pause'; } });
 $('reset').addEventListener('click',()=>{ playing=false; $('play').textContent='Play'; if(mode!=='deform' && !isJump()){ $('ang').value=90; $('mx').value=mode==='obstacle'?-2:0; refreshOuts(); } newRobots(); });
-$('dflt').addEventListener('click',()=>{ const d={d:52,ang:90,mx:0,yaw:0,rpm:8.6,oh:2,ow:0.5,beta:45,E:84.5,M:62,k0:1,mu:0.6,Fc:100}; for(const k in d) $(k).value=d[k];
+$('dflt').addEventListener('click',()=>{ const d={d:53,ang:90,mx:0,yaw:0,rpm:11.5,oh:2,ow:0.5,beta:45,E:500,M:62,k0:0.75,mu:0.6,Fc:100}; for(const k in d) $(k).value=d[k];
   savedProf=null; $('prof').value='harmonic'; $('model').value='refined'; $('compare').checked=false; refreshOuts(); document.querySelector('[data-mode=deform]').click(); });
 $('fRobot').addEventListener('click',()=>setFocus('robot')); $('fAll').addEventListener('click',()=>setFocus('all'));
 $('copy').addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText($('csv').value); $('copied').textContent='Copied.'; }catch(e){ $('csv').select(); $('copied').textContent='Select the text box and copy it with Ctrl+C.'; } });

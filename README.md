@@ -25,9 +25,10 @@ A 3-servo stage that slides, steers and spins a 19.05 mm N52 magnet under a prin
 | `cad/source/` | Python scripts that generate the STLs |
 | `code/magnet_stage/magnet_stage.ino` | Arduino Uno control program |
 | `code/sim_core.js` | Simulator physics core |
-| `data/` | Measured magnetic field at five heights (CSV, one per trial) |
-| `assets/video/` | Experiment recordings: stage and sensor readout for each height |
+| `code/tracking/` | Robot tracking and sensor-reading scripts (Python, OpenCV); see `config.py` |
+| `data/` | Tracked robot position at five heights (45–61 mm) and measured magnetic field at four of them (CSV) |
+| `assets/video/` | Experiment recordings: tracked robot (in front of a cm ruler) and sensor readout for each height, plus the steering test |
 | `assets/` | Stylesheet, photos, CAD renders and diagrams |
 
 ## Still to add
-- Recordings of the robot itself (sheet deformation and steered rolling)
+- Sensor recording for Height 3 (53 mm): the Trial 3 file we have is a copy of Trial 1

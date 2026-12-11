@@ -1,38 +1,53 @@
-import cv2,numpy as np,sys,json
-CFG={1:dict(f='Height_1.mov',h=44,p0=(1047,552),pxmm=14.3),2:dict(f='Height_2.mov',h=48,p0=(1210,422),pxmm=14.6),
-     3:dict(f='Height_3.mov',h=52,p0=(1290,390),pxmm=14.8),4:dict(f='Height_4.mov',h=56,p0=(1200,457),pxmm=15.0),5:dict(f='Height_5.MOV',h=60,p0=(1190,532),pxmm=14.8)}
-def detect(fr,prev,R=(170,110,60)):
-    x0,y0=int(prev[0]),int(prev[1]); xa,xb,ya,yb=max(0,x0-R[0]),x0+R[0],max(0,y0-R[1]),y0+R[2]
-    roi=fr[ya:yb,xa:xb]; hsv=cv2.cvtColor(roi,cv2.COLOR_BGR2HSV)
-    m=((hsv[...,2]<128)&(hsv[...,1]<105)).astype(np.uint8)
-    m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3),np.uint8)); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))
-    n,lab,st,cen=cv2.connectedComponentsWithStats(m)
-    best=None
-    for k in range(1,n):
-        a=st[k,4]
-        if a<120 or a>8000: continue
-        c=cen[k]+[xa,ya]; d=np.hypot(*(c-np.array(prev)))
-        sc=a-2*d
-        if best is None or sc>best[0]: best=(sc,k,c,a)
-    if best is None: return None
-    _,k,c,a=best; ys,xs=np.where(lab==k); pts=np.stack([xs+xa,ys+ya],1).astype(np.float32)
-    rect=cv2.minAreaRect(pts); hull=cv2.convexHull(pts)
-    mu=cv2.moments((lab==k).astype(np.uint8)); ang=0.5*np.degrees(np.arctan2(2*mu['mu11'],mu['mu20']-mu['mu02']))
-    return dict(c=c.tolist(),area=int(a),ang=float(-ang),hull=hull.reshape(-1,2).tolist(),bot=float(ys.max()+ya),top=float(ys.min()+ya),left=float(xs.min()+xa),right=float(xs.max()+xa))
-def run(i):
-    c=CFG[i]; cap=cv2.VideoCapture('/mnt/user-data/uploads/'+c['f']); fps=cap.get(cv2.CAP_PROP_FPS)
-    # start search at t=12 s position, then go to frame 0 and track forward with a wider first search
-    out=[]; prev=c['p0']; n=0; miss=0
-    while True:
-        ok,fr=cap.read()
-        if not ok: break
-        r=detect(fr,c['p0'],R=(120,95,45))
-        if r: r['t']=n/fps; out.append(r)
-        else: miss+=1; out.append(None)
-        n+=1
-    return out,fps,miss
-if __name__=='__main__':
-    i=int(sys.argv[1]); out,fps,miss=run(i)
-    json.dump(dict(fps=fps,track=out),open(f'track{i}.json','w'))
-    ok=[o for o in out if o]; xs=np.array([o['c'][0] for o in ok]); ys=np.array([o['c'][1] for o in ok]); ar=np.array([o['area'] for o in ok])
-    print(i,'frames',len(out),'miss',miss,'fps',round(fps,2),'x range',xs.min().round(),xs.max().round(),'y range',ys.min().round(),ys.max().round(),'area med',np.median(ar),'min',ar.min(),'max',ar.max())
+# Robot tracking for the ME 696 rolling tests (v.2 videos, robot in front of a cm ruler).
+# Put the phone videos and the sensor screen recordings in VIDEO_DIR, then run, for each height i:
+#   python stabilize.py i      -> W{i}.npy   (lock every frame to the ruler)
+#   python track_robot.py i    -> trk{i}.json (robot outline and centroid in every frame)
+#   python render_video.py i   -> robot_height{i}_{h}mm.mp4/.jpg and track_height{i}_{h}mm.csv
+#   python read_sensor.py i    -> trial{i}_height{h}mm_field.csv (field values read off the GUI recording)
+VIDEO_DIR = '.'
+CFG = {
+    1: dict(robot='Height_1v.2.mov',  sensor='ME696_Trial_1.2.mp4', h=45, surf=496, period=5.39, peak=12.7),
+    2: dict(robot='Height_2v.2.mov',  sensor='ME696_Trial_2.2.mp4', h=49, surf=617, period=5.11, peak=8.1),
+    3: dict(robot='Height_3v.2.mov',  sensor=None,                  h=53, surf=604, period=5.22, peak=None),  # Trial 3 file was a copy of Trial 1
+    4: dict(robot='Height_4_v.2.mov', sensor='ME696_Trial_4.2.mp4', h=57, surf=696, period=5.09, peak=3.4),
+    5: dict(robot='Height_5.v2.mov',  sensor='ME696_Trial_5.2.mp4', h=61, surf=666, period=5.31, peak=3.1),
+}
+# surf: image row of the ruler's bottom edge in the reference (middle) frame, px.
+# period: seconds per magnet turn, from the phase of Bx and Bz in the sensor recording (Height 3: average).
+
+
+def path(name):
+    import os
+    return os.path.join(VIDEO_DIR, name)
+
+
+def px_per_mm(frame_gray, row):
+    """Ruler scale from the 1 mm ticks: peak of the spectrum of a strip through the tick band."""
+    import numpy as np
+    p = frame_gray[row:row + 8].mean(0)
+    p = p - p.mean()
+    N = 8192
+    F = np.abs(np.fft.rfft(p * np.hanning(len(p)), N))
+    fq = np.fft.rfftfreq(N)
+    sel = (fq > 1 / 40) & (fq < 1 / 12)
+    k = np.argmax(F * sel)
+    a, b, c = np.log(F[k - 1:k + 2])
+    d = 0.5 * (a - c) / (a - 2 * b + c)
+    return 1 / ((k + d) / N)
+
+
+def find_tick_row(frame_gray):
+    """Row where the column profile is most periodic at 12-40 px (the ruler's 1 mm ticks)."""
+    import numpy as np
+    best = None
+    for y in range(150, 900, 4):
+        p = frame_gray[y:y + 8].mean(0)
+        p = p - p.mean()
+        F = np.abs(np.fft.rfft(p * np.hanning(len(p))))
+        fq = np.fft.rfftfreq(len(p))
+        sel = (fq > 1 / 40) & (fq < 1 / 12)
+        k = np.argmax(F * sel)
+        s = F[k] / (F[1:].sum() + 1e-9)
+        if best is None or s > best[0]:
+            best = (s, y)
+    return best[1]

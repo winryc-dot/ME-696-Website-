@@ -1,26 +1,25 @@
-import cv2,numpy as np,sys,json
-from config import CFG
-def transforms(path,ref_t=12.0,ds=0.5):
-    cap=cv2.VideoCapture(path); fps=cap.get(cv2.CAP_PROP_FPS); grays=[]
-    while True:
-        ok,fr=cap.read()
-        if not ok: break
-        g=cv2.cvtColor(cv2.resize(fr,None,fx=ds,fy=ds,interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2GRAY); grays.append(g)
-    n=len(grays); rel=[np.eye(3)]   # rel[k]: maps frame k coords -> frame k-1 coords
-    for k in range(1,n):
-        a,b=grays[k-1],grays[k]
-        p=cv2.goodFeaturesToTrack(b,400,0.01,8)
-        if p is None: rel.append(np.eye(3)); continue
-        q,st,_=cv2.calcOpticalFlowPyrLK(b,a,p,None,winSize=(21,21),maxLevel=3)
-        good=st.ravel()==1
-        M,inl=cv2.estimateAffinePartial2D(p[good],q[good],method=cv2.RANSAC,ransacReprojThreshold=1.5)
-        if M is None: M=np.array([[1,0,0],[0,1,0]],float)
-        A=np.vstack([M,[0,0,1]]); A[:2,2]/=ds; rel.append(A)
-    r=int(round(ref_t*fps)); T=[None]*n; T[r]=np.eye(3)      # T[k]: frame k -> reference frame r
-    for k in range(r+1,n): T[k]=T[k-1]@rel[k]
-    for k in range(r-1,-1,-1): T[k]=T[k+1]@np.linalg.inv(rel[k+1])
-    return T,fps,n
-if __name__=='__main__':
-    i=int(sys.argv[1]); c=CFG[i]; T,fps,n=transforms('/mnt/user-data/uploads/'+c['f'])
-    np.save(f'T{i}.npy',np.array(T)); tr=np.array([t[:2,2] for t in T]); sc=np.array([np.hypot(t[0,0],t[1,0]) for t in T])
-    print(i,'n',n,'shift range x',tr[:,0].min().round(),tr[:,0].max().round(),'y',tr[:,1].min().round(),tr[:,1].max().round(),'scale',sc.min().round(3),sc.max().round(3))
+# Lock each frame to the ruler: ECC affine fit on a half-size grey frame, using only the ruler and card
+# above the platform, against the middle frame. Saves W{i}.npy (2x3 per frame, full-resolution px).
+import cv2, numpy as np, sys
+from config import CFG, path
+
+i = int(sys.argv[1]); c = CFG[i]
+cap = cv2.VideoCapture(path(c['robot'])); fr = []
+while True:
+    ok, x = cap.read()
+    if not ok: break
+    fr.append(cv2.GaussianBlur(cv2.resize(cv2.cvtColor(x, cv2.COLOR_BGR2GRAY), (960, 540)), (3, 3), 0).astype(np.float32))
+n = len(fr); ref = n // 2
+W = np.zeros((n, 2, 3), np.float32); W[:] = np.eye(2, 3)
+mask = np.zeros((540, 960), np.uint8); mask[max(0, c['surf'] // 2 - 200):c['surf'] // 2 - 4, 20:940] = 1
+crit = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 100, 1e-6)
+for d in (1, -1):                      # walk out from the reference frame, starting each fit from the last one
+    prev = np.eye(2, 3, dtype=np.float32)
+    for k in range(ref + d, n if d > 0 else -1, d):
+        w = prev.copy()
+        try: _, w = cv2.findTransformECC(fr[ref], fr[k], w, cv2.MOTION_AFFINE, crit, mask, 5)
+        except cv2.error: print('ECC failed on frame', k)
+        W[k] = w; prev = w
+W[:, :, 2] *= 2
+np.save(f'W{i}.npy', W)
+print(i, n, 'frames; shift x', W[:, 0, 2].min().round(1), W[:, 0, 2].max().round(1), 'scale', W[:, 0, 0].min().round(4), W[:, 0, 0].max().round(4))
