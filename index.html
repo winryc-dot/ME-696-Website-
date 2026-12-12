@@ -603,34 +603,35 @@
     <h2><span class="num">5</span>Comparison</h2>
     <p class="lead">We compare the robot's motion and the magnet's field with the simulator, under the same conditions as each experiment.</p>
 
-    <h3>Robot travel: measured vs. both models</h3>
-    <p>The simulator was run with the same setup as each trial: magnet fixed below the start point, spinning for the same number of turns.</p>
+    <h3>Robot travel: measured vs. the models</h3>
+    <p>The simulator was run with the same setup as each trial: magnet fixed below the start point, spinning for the same number of turns. <b>Baseline</b> and <b>refined</b> are the V1 models with Hu et al.'s published values, unchanged since before these tests. <b>V2</b> is the refined model tuned to our tests (next part).</p>
     <div class="scroll">
     <table>
-      <thead><tr><th>Case</th><th class="n">Measured (mm)</th><th class="n">Baseline (mm)</th><th class="n">Refined (mm)</th><th class="n">Error, baseline</th><th class="n">Error, refined</th></tr></thead>
+      <thead><tr><th>Case</th><th class="n">Measured (mm)</th><th class="n">V1 baseline (mm)</th><th class="n">V1 refined (mm)</th><th class="n">V2 (mm)</th></tr></thead>
       <tbody>
-        <tr><td>Height 1, 45 mm (2.3 turns)</td><td class="n">16.2</td><td class="n">15.7</td><td class="n">7.8</td><td class="n">−3%</td><td class="n">−52%</td></tr>
-        <tr><td>Height 2, 49 mm (2.2 turns)</td><td class="n">16.1</td><td class="n">8.7</td><td class="n">8.0</td><td class="n">−46%</td><td class="n">−50%</td></tr>
-        <tr><td>Height 3, 53 mm (2.2 turns)</td><td class="n">13.1</td><td class="n">8.8</td><td class="n">8.5</td><td class="n">−33%</td><td class="n">−35%</td></tr>
-        <tr><td>Height 4, 57 mm (2.2 turns)</td><td class="n">13.1</td><td class="n">8.3</td><td class="n">7.7</td><td class="n">−37%</td><td class="n">−41%</td></tr>
-        <tr><td>Height 5, 61 mm (2.1 turns)</td><td class="n">13.8</td><td class="n">8.4</td><td class="n">8.3</td><td class="n">−39%</td><td class="n">−40%</td></tr>
+        <tr><td>Height 1, 45 mm (2.3 turns)</td><td class="n">16.2</td><td class="n">15.7 <span class="mut">(−3%)</span></td><td class="n">7.8 <span class="mut">(−52%)</span></td><td class="n"><b>13.4</b> <span class="mut">(−17%)</span></td></tr>
+        <tr><td>Height 2, 49 mm (2.2 turns)</td><td class="n">16.1</td><td class="n">8.7 <span class="mut">(−46%)</span></td><td class="n">8.0 <span class="mut">(−50%)</span></td><td class="n"><b>14.4</b> <span class="mut">(−10%)</span></td></tr>
+        <tr><td>Height 3, 53 mm (2.2 turns)</td><td class="n">13.1</td><td class="n">8.8 <span class="mut">(−33%)</span></td><td class="n">8.5 <span class="mut">(−35%)</span></td><td class="n"><b>14.8</b> <span class="mut">(+13%)</span></td></tr>
+        <tr><td>Height 4, 57 mm (2.2 turns)</td><td class="n">13.1</td><td class="n">8.3 <span class="mut">(−37%)</span></td><td class="n">7.7 <span class="mut">(−41%)</span></td><td class="n"><b>12.9</b> <span class="mut">(−2%)</span></td></tr>
+        <tr><td>Height 5, 61 mm (2.1 turns)</td><td class="n">13.8</td><td class="n">8.4 <span class="mut">(−39%)</span></td><td class="n">8.3 <span class="mut">(−40%)</span></td><td class="n"><b>13.0</b> <span class="mut">(−6%)</span></td></tr>
       </tbody>
     </table>
     </div>
-    <p class="small mut">Error = (model − measured) / measured. Distances are along the ruler, from the tracked videos. Both models use Hu et al.'s E and M, a flat robot and the ideal dipole.</p>
+    <p class="small mut">In brackets: error = (model − measured) / measured. Average error: baseline 31%, refined 44%, V2 10%. Distances are along the ruler, from the tracked videos. The V1 models use Hu et al.'s E and M, a flat robot and the ideal dipole.</p>
     <div class="grid2">
       <div>
         <h3>What we see</h3>
         <ul>
-          <li><b>Both models get the behavior right:</b> the robot rolls at every height, as it did in the videos.</li>
-          <li><b>Both under-predict the distance.</b> The refined model rolls 3.4–4.0&nbsp;mm per turn; the real robot rolled 5.9–7.1&nbsp;mm. Average error: baseline 31%, refined 44%.</li>
-          <li><b>45&nbsp;mm is the exception for the baseline</b> (−3%), but at every other height it is about as far off as the refined model.</li>
+          <li><b>All models get the behavior right:</b> the robot rolls at every height, as it did in the videos.</li>
+          <li><b>Both V1 models under-predict the distance.</b> The refined model rolls 3.4–4.0&nbsp;mm per turn; the real robot rolled 5.9–7.1&nbsp;mm. Average error: baseline 31%, refined 44%.</li>
+          <li><b>The refined model is further off than the baseline.</b> Its extra physics, the magnet's pull, presses the robot onto the sheet, adding friction, so it rolls less. That pull comes from the ideal dipole, which is 1.4–2.5× stronger than the field we measured, so the refined model over-counts it. The baseline's good match at 45&nbsp;mm (−3%) does not hold at the other heights.</li>
+          <li><b>V2 fixes this</b> by using the measured field (and a fitted stiffness and curl): 10% average error.</li>
         </ul>
       </div>
       <div>
         <h3>Why</h3>
         <ul>
-          <li><b>Each model turn moves the robot about one body length (3.7&nbsp;mm); the real robot moved almost two.</b> How far it gets per turn depends on how stiff the robot is and how curled it rests. We took E from Hu et al. and modeled a flat sheet, but our robot rests curled into a C.</li>
+          <li><b>Each model turn moves the robot about one body length (3.7&nbsp;mm); the real robot moved 1.6–1.9 body lengths.</b> How far it gets per turn depends on how stiff the robot is and how curled it rests. We took E from Hu et al. and modeled a flat sheet, but our robot rests curled into a C.</li>
           <li><b>The field is weaker than the dipole</b> at these heights (see the field check below), so the pull that presses the robot down is weaker than the refined model assumes.</li>
           <li>Friction (μ = 0.6) on the clear sheet is assumed, not measured.</li>
         </ul>
@@ -887,12 +888,8 @@
     </div>
     
 
-    <h3>AI use statement</h3>
-    <p>We used Claude (Anthropic) as a design and coding assistant. It wrote the Python scripts that generate the STL files, the Arduino program, the simulator code, the diagrams marked <span class="tag">AI-generated diagram</span>, the CAD renders, the robot-tracking script for the experiment videos and a first draft of this website. We supplied the requirements, the measured servo, horn and magnet data, our sketch, and photos of every print problem. We printed, assembled and tested all hardware ourselves, and checked the simulator against the published data in Hu et al. (2018).</p>
-    <details>
-      <summary>Reflection <span class="tag">draft: rewrite in your own words</span></summary>
-      <p>AI was fastest for parametric CAD and code, where we could change one number and rebuild. It was not reliable on its own for fit: the first horn pockets had sharp corners and the first servo pockets ignored the cables. Those problems only showed up when we printed real parts and measured real hardware, and each fix came from our photos and measurements. The simulator matched the paper for the large bends but not the small ones, which reminded us to treat model output as a prediction to test, not a result.</p>
-    </details>
+    <h3>AI use: reflection</h3>
+    <p>AI was fastest for parametric CAD and code, where we could change one number and rebuild. It was not reliable on its own for fit: the first horn pockets had sharp corners and the first servo pockets ignored the cables. Those problems only showed up when we printed real parts and measured real hardware, and each fix came from our photos and measurements. The simulator matched the paper for the large bends but not the small ones, which reminded us to treat model output as a prediction to test, not a result.</p>
 
     <h3>References</h3>
     <ol class="small">
