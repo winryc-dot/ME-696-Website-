@@ -8,12 +8,12 @@ VIDEO_DIR = '.'
 CFG = {
     1: dict(robot='Height_1v.2.mov',  sensor='ME696_Trial_1.2.mp4', h=45, surf=496, period=5.39, peak=12.7),
     2: dict(robot='Height_2v.2.mov',  sensor='ME696_Trial_2.2.mp4', h=49, surf=617, period=5.11, peak=8.1),
-    3: dict(robot='Height_3v.2.mov',  sensor=None,                  h=53, surf=604, period=5.22, peak=None),  # Trial 3 file was a copy of Trial 1
+    3: dict(robot='Height_3v.2.mov',  sensor='ME696_Trial_3.2_1.mp4', h=53, surf=604, period=5.17, peak=5.1),
     4: dict(robot='Height_4_v.2.mov', sensor='ME696_Trial_4.2.mp4', h=57, surf=696, period=5.09, peak=3.4),
     5: dict(robot='Height_5.v2.mov',  sensor='ME696_Trial_5.2.mp4', h=61, surf=666, period=5.31, peak=3.1),
 }
 # surf: image row of the ruler's bottom edge in the reference (middle) frame, px.
-# period: seconds per magnet turn, from the phase of Bx and Bz in the sensor recording (Height 3: average).
+# period: seconds per magnet turn, from the phase of Bx and Bz in the sensor recording.
 
 
 def path(name):

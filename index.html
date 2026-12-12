@@ -340,7 +340,7 @@
             <tr><td>Density</td><td class="n">1827&nbsp;kg/m³</td><td>Ecoflex 00-10 : NdFeB = 1:1 by mass</td></tr>
             <tr><td>Magnet moment</td><td class="n">8.1&nbsp;A·m²</td><td>N52 19.05&nbsp;mm cube, B<sub>r</sub> = 1.48&nbsp;T (spec sheet)</td></tr>
             <tr><td>Magnet depth d</td><td class="n">45–61&nbsp;mm</td><td>Our five test heights (Height 1–5)</td></tr>
-            <tr><td>Field strength</td><td class="n">Measured fit</td><td>Dipole scaled to our sensor readings: B ≈ 1.41·10<sup>9</sup> h<sup>−4.88</sup>&nbsp;mT, within ±13% (45–61&nbsp;mm)</td></tr>
+            <tr><td>Field strength</td><td class="n">Measured fit</td><td>Dipole scaled to our sensor readings: B ≈ 1.43·10<sup>9</sup> h<sup>−4.88</sup>&nbsp;mT, within ±11% (45–61&nbsp;mm)</td></tr>
             <tr><td>Residual curvature</td><td class="n">0.75&nbsp;/mm</td><td>Our robot rests curled into a C; fitted together with E</td></tr>
             <tr><td>Slip threshold F<sub>c</sub></td><td class="n">100&nbsp;µN</td><td>Kept from the first tests; the pull is weak in the new tests, so it has little effect</td></tr>
             <tr><td>Friction μ</td><td class="n">0.6</td><td>Assumed (silicone on the platform)</td></tr>
@@ -460,7 +460,7 @@
       <tbody>
         <tr><td data-l="Case">Height 1</td><td data-l="Height" class="n">45 mm</td><td data-l="Dipole Bz" class="n">17.8 mT</td><td data-l="Video">Height 1 v.2, Trial 1</td></tr>
         <tr><td data-l="Case">Height 2</td><td data-l="Height" class="n">49 mm</td><td data-l="Dipole Bz" class="n">13.8 mT</td><td data-l="Video">Height 2 v.2, Trial 2</td></tr>
-        <tr><td data-l="Case">Height 3</td><td data-l="Height" class="n">53 mm</td><td data-l="Dipole Bz" class="n">10.9 mT</td><td data-l="Video">Height 3 v.2 (sensor video missing)</td></tr>
+        <tr><td data-l="Case">Height 3</td><td data-l="Height" class="n">53 mm</td><td data-l="Dipole Bz" class="n">10.9 mT</td><td data-l="Video">Height 3 v.2, Trial 3</td></tr>
         <tr><td data-l="Case">Height 4</td><td data-l="Height" class="n">57 mm</td><td data-l="Dipole Bz" class="n">8.7 mT</td><td data-l="Video">Height 4 v.2, Trial 4</td></tr>
         <tr><td data-l="Case">Height 5</td><td data-l="Height" class="n">61 mm</td><td data-l="Dipole Bz" class="n">7.1 mT</td><td data-l="Video">Height 5 v.2, Trial 5</td></tr>
       </tbody>
@@ -497,7 +497,7 @@
       </tbody>
     </table>
     </div>
-    <p class="small mut">Travel = median position over the last 0.5&nbsp;s minus the first 0.5&nbsp;s. Magnet turns = video length ÷ time per turn from the field data (Height&nbsp;3 uses the 5.2&nbsp;s average). The tracker found the robot in 86–100% of frames; when it loses it (blur, or the robot is in front of a dark tick), the outline turns grey and the last position is held. Tracked positions: <a href="data/track_height1_45mm.csv">45</a> · <a href="data/track_height2_49mm.csv">49</a> · <a href="data/track_height3_53mm.csv">53</a> · <a href="data/track_height4_57mm.csv">57</a> · <a href="data/track_height5_61mm.csv">61&nbsp;mm</a> (.csv)</p>
+    <p class="small mut">Travel = median position over the last 0.5&nbsp;s minus the first 0.5&nbsp;s. Magnet turns = video length ÷ time per turn from the field data at the same height. The tracker found the robot in 86–100% of frames; when it loses it (blur, or the robot is in front of a dark tick), the outline turns grey and the last position is held. Tracked positions: <a href="data/track_height1_45mm.csv">45</a> · <a href="data/track_height2_49mm.csv">49</a> · <a href="data/track_height3_53mm.csv">53</a> · <a href="data/track_height4_57mm.csv">57</a> · <a href="data/track_height5_61mm.csv">61&nbsp;mm</a> (.csv)</p>
     <p>The robot rolled at every height, 5.9–7.1&nbsp;mm per magnet turn, a little less at the greater heights (16.2&nbsp;mm at 45&nbsp;mm vs. 13.8&nbsp;mm at 61&nbsp;mm).</p>
 
     <h3>Results</h3>
@@ -513,7 +513,8 @@
 <text class="tick" x="700" y="114.0" text-anchor="end">±8.1 mT</text>
 <line class="grid" x1="62" x2="700" y1="236.0" y2="236.0"/>
 <text class="tick" x="54" y="240.0" text-anchor="end">53 mm</text>
-<text class="tick" x="381.0" y="230.0" text-anchor="middle">no recording (the Trial 3 file was a copy of Trial 1)</text>
+<polyline class="s1 thin" points="62.0,236.0 67.2,236.0 72.5,235.7 77.7,235.7 82.9,235.7 88.1,235.7 93.3,235.7 98.6,236.0 102.1,236.0 107.3,236.0 112.5,236.0 117.7,236.0 123.0,236.0 128.2,236.0 133.5,236.0 138.7,236.0 143.9,236.0 149.1,236.0 154.3,242.6 159.6,242.6 164.8,242.6 170.1,242.6 173.5,242.6 178.7,247.5 184.0,247.5 189.2,247.5 194.4,247.5 199.7,247.5 204.9,248.5 210.1,248.5 215.3,248.5 220.5,248.5 225.8,248.5 231.0,244.7 236.3,244.7 241.5,244.7 244.9,244.7 250.2,244.7 255.4,238.5 260.6,238.5 265.9,238.5 271.1,238.5 276.3,238.5 281.5,231.3 286.8,231.3 292.0,231.3 297.2,231.3 302.4,231.3 307.7,225.7 312.9,225.7 316.4,225.7 321.6,225.7 326.8,225.7 332.1,223.9 337.3,223.9 342.5,223.9 347.7,223.9 353.0,223.9 358.2,227.3 363.4,227.3 368.6,227.3 373.9,227.3 379.1,227.3 384.3,233.8 387.8,233.8 393.0,233.8 398.3,233.8 403.5,233.8 408.7,241.6 414.0,241.6 419.2,241.6 424.4,241.6 429.6,241.6 434.8,247.2 440.1,247.2 445.3,247.2 450.6,247.2 455.8,247.2 459.2,248.5 464.5,248.5 469.7,248.5 475.0,248.5 480.2,248.5 485.4,245.7 490.6,245.7 495.8,245.7 501.1,245.7 506.3,245.7 511.5,238.5 516.8,238.5 522.0,238.5 527.2,238.5 532.4,238.5 535.9,238.5 541.2,231.0 546.4,231.0 551.6,231.0 556.8,231.0 562.0,231.0 567.3,225.4 572.5,225.4 577.8,225.4 583.0,225.4 588.2,223.9 593.4,223.9 598.6,223.9 603.9,223.9 607.4,223.9 612.6,223.9 617.8,227.3 623.0,227.3 628.3,227.3 633.5,227.3 638.7,227.3 644.0,233.5 649.2,233.5 654.4,233.5 659.6,233.5 664.8,233.5 670.1,233.2"/>
+<text class="tick" x="700" y="206.0" text-anchor="end">±5.1 mT</text>
 <line class="grid" x1="62" x2="700" y1="328.0" y2="328.0"/>
 <text class="tick" x="54" y="332.0" text-anchor="end">57 mm</text>
 <polyline class="s1 thin" points="62.0,321.4 67.3,321.4 72.5,321.4 77.7,321.4 82.9,321.4 88.2,321.4 93.4,321.4 96.9,321.4 102.1,321.4 107.4,321.4 112.6,323.6 117.8,323.6 123.0,323.6 128.3,323.6 133.5,323.6 138.8,329.2 144.0,329.2 149.2,329.2 154.4,329.2 159.7,333.6 164.9,333.6 168.4,333.6 173.6,333.6 178.9,333.6 184.1,333.6 189.3,336.4 194.6,336.4 199.8,336.4 205.0,336.4 210.3,336.4 215.5,336.4 220.7,336.4 225.9,336.4 231.2,336.4 234.7,336.4 239.9,333.0 245.1,333.0 250.4,333.0 255.6,333.0 260.9,333.0 266.1,328.0 271.3,328.0 276.5,328.0 281.8,328.0 287.0,328.0 292.2,323.6 297.4,323.6 302.7,323.6 306.2,323.6 311.4,323.6 316.6,323.6 321.9,319.9 327.1,319.9 332.4,319.9 337.6,319.9 342.8,319.9 348.1,320.2 353.3,320.2 358.5,320.2 363.7,320.2 369.0,323.6 372.5,323.6 377.7,323.6 382.9,323.6 388.2,323.6 393.4,328.6 398.7,328.6 403.9,328.6 409.1,328.6 414.3,328.6 419.6,328.6 424.8,333.6 430.0,333.6 435.3,333.6 440.5,333.6 444.0,333.6 449.2,336.4 454.4,336.4 459.7,336.4 464.9,336.4 470.2,336.4 475.4,336.4 480.6,336.4 485.8,336.4 491.1,336.4 496.3,336.4 501.6,333.0 506.8,333.0 512.0,333.0 515.5,333.0 520.7,333.0 526.0,328.3 531.2,328.3 536.4,328.3 541.7,328.3 546.9,328.3 552.1,323.3 557.3,323.3 562.6,323.3 567.8,323.3 573.1,323.3 578.3,320.2 581.8,320.2 587.0,320.2 592.3,320.2 597.5,320.2 602.7,320.5 607.9,320.5"/>
@@ -538,13 +539,13 @@
       <tbody>
         <tr><td>Height 1</td><td class="n">45 mm</td><td class="n">±12.7</td><td class="n">±6.4</td><td class="n">1.99</td><td class="n">5.4 s</td></tr>
         <tr><td>Height 2</td><td class="n">49 mm</td><td class="n">±8.1</td><td class="n">±4.1</td><td class="n">1.96</td><td class="n">5.1 s</td></tr>
-        <tr><td>Height 3</td><td class="n">53 mm</td><td class="n" colspan="4">no recording (Trial 3 file was a copy of Trial 1)</td></tr>
+        <tr><td>Height 3</td><td class="n">53 mm</td><td class="n">±5.1</td><td class="n">±2.7</td><td class="n">1.88</td><td class="n">5.2 s</td></tr>
         <tr><td>Height 4</td><td class="n">57 mm</td><td class="n">±3.4</td><td class="n">±2.0</td><td class="n">1.70</td><td class="n">5.1 s</td></tr>
         <tr><td>Height 5</td><td class="n">61 mm</td><td class="n">±3.1</td><td class="n">±1.6</td><td class="n">1.96</td><td class="n">5.3 s</td></tr>
       </tbody>
     </table>
     </div>
-    <p class="small mut">Peak = half the spread between the 3rd and 97th percentile of the readings, so one bad reading can't set it. B<sub>y</sub> (along the spin axis) stayed within ±1.4&nbsp;mT in every case. Time per turn is from the phase of B<sub>x</sub> and B<sub>z</sub>. All readings: <a href="data/trial1_height45mm_field.csv">45</a> · <a href="data/trial2_height49mm_field.csv">49</a> · <a href="data/trial4_height57mm_field.csv">57</a> · <a href="data/trial5_height61mm_field.csv">61&nbsp;mm</a> (.csv)</p>
+    <p class="small mut">Peak = half the spread between the 3rd and 97th percentile of the readings, so one bad reading can't set it. B<sub>y</sub> (along the spin axis) stayed within ±1.4&nbsp;mT in every case. Time per turn is from the phase of B<sub>x</sub> and B<sub>z</sub>. All readings: <a href="data/trial1_height45mm_field.csv">45</a> · <a href="data/trial2_height49mm_field.csv">49</a> · <a href="data/trial3_height53mm_field.csv">53</a> · <a href="data/trial4_height57mm_field.csv">57</a> · <a href="data/trial5_height61mm_field.csv">61&nbsp;mm</a> (.csv)</p>
 
     <h3>Recordings</h3>
     <details open>
@@ -553,7 +554,6 @@
         <figure><video controls preload="none" playsinline poster="assets/video/robot_height1_45mm.jpg" width="1080" height="606"><source src="assets/video/robot_height1_45mm.mp4" type="video/mp4"></video><figcaption>Robot, tracked: outline, path (yellow) and position in mm. Inset: the original frame. <a href="data/track_height1_45mm.csv">Data (.csv)</a></figcaption></figure>
         <figure><video controls preload="none" playsinline poster="assets/video/sensor_height1_45mm.jpg" width="640" height="656"><source src="assets/video/sensor_height1_45mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 1). <a href="data/trial1_height45mm_field.csv">Data (.csv)</a></figcaption></figure>
       </div>
-      <figure style="max-width:900px"><video controls preload="none" playsinline poster="assets/video/raw_height1_45mm.jpg" width="1080" height="606"><source src="assets/video/raw_height1_45mm.mp4" type="video/mp4"></video><figcaption>The same view without the tracking: zoomed on the robot and held steady against the ruler, nothing drawn on top.</figcaption></figure>
     </details>
     <details>
       <summary>Height 2: 49 mm</summary>
@@ -561,15 +561,13 @@
         <figure><video controls preload="none" playsinline poster="assets/video/robot_height2_49mm.jpg" width="1080" height="606"><source src="assets/video/robot_height2_49mm.mp4" type="video/mp4"></video><figcaption>Robot, tracked: outline, path (yellow) and position in mm. Inset: the original frame. <a href="data/track_height2_49mm.csv">Data (.csv)</a></figcaption></figure>
         <figure><video controls preload="none" playsinline poster="assets/video/sensor_height2_49mm.jpg" width="640" height="656"><source src="assets/video/sensor_height2_49mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 2). <a href="data/trial2_height49mm_field.csv">Data (.csv)</a></figcaption></figure>
       </div>
-      <figure style="max-width:900px"><video controls preload="none" playsinline poster="assets/video/raw_height2_49mm.jpg" width="1080" height="606"><source src="assets/video/raw_height2_49mm.mp4" type="video/mp4"></video><figcaption>The same view without the tracking: zoomed on the robot and held steady against the ruler, nothing drawn on top.</figcaption></figure>
     </details>
     <details>
       <summary>Height 3: 53 mm</summary>
       <div class="grid2">
         <figure><video controls preload="none" playsinline poster="assets/video/robot_height3_53mm.jpg" width="1080" height="606"><source src="assets/video/robot_height3_53mm.mp4" type="video/mp4"></video><figcaption>Robot, tracked: outline, path (yellow) and position in mm. Inset: the original frame. <a href="data/track_height3_53mm.csv">Data (.csv)</a></figcaption></figure>
-        <figure><p class="small mut" style="margin:0">No sensor recording for this height: the Trial 3 file we have is a copy of Trial 1.</p></figure>
+        <figure><video controls preload="none" playsinline poster="assets/video/sensor_height3_53mm.jpg" width="640" height="656"><source src="assets/video/sensor_height3_53mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 3). <a href="data/trial3_height53mm_field.csv">Data (.csv)</a></figcaption></figure>
       </div>
-      <figure style="max-width:900px"><video controls preload="none" playsinline poster="assets/video/raw_height3_53mm.jpg" width="1080" height="606"><source src="assets/video/raw_height3_53mm.mp4" type="video/mp4"></video><figcaption>The same view without the tracking: zoomed on the robot and held steady against the ruler, nothing drawn on top.</figcaption></figure>
     </details>
     <details>
       <summary>Height 4: 57 mm</summary>
@@ -577,7 +575,6 @@
         <figure><video controls preload="none" playsinline poster="assets/video/robot_height4_57mm.jpg" width="1080" height="606"><source src="assets/video/robot_height4_57mm.mp4" type="video/mp4"></video><figcaption>Robot, tracked: outline, path (yellow) and position in mm. Inset: the original frame. <a href="data/track_height4_57mm.csv">Data (.csv)</a></figcaption></figure>
         <figure><video controls preload="none" playsinline poster="assets/video/sensor_height4_57mm.jpg" width="640" height="656"><source src="assets/video/sensor_height4_57mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 4). <a href="data/trial4_height57mm_field.csv">Data (.csv)</a></figcaption></figure>
       </div>
-      <figure style="max-width:900px"><video controls preload="none" playsinline poster="assets/video/raw_height4_57mm.jpg" width="1080" height="606"><source src="assets/video/raw_height4_57mm.mp4" type="video/mp4"></video><figcaption>The same view without the tracking: zoomed on the robot and held steady against the ruler, nothing drawn on top.</figcaption></figure>
     </details>
     <details>
       <summary>Height 5: 61 mm</summary>
@@ -585,7 +582,6 @@
         <figure><video controls preload="none" playsinline poster="assets/video/robot_height5_61mm.jpg" width="1080" height="606"><source src="assets/video/robot_height5_61mm.mp4" type="video/mp4"></video><figcaption>Robot, tracked: outline, path (yellow) and position in mm. Inset: the original frame. <a href="data/track_height5_61mm.csv">Data (.csv)</a></figcaption></figure>
         <figure><video controls preload="none" playsinline poster="assets/video/sensor_height5_61mm.jpg" width="640" height="656"><source src="assets/video/sensor_height5_61mm.mp4" type="video/mp4"></video><figcaption>Sensor readout (Trial 5). <a href="data/trial5_height61mm_field.csv">Data (.csv)</a></figcaption></figure>
       </div>
-      <figure style="max-width:900px"><video controls preload="none" playsinline poster="assets/video/raw_height5_61mm.jpg" width="1080" height="606"><source src="assets/video/raw_height5_61mm.mp4" type="video/mp4"></video><figcaption>The same view without the tracking: zoomed on the robot and held steady against the ruler, nothing drawn on top.</figcaption></figure>
     </details>
 
 
@@ -610,7 +606,7 @@
       <tbody>
         <tr><td>Height 1, 45 mm (2.3 turns)</td><td class="n">16.2</td><td class="n">15.7</td><td class="n">7.8</td><td class="n">−3%</td><td class="n">−52%</td></tr>
         <tr><td>Height 2, 49 mm (2.2 turns)</td><td class="n">16.1</td><td class="n">8.7</td><td class="n">8.0</td><td class="n">−46%</td><td class="n">−50%</td></tr>
-        <tr><td>Height 3, 53 mm (2.2 turns)</td><td class="n">13.1</td><td class="n">8.4</td><td class="n">8.0</td><td class="n">−36%</td><td class="n">−39%</td></tr>
+        <tr><td>Height 3, 53 mm (2.2 turns)</td><td class="n">13.1</td><td class="n">8.8</td><td class="n">8.5</td><td class="n">−33%</td><td class="n">−35%</td></tr>
         <tr><td>Height 4, 57 mm (2.2 turns)</td><td class="n">13.1</td><td class="n">8.3</td><td class="n">7.7</td><td class="n">−37%</td><td class="n">−41%</td></tr>
         <tr><td>Height 5, 61 mm (2.1 turns)</td><td class="n">13.8</td><td class="n">8.4</td><td class="n">8.3</td><td class="n">−39%</td><td class="n">−40%</td></tr>
       </tbody>
@@ -622,14 +618,14 @@
         <h3>What we see</h3>
         <ul>
           <li><b>Both models get the behavior right:</b> the robot rolls at every height, as it did in the videos.</li>
-          <li><b>Both under-predict the distance.</b> The refined model rolls 3.4–4.0&nbsp;mm per turn; the real robot rolled 5.9–7.1&nbsp;mm. Average error: baseline 32%, refined 44%.</li>
+          <li><b>Both under-predict the distance.</b> The refined model rolls 3.4–4.0&nbsp;mm per turn; the real robot rolled 5.9–7.1&nbsp;mm. Average error: baseline 31%, refined 44%.</li>
           <li><b>45&nbsp;mm is the exception for the baseline</b> (−3%), but at every other height it is about as far off as the refined model.</li>
         </ul>
       </div>
       <div>
         <h3>Why</h3>
         <ul>
-          <li><b>Each model turn moves the robot about one body length (3.7&nbsp;mm); the real robot moved 1.6–1.9 body lengths.</b> How far it gets per turn depends on how stiff the robot is and how curled it rests. We took E from Hu et al. and modeled a flat sheet, but our robot rests curled into a C.</li>
+          <li><b>Each model turn moves the robot about one body length (3.7&nbsp;mm); the real robot moved almost two.</b> How far it gets per turn depends on how stiff the robot is and how curled it rests. We took E from Hu et al. and modeled a flat sheet, but our robot rests curled into a C.</li>
           <li><b>The field is weaker than the dipole</b> at these heights (see the field check below), so the pull that presses the robot down is weaker than the refined model assumes.</li>
           <li>Friction (μ = 0.6) on the clear sheet is assumed, not measured.</li>
         </ul>
@@ -639,7 +635,7 @@
     <h3>Simulator V2: tuned to our tests</h3>
     <p>These tests exposed three things V1 gets wrong: the field at the robot is weaker than the ideal dipole, the robot rests curled instead of flat, and the model robot is too floppy to roll as far per turn as ours. <a href="simulator_v2.html" target="_blank" rel="noopener">Simulator V2</a> keeps the refined model and changes four things:</p>
     <ol>
-      <li><b>Measured field:</b> the dipole is scaled to the sensor readings (power-law fit, within ±13%).</li>
+      <li><b>Measured field:</b> the dipole is scaled to the sensor readings (power-law fit, within ±11%).</li>
       <li><b>Resting curl:</b> residual curvature 0.75&nbsp;/mm, fitted together with E.</li>
       <li><b>Stiffness:</b> E = 500&nbsp;kPa instead of 84.5&nbsp;kPa, fitted to these five tests. This is an effective value that lumps together what the model leaves out (the real curl, thickness and how the robot touches the sheet); it is not a measured modulus.</li>
       <li><b>Slip:</b> each rolling step slips by s = 1 / (1 + (F<sub>c</sub>/F)<sup>3</sup>), where F is the magnetic pull, with F<sub>c</sub> = 100&nbsp;µN. The pull is weak at these heights, so this changes the result very little.</li>
@@ -650,8 +646,8 @@
       <tbody>
         <tr><td>Height 1, 45 mm</td><td class="n">16.2</td><td class="n">7.8</td><td class="n">−52%</td><td class="n">13.4</td><td class="n">−17%</td></tr>
         <tr><td>Height 2, 49 mm</td><td class="n">16.1</td><td class="n">8.0</td><td class="n">−50%</td><td class="n">14.4</td><td class="n">−10%</td></tr>
-        <tr><td>Height 3, 53 mm</td><td class="n">13.1</td><td class="n">8.0</td><td class="n">−39%</td><td class="n">14.5</td><td class="n">+11%</td></tr>
-        <tr><td>Height 4, 57 mm</td><td class="n">13.1</td><td class="n">7.7</td><td class="n">−41%</td><td class="n">12.9</td><td class="n">−1%</td></tr>
+        <tr><td>Height 3, 53 mm</td><td class="n">13.1</td><td class="n">8.5</td><td class="n">−35%</td><td class="n">14.8</td><td class="n">+13%</td></tr>
+        <tr><td>Height 4, 57 mm</td><td class="n">13.1</td><td class="n">7.7</td><td class="n">−41%</td><td class="n">12.9</td><td class="n">−2%</td></tr>
         <tr><td>Height 5, 61 mm</td><td class="n">13.8</td><td class="n">8.3</td><td class="n">−40%</td><td class="n">13.0</td><td class="n">−6%</td></tr>
       </tbody>
     </table>
@@ -661,27 +657,27 @@
 <line class="grid" x1="62" x2="560" y1="110" y2="110"/>
 <text class="tick" x="54" y="98" text-anchor="end">45 mm</text>
 <polyline class="s1" points="62.0,110.0 70.9,110.3 79.8,110.4 89.0,110.5 97.9,110.7 106.8,110.5 115.7,108.6 124.9,107.4 133.8,106.2 142.7,105.5 151.6,104.8 160.8,103.7 169.7,101.3 178.6,100.4 187.5,98.2 196.5,96.7 205.6,91.8 214.5,90.2 223.4,90.5 232.4,90.9 241.5,90.8 250.4,88.2 259.3,87.4 268.3,87.0 277.4,86.8 286.3,85.4 295.2,80.7 304.2,75.7 313.3,74.3 322.2,75.2 331.1,73.7 340.1,72.4 349.0,71.2 358.1,69.0 367.0,68.8 375.9,68.5 384.9,67.1 394.0,62.3 402.9,59.1 411.8,59.6 420.8,59.9 429.9,58.7 438.8,56.6 447.7,56.1 456.7,55.7 465.6,55.4 474.7,54.6 483.6,49.9 492.6,47.5 501.5,47.5 510.6,47.5 519.5,47.5 528.5,47.5 537.4,47.5"/>
-<polyline class="s2 dash" points="64.3,109.8 78.2,108.7 91.9,106.7 105.8,105.6 119.7,100.2 133.4,98.7 147.3,98.1 161.2,97.8 174.9,97.4 188.8,96.9 202.7,96.1 216.4,94.6 230.3,92.5 244.2,91.1 257.9,90.1 271.8,89.1 285.7,87.8 299.4,86.8 313.3,83.1 327.2,79.4 340.9,78.4 354.8,77.9 368.7,77.5 382.4,77.1 396.3,76.6 410.2,75.7 423.9,73.8 437.8,71.7 451.7,70.2 465.4,69.2 479.3,68.1 493.2,66.7 506.9,66.7 520.8,60.8 534.7,58.6"/>
+<polyline class="s2 dash" points="64.3,109.8 78.2,108.6 91.9,106.7 105.8,105.6 119.7,100.1 133.4,98.7 147.3,98.1 161.2,97.7 174.9,97.3 188.8,96.8 202.7,96.0 216.4,94.6 230.3,92.4 244.2,91.0 257.9,90.0 271.8,89.0 285.7,87.6 299.4,86.7 313.3,83.0 327.2,79.2 340.9,78.2 354.8,77.7 368.7,77.4 382.4,76.9 396.3,76.4 410.2,75.5 423.9,73.7 437.8,71.5 451.7,70.0 465.4,69.0 479.3,67.9 493.2,66.5 506.9,66.5 520.8,60.5 534.7,58.3"/>
 <text class="tick" x="568" y="51.0">16.2 mm</text>
 <line class="grid" x1="62" x2="560" y1="196" y2="196"/>
 <text class="tick" x="54" y="184" text-anchor="end">49 mm</text>
 <polyline class="s1" points="62.0,196.0 71.5,196.0 80.9,190.8 90.4,187.4 99.8,187.9 109.3,187.8 118.9,188.1 128.2,186.9 137.7,180.4 147.1,180.4 156.6,180.5 166.2,180.5 175.5,176.9 185.0,171.0 194.6,172.2 203.9,172.3 213.5,171.5 222.8,170.8 232.4,168.7 241.9,168.0 251.2,166.6 260.8,165.0 270.1,166.4 279.7,162.9 289.2,158.2 298.5,155.7 308.1,156.6 317.4,156.0 327.0,153.8 336.5,152.6 345.9,149.9 355.4,146.4 364.7,147.3 374.3,145.6 383.8,139.7 393.2,140.7 402.7,141.0 412.3,139.3 421.6,138.6 431.1,137.9 440.5,138.0 450.0,137.4 459.6,136.8 468.9,135.3 478.5,134.2 487.8,134.2 497.3,133.6 506.9,133.2 516.2,133.5 525.8,133.3"/>
-<polyline class="s2 dash" points="64.3,195.8 78.2,194.2 91.9,192.3 105.8,191.6 119.7,185.1 133.4,183.6 147.3,183.0 161.2,182.5 174.9,182.1 188.8,181.6 202.7,180.8 216.4,179.4 230.3,177.2 244.2,175.4 257.9,174.0 271.8,172.7 285.7,171.0 299.4,170.4 313.3,166.4 327.2,162.2 340.9,161.2 354.8,160.7 368.7,160.2 382.4,159.8 396.3,159.3 410.2,158.4 423.9,156.6 437.8,154.3 451.7,152.3 465.4,151.0 479.3,149.6 493.2,148.4 506.9,148.6 520.8,141.7"/>
+<polyline class="s2 dash" points="64.3,195.8 78.2,194.2 91.9,192.3 105.8,191.6 119.7,185.0 133.4,183.6 147.3,182.9 161.2,182.5 174.9,182.0 188.8,181.5 202.7,180.8 216.4,179.4 230.3,177.2 244.2,175.3 257.9,173.9 271.8,172.7 285.7,171.0 299.4,170.3 313.3,166.3 327.2,162.1 340.9,161.0 354.8,160.5 368.7,160.1 382.4,159.7 396.3,159.2 410.2,158.3 423.9,156.5 437.8,154.2 451.7,152.2 465.4,150.8 479.3,149.5 493.2,148.2 506.9,148.5 520.8,141.6"/>
 <text class="tick" x="568" y="137.4">16.1 mm</text>
 <line class="grid" x1="62" x2="560" y1="282" y2="282"/>
 <text class="tick" x="54" y="270" text-anchor="end">53 mm</text>
-<polyline class="s1" points="62.0,282.0 71.3,282.1 80.5,282.5 89.8,283.8 98.9,274.5 108.3,281.1 117.4,280.6 126.7,271.5 136.1,271.0 145.2,268.7 154.5,269.7 163.7,266.1 173.0,262.2 182.1,265.6 191.5,256.3 200.8,253.1 209.9,256.1 219.3,255.6 228.4,256.2 237.8,254.6 246.9,253.5 256.2,253.2 265.4,251.0 274.7,248.8 284.0,248.4 293.2,249.3 302.5,243.5 311.6,245.8 321.0,243.5 330.1,241.1 339.4,240.5 348.8,240.2 357.9,239.9 367.2,238.6 376.4,236.7 385.7,235.2 394.8,230.9 404.2,229.7 413.5,228.4 422.6,228.4 432.0,228.2 441.1,227.8 450.4,227.6 459.6,227.9 468.9,233.3 478.2,231.8 487.4,231.4 496.7,231.4 505.8,231.4 515.2,231.4"/>
-<polyline class="s2 dash" points="64.3,281.8 78.2,280.0 91.9,278.4 105.8,278.3 119.7,270.6 133.4,269.2 147.3,268.5 161.2,268.1 174.9,267.7 188.8,267.2 202.7,266.5 216.4,265.2 230.3,263.0 244.2,260.8 257.9,259.2 271.8,257.7 285.7,255.9 299.4,255.5 313.3,251.8 327.2,246.9 340.9,245.8 354.8,245.3 368.7,244.9 382.4,244.5 396.3,244.0 410.2,243.2 423.9,241.6 437.8,239.1 451.7,236.8 465.4,235.2 479.3,233.7 493.2,232.7 506.9,232.8 520.8,225.5"/>
+<polyline class="s1" points="62.0,282.0 71.3,282.1 80.7,282.5 90.0,283.8 99.3,274.5 108.7,281.1 118.0,280.6 127.4,271.5 136.7,271.0 146.0,268.7 155.4,269.7 164.7,266.1 174.1,262.2 183.4,265.6 192.7,256.3 202.1,253.1 211.4,256.1 220.7,255.6 230.1,256.2 239.4,254.6 248.8,253.5 258.1,253.2 267.2,251.0 276.8,248.8 286.1,248.4 295.4,249.3 304.8,243.5 314.1,245.8 323.4,243.5 332.6,241.1 342.1,240.5 351.5,240.2 360.8,239.9 370.1,238.6 379.5,236.7 388.8,235.2 398.2,230.9 407.5,229.7 416.8,228.4 426.2,228.4 435.5,228.2 444.8,227.8 454.2,227.6 463.5,227.9 472.9,233.3 482.2,231.8 491.5,231.4 500.9,231.4 510.2,231.4 519.5,231.4"/>
+<polyline class="s2 dash" points="64.3,281.7 78.2,280.0 91.9,278.4 105.8,278.3 119.7,270.6 133.4,269.2 147.3,268.5 161.2,268.1 174.9,267.6 188.8,267.2 202.7,266.5 216.4,265.2 230.3,263.0 244.2,260.8 257.9,259.2 271.8,257.7 285.7,255.8 299.4,255.5 313.3,251.8 327.2,246.8 340.9,245.8 354.8,245.3 368.7,244.9 382.4,244.5 396.3,244.0 410.2,243.2 423.9,241.5 437.8,239.1 451.7,236.7 465.4,235.1 479.3,233.6 493.2,232.6 506.9,232.7 520.8,225.5"/>
 <text class="tick" x="568" y="235.1">13.1 mm</text>
 <line class="grid" x1="62" x2="560" y1="368" y2="368"/>
 <text class="tick" x="54" y="356" text-anchor="end">57 mm</text>
 <polyline class="s1" points="62.0,368.0 71.5,366.6 81.1,365.7 90.4,364.0 100.0,361.0 109.5,357.6 119.1,357.7 128.6,357.6 137.9,357.3 147.5,356.8 157.0,355.9 166.6,354.6 176.1,351.4 185.5,348.8 195.0,348.2 204.6,346.8 214.1,344.9 223.4,344.5 233.0,344.2 242.5,345.3 252.1,343.7 261.6,342.9 271.0,338.4 280.5,336.4 290.0,335.2 299.6,334.0 309.1,337.3 318.5,336.6 328.0,337.0 337.6,337.0 347.1,336.9 356.6,324.2 366.0,324.1 375.5,324.2 385.1,324.6 394.6,316.3 404.2,315.6 413.5,319.1 423.1,318.1 432.6,317.2 442.1,316.9 451.7,316.4 461.0,315.9 470.6,315.9 480.1,315.8 489.7,315.7 499.0,315.7 508.5,315.8"/>
-<polyline class="s2 dash" points="64.3,367.7 78.2,365.7 91.9,364.5 105.8,364.6 119.7,356.4 133.4,355.0 147.3,354.4 161.2,354.0 174.9,353.5 188.8,353.1 202.7,352.4 216.4,351.2 230.3,349.2 244.2,346.8 257.9,344.8 271.8,343.0 285.7,341.1 299.4,341.1 313.3,338.9 327.2,332.1 340.9,331.1 354.8,330.6 368.7,330.2 382.4,329.9 396.3,329.4 410.2,328.6 423.9,327.1 437.8,324.8 451.7,322.0 465.4,320.1 479.3,318.4 493.2,317.7 506.9,317.8"/>
+<polyline class="s2 dash" points="64.3,367.7 78.2,365.7 91.9,364.5 105.8,364.7 119.7,356.4 133.4,355.0 147.3,354.4 161.2,354.0 174.9,353.6 188.8,353.1 202.7,352.4 216.4,351.3 230.3,349.2 244.2,346.8 257.9,344.8 271.8,343.0 285.7,341.2 299.4,341.2 313.3,339.1 327.2,332.1 340.9,331.2 354.8,330.7 368.7,330.3 382.4,329.9 396.3,329.4 410.2,328.7 423.9,327.2 437.8,324.8 451.7,322.0 465.4,320.1 479.3,318.5 493.2,317.8 506.9,317.8"/>
 <text class="tick" x="568" y="321.1">13.1 mm</text>
 <line class="grid" x1="62" x2="560" y1="454" y2="454"/>
 <text class="tick" x="54" y="442" text-anchor="end">61 mm</text>
 <polyline class="s1" points="62.0,454.0 71.1,453.5 80.3,453.0 89.4,452.3 98.5,446.1 107.7,446.2 116.8,446.1 125.9,445.0 135.0,443.8 144.0,443.3 153.1,442.5 162.2,441.2 171.4,438.5 180.5,438.4 189.6,435.0 198.7,431.6 207.9,430.7 217.0,430.5 226.1,430.2 235.3,429.8 244.4,429.7 253.5,426.5 262.7,426.0 271.8,424.4 280.9,423.7 290.0,423.3 299.0,419.5 308.1,419.5 317.2,419.5 326.4,418.0 335.5,417.5 344.6,416.7 353.7,415.6 362.9,413.8 372.0,413.1 381.1,404.3 390.3,406.4 399.4,404.8 408.5,404.3 417.7,404.3 426.8,402.9 435.9,402.7 445.0,401.3 454.2,400.7 463.1,399.9 472.2,400.0 481.4,400.2 490.5,400.1"/>
-<polyline class="s2 dash" points="64.3,453.6 78.2,451.4 91.9,450.9 105.8,450.9 119.7,442.3 133.4,441.0 147.3,440.5 161.2,440.0 174.9,439.6 188.8,439.2 202.7,438.6 216.4,437.6 230.3,435.6 244.2,433.0 257.9,430.6 271.8,428.5 285.7,427.1 299.4,427.1 313.3,427.3 327.2,417.8 340.9,416.9 354.8,416.4 368.7,416.1 382.4,415.7 396.3,415.3 410.2,414.6 423.9,413.3 437.8,411.1 451.7,407.7 465.4,405.4 479.3,403.6 493.2,403.4"/>
+<polyline class="s2 dash" points="64.3,453.6 78.2,451.4 91.9,450.9 105.8,450.9 119.7,442.3 133.4,441.0 147.3,440.5 161.2,440.0 174.9,439.6 188.8,439.2 202.7,438.6 216.4,437.6 230.3,435.6 244.2,433.0 257.9,430.6 271.8,428.5 285.7,427.1 299.4,427.1 313.3,427.2 327.2,417.8 340.9,416.9 354.8,416.4 368.7,416.0 382.4,415.7 396.3,415.3 410.2,414.6 423.9,413.3 437.8,411.1 451.7,407.7 465.4,405.4 479.3,403.6 493.2,403.4"/>
 <text class="tick" x="568" y="404.3">13.8 mm</text>
 <text class="tick" x="62.0" y="474" text-anchor="middle">0</text>
 <text class="tick" x="165.8" y="474" text-anchor="middle">0.5</text>
@@ -693,11 +689,11 @@
 </svg>
       <figcaption>Robot position along the ruler vs. magnet turns: measured (solid) and Simulator V2 (dashed). The real robot moves in steps as it flips; V2 does the same.</figcaption>
     </figure>
-    <p>Average error drops from <b>44%</b> (V1) to <b>9%</b> (V2). V2 is within 11% at 49–61&nbsp;mm and under-predicts 45&nbsp;mm by 17%.</p>
+    <p>Average error drops from <b>44%</b> (V1) to <b>10%</b> (V2). V2 is within 13% at 49–61&nbsp;mm and under-predicts 45&nbsp;mm by 17%.</p>
     <p class="small mut">V2's stiffness and curl are fitted to these same five tests, so this shows the model can match them, not that it predicts new ones. A fair test is new runs at other heights, or longer runs. <a class="btn alt" href="simulator_v2.html" target="_blank" rel="noopener">Open Simulator V2 ↗</a></p>
 
     <h3>Field check: measured vs. the point dipole</h3>
-    <p>Both simulator models get their field from a point dipole, so we also checked that dipole against the sensor readings at the four heights we have recordings for.</p>
+    <p>Both simulator models get their field from a point dipole, so we also checked that dipole against the sensor readings at all five heights.</p>
 
     <figure>
 <svg class="viz" viewBox="0 0 720 380" role="img" aria-labelledby="chA-t"><title id="chA-t">Peak vertical field Bz versus height: measured values and the point-dipole model</title>
@@ -713,14 +709,15 @@
 <text class="tick" x="546.2" y="348" text-anchor="middle">61</text>
 <text class="lab" x="331" y="372" text-anchor="middle">Height (mm, as recorded)</text><text class="lab" x="14" y="180" text-anchor="middle" transform="rotate(-90 14 180)">Peak Bz (mT)</text>
 <polyline class="s2" points="88.9,53.8 101.3,62.0 113.7,69.8 126.1,77.4 138.6,84.6 151.0,91.6 163.4,98.3 175.8,104.7 188.2,110.9 200.6,116.9 213.1,122.6 225.5,128.1 237.9,133.4 250.3,138.6 262.7,143.5 275.1,148.2 287.5,152.8 300.0,157.3 312.4,161.5 324.8,165.7 337.2,169.6 349.6,173.5 362.0,177.2 374.5,180.8 386.9,184.3 399.3,187.6 411.7,190.9 424.1,194.0 436.5,197.0 448.9,200.0 461.4,202.8 473.8,205.6 486.2,208.3 498.6,210.9 511.0,213.4 523.4,215.8 535.9,218.2 548.3,220.5 560.7,222.7 573.1,224.8"/>
-<polyline class="s1 dash" points="88.9,128.3 101.3,137.8 113.7,146.8 126.1,155.2 138.6,163.1 151.0,170.6 163.4,177.6 175.8,184.3 188.2,190.6 200.6,196.5 213.1,202.1 225.5,207.4 237.9,212.5 250.3,217.2 262.7,221.7 275.1,226.0 287.5,230.0 300.0,233.9 312.4,237.5 324.8,241.0 337.2,244.3 349.6,247.4 362.0,250.3 374.5,253.2 386.9,255.9 399.3,258.4 411.7,260.9 424.1,263.2 436.5,265.4 448.9,267.5 461.4,269.5 473.8,271.4 486.2,273.3 498.6,275.0 511.0,276.7 523.4,278.3 535.9,279.8 548.3,281.3 560.7,282.7 573.1,284.0"/>
+<polyline class="s1 dash" points="88.9,130.9 101.3,140.3 113.7,149.2 126.1,157.5 138.6,165.3 151.0,172.7 163.4,179.7 175.8,186.2 188.2,192.5 200.6,198.3 213.1,203.8 225.5,209.1 237.9,214.0 250.3,218.7 262.7,223.2 275.1,227.4 287.5,231.4 300.0,235.2 312.4,238.8 324.8,242.2 337.2,245.4 349.6,248.5 362.0,251.4 374.5,254.2 386.9,256.9 399.3,259.4 411.7,261.8 424.1,264.1 436.5,266.2 448.9,268.3 461.4,270.3 473.8,272.2 486.2,274.0 498.6,275.7 511.0,277.4 523.4,278.9 535.9,280.4 548.3,281.9 560.7,283.3 573.1,284.6"/>
 <g class="pt"><circle class="hit" cx="115.8" cy="142.8" r="14"/><circle class="m1" cx="115.8" cy="142.8" r="5"/><title>45 mm: measured 12.7 mT, dipole model 17.8 mT (+40%)</title></g>
 <g class="pt"><circle class="hit" cx="223.4" cy="207.3" r="14"/><circle class="m1" cx="223.4" cy="207.3" r="5"/><title>49 mm: measured 8.1 mT, dipole model 13.8 mT (+71%)</title></g>
+<g class="pt"><circle class="hit" cx="331.0" cy="248.3" r="14"/><circle class="m1" cx="331.0" cy="248.3" r="5"/><title>53 mm: measured 5.1 mT, dipole model 10.9 mT (+113%)</title></g>
 <g class="pt"><circle class="hit" cx="438.6" cy="271.8" r="14"/><circle class="m1" cx="438.6" cy="271.8" r="5"/><title>57 mm: measured 3.4 mT, dipole model 8.7 mT (+154%)</title></g>
 <g class="pt"><circle class="hit" cx="546.2" cy="277.2" r="14"/><circle class="m1" cx="546.2" cy="277.2" r="5"/><title>61 mm: measured 3.1 mT, dipole model 7.1 mT (+133%)</title></g>
 <text class="dl" x="127.8" y="63.1">Dipole model</text>
 <text class="dl" x="80" y="296">Measured (dots) and fit (dashed)</text></svg>
-      <figcaption>Peak vertical field: measured vs. point-dipole model (m = 8.1&nbsp;A·m², height taken as magnet center to sensor). The dashed line is the fit V2 uses, B ≈ 1.41·10<sup>9</sup> h<sup>−4.88</sup>&nbsp;mT. Hover a point for its values.</figcaption>
+      <figcaption>Peak vertical field: measured vs. point-dipole model (m = 8.1&nbsp;A·m², height taken as magnet center to sensor). The dashed line is the fit V2 uses, B ≈ 1.43·10<sup>9</sup> h<sup>−4.88</sup>&nbsp;mT. Hover a point for its values.</figcaption>
     </figure>
     <div class="scroll">
     <table>
@@ -728,7 +725,7 @@
       <tbody>
         <tr><td>Height 1, 45 mm</td><td class="n">12.7</td><td class="n">17.8</td><td class="n">+40%</td><td class="n">1.99</td><td class="n">2.00</td></tr>
         <tr><td>Height 2, 49 mm</td><td class="n">8.1</td><td class="n">13.8</td><td class="n">+71%</td><td class="n">1.96</td><td class="n">2.00</td></tr>
-        <tr><td>Height 3, 53 mm</td><td class="n">–</td><td class="n">10.9</td><td class="n">–</td><td class="n">–</td><td class="n">2.00</td></tr>
+        <tr><td>Height 3, 53 mm</td><td class="n">5.1</td><td class="n">10.9</td><td class="n">+113%</td><td class="n">1.88</td><td class="n">2.00</td></tr>
         <tr><td>Height 4, 57 mm</td><td class="n">3.4</td><td class="n">8.7</td><td class="n">+154%</td><td class="n">1.70</td><td class="n">2.00</td></tr>
         <tr><td>Height 5, 61 mm</td><td class="n">3.1</td><td class="n">7.1</td><td class="n">+133%</td><td class="n">1.96</td><td class="n">2.00</td></tr>
       </tbody>
@@ -740,14 +737,14 @@
       <div>
         <h3>What matches</h3>
         <ul>
-          <li><b>The shape of the field.</b> A dipole predicts the vertical peak is exactly twice the horizontal one. We measured 1.96–1.99 at three heights and 1.70 at 57&nbsp;mm.</li>
-          <li><b>Steady spin.</b> One turn took 5.1–5.4&nbsp;s in all four trials, so the servo speed barely changed between cases.</li>
+          <li><b>The shape of the field.</b> A dipole predicts the vertical peak is exactly twice the horizontal one. We measured 1.88–1.99 at four heights and 1.70 at 57&nbsp;mm.</li>
+          <li><b>Steady spin.</b> One turn took 5.1–5.4&nbsp;s in all five trials, so the servo speed barely changed between cases.</li>
         </ul>
       </div>
       <div>
         <h3>What doesn't</h3>
         <ul>
-          <li><b>The model is too strong at every height.</b> It over-predicts by 40% at 45&nbsp;mm and by more than 2× at 57–61&nbsp;mm.</li>
+          <li><b>The model is too strong at every height.</b> It over-predicts by 40% at 45&nbsp;mm and by about 2× or more at 53–61&nbsp;mm.</li>
           <li><b>The measured field falls off faster.</b> It drops roughly as 1/h<sup>4.9</sup>; a dipole drops as 1/h<sup>3</sup>. Between 57 and 61&nbsp;mm the readings (3.4 and 3.1&nbsp;mT) are close to the sensor's 0.13&nbsp;mT steps, so those two points are the least certain.</li>
         </ul>
       </div>
@@ -764,7 +761,7 @@
     <ul>
       <li>With the ideal dipole the simulator over-estimates the field at the robot, and so the pull that presses it down. V2 uses the measured fit instead.</li>
       <li><b>Improvement 1:</b> a rigid printed sensor mount on the cart, with the chip-to-magnet distance measured by caliper.</li>
-      <li><b>Improvement 2:</b> record the Height&nbsp;3 sensor trial (our file was a duplicate of Trial&nbsp;1) and repeat each height, to see how much the readings vary.</li>
+      <li><b>Improvement 2:</b> repeat each height several times, to see how much the readings vary.</li>
       <li><b>Improvement 3:</b> measure the robot's stiffness and friction directly (a bending test and a tilt test), so V2 does not need a fitted E.</li>
     </ul>
   </div>

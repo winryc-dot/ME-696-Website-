@@ -31,4 +31,4 @@ A 3-servo stage that slides, steers and spins a 19.05 mm N52 magnet under a prin
 | `assets/` | Stylesheet, photos, CAD renders and diagrams |
 
 ## Still to add
-- Sensor recording for Height 3 (53 mm): the Trial 3 file we have is a copy of Trial 1
+- Nothing outstanding
