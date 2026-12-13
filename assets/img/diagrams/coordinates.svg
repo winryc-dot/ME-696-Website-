@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" role="img" font-family="Nunito, system-ui, -apple-system, 'Segoe UI', sans-serif">
 <title>Coordinates and angles on our V2 stage</title>
-<desc>Drawn from our CAD. Top view: track, cart, three servos, head bracket, magnet holder, magnet, four 40 mm legs and the 150 by 262 mm platform sheet; origin O on the sheet above the magnet center; x along the track, y across; cart x moves the magnet from minus 38 to plus 38 mm with the drive servo; the steering servo turns the head by yaw psi, which turns the rolling heading x-prime; the spin axis lies along y at yaw 0. Side view in the spin plane: the same parts from the side; sheet top at z = 0, 144.1 mm above the base; magnet center 40 mm below O; magnet angle theta measured counterclockwise from x-prime to the north pole, 90 degrees shown; spin axis out of the page. Inset: the 3.7 by 1.5 by 0.185 mm robot magnified 20 times, curled, with its magnetization turning once along the body.</desc>
+<desc>Drawn from our CAD. Top view: track, cart, three servos, head bracket, magnet holder, magnet, four 40 mm legs and the 150 by 262 mm platform sheet; origin O on the sheet above the magnet center; x along the track, y across; cart x moves the magnet from minus 38 to plus 38 mm with the drive servo; the steering servo turns the head by yaw psi, which turns the rolling heading x-prime; the spin axis lies along y at yaw 0. Side view in the spin plane: the same parts from the side; sheet top at z = 0, 144.1 mm above the base; magnet center 45 mm below O; magnet angle theta measured counterclockwise from x-prime to the north pole, 90 degrees shown; spin axis out of the page. Inset: the 3.7 by 1.5 by 0.185 mm robot magnified 20 times, curled, with its magnetization turning once along the body.</desc>
 <defs>
 <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#14171b"/></marker>
 <marker id="ap" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a3f8f"/></marker>
@@ -102,7 +102,7 @@
 <text x="1093" y="858" font-size="16" fill="#4f5967">yaw axis (steering servo)</text>
 <line x1="864.5" y1="450.0" x2="864.5" y2="542.0" stroke="#14171b" stroke-width="2.6" marker-start="url(#a)" marker-end="url(#a)"/>
 <line x1="856.5" y1="545.0" x2="1055.7" y2="545.0" stroke="#4f5967" stroke-width="1.5" stroke-dasharray="5 5"/>
-<text x="854" y="498" font-size="24" fill="#14171b" font-weight="800" text-anchor="end">d = 40 mm</text>
+<text x="854" y="498" font-size="24" fill="#14171b" font-weight="800" text-anchor="end">d = 45 mm</text>
 <text x="854" y="520" font-size="15" fill="#4f5967" text-anchor="end">set by the leg height</text>
 <line x1="1085.0" y1="545.0" x2="1177.0" y2="545.0" stroke="#4f5967" stroke-width="1.6" stroke-dasharray="5 5"/>
 <line x1="1085.0" y1="545.0" x2="1085.0" y2="495.6" stroke="#14171b" stroke-width="3" marker-end="url(#a)"/>
