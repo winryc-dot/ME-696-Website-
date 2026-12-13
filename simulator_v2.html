@@ -940,7 +940,7 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',(
 function refreshOuts(){ for(const k of Object.keys(fmt)) $(k).nextElementSibling.textContent=fmt[k]($(k).value); }
 $('play').addEventListener('click',()=>{ playing=!playing; $('play').textContent=playing?'Pause':'Play'; if(mode==='deform'&&playing){ document.querySelector('[data-mode=roll]').click(); playing=true; $('play').textContent='Pause'; } });
 $('reset').addEventListener('click',()=>{ playing=false; $('play').textContent='Play'; if(mode!=='deform' && !isJump()){ $('ang').value=90; $('mx').value=mode==='obstacle'?-2:0; refreshOuts(); } newRobots(); });
-$('dflt').addEventListener('click',()=>{ const d={d:53,ang:90,mx:0,yaw:0,rpm:11.5,oh:2,ow:0.5,beta:45,E:1200,M:62,k0:0.7,mu:0.6,Fc:100}; for(const k in d) $(k).value=d[k];
+$('dflt').addEventListener('click',()=>{ const d={d:45,ang:90,mx:0,yaw:0,rpm:11.5,oh:2,ow:0.5,beta:45,E:1200,M:62,k0:0.7,mu:0.6,Fc:100}; for(const k in d) $(k).value=d[k];
   savedProf=null; $('prof').value='harmonic'; $('model').value='refined'; $('compare').checked=false; refreshOuts(); document.querySelector('[data-mode=deform]').click(); });
 $('fRobot').addEventListener('click',()=>setFocus('robot')); $('fAll').addEventListener('click',()=>setFocus('all'));
 $('copy').addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText($('csv').value); $('copied').textContent='Copied.'; }catch(e){ $('csv').select(); $('copied').textContent='Select the text box and copy it with Ctrl+C.'; } });
