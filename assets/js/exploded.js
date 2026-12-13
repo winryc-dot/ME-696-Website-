@@ -23,7 +23,7 @@
     ['R06_continuous_horn',  0xb9bec6, [0, -80, 235],  6, ''],
     ['A05_magnet_holder',    0xecece6, [0, -10, 235],  7, 'Magnet holder'],
     ['R07_magnet',           0xe6261f, [0, 30, 300],   8, 'N52 magnet, 19 mm'],
-    ['A06_leg_40mm_1',       0xf2c230, [-60, -60, 0],  9, 'Legs (×4), 40 mm gap'],
+    ['A06_leg_40mm_1',       0xf2c230, [-60, -60, 0],  9, 'Legs (×4), 40 mm (designed; testing used adjustable legs)'],
     ['A06_leg_40mm_2',       0xf2c230, [60, -60, 0],   9, ''],
     ['A06_leg_40mm_3',       0xf2c230, [60, 60, 0],    9, ''],
     ['A06_leg_40mm_4',       0xf2c230, [-60, 60, 0],   9, ''],

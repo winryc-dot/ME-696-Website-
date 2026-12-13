@@ -163,7 +163,7 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
     <tr><td>Profile phase β</td><td class="n">45°</td><td>Hu et al. Fig. 1a</td></tr>
     <tr><td>Density</td><td class="n">1827 kg/m³</td><td>Ecoflex 00-10 : NdFeB = 1:1 by mass</td></tr>
     <tr><td>Magnet moment</td><td class="n">8.1 A·m²</td><td>N52 19.05 mm cube, B<sub>r</sub> = 1.48 T (spec sheet)</td></tr>
-    <tr><td>Magnet depth d</td><td class="n">40 / 50 mm</td><td>Our stage: the two printed leg heights</td></tr>
+    <tr><td>Magnet depth d</td><td class="n">45–61 mm</td><td>Our five test heights (adjustable legs)</td></tr>
     <tr><td>Friction μ</td><td class="n">0.6</td><td>Assumed (silicone on PLA); to calibrate from rolling runs</td></tr>
   </tbody></table>
   <p class="hint" style="margin-top:14px">References: W. Hu, G. Z. Lum, M. Mastrangeli, M. Sitti, "Small-scale soft-bodied robot with multimodal locomotion," Nature 554, 81–85 (2018). Source code: this page (view source). Built with AI assistance (Claude); physics checked by a finite-difference gradient test and against Hu et al. Fig. 1b.</p>
@@ -210,7 +210,7 @@ textarea{width:100%;height:120px;font:13px ui-monospace,Menlo,Consolas,monospace
       mu: 0.6,             // friction coefficient
       // magnet (N52 19.05 mm cube, Br = 1.48 T → m = Br V / μ0)
       mMag: 8.1,           // A·m²
-      d: 40,               // mm, magnet centre below the robot surface
+      d: 45,               // mm, magnet centre below the robot surface
       magX: 0,             // mm, magnet x (cart position)
       magAngle: 90,        // deg, direction of the magnet moment in its spin plane (CCW from +x)
       magY: 0, yawRel: 0,  // mm, deg: magnet offset from the robot plane and spin-plane angle relative to it (steering)
@@ -820,8 +820,8 @@ function readouts(){
     ['Travel per revolution',per,revs.toFixed(2)+' rev so far']];
   if(Rb){const cb=C.centroid(Rb); cells.push(['Baseline − refined', (cb[0]-c[0]).toFixed(2)+' mm','centroid x difference']);}
   $('read').innerHTML=cells.map(([a,b,d])=>`<div><span>${a}</span><b>${b}</b><span>${d}</span></div>`).join('');
-  const v=+$('mx').value; $('ard').innerHTML=`Legs: <b>${P.d<45?'40 mm':'50 mm'}</b> set (d = ${P.d} mm). Cart: <span class="cmd">x ${v.toFixed(1)}</span>. Steering: <span class="cmd">yaw ${$('yaw').value}</span>. `+
-    (mode==='obstacle'?'<b>Achievable with our stage?</b> The field rotation is: the stage spins the magnet at 40 mm. The uniformly magnetised sample is not: ours (Hu design) is harmonic. ':'')+(mode==='roll'?`Spin: measure the rpm of <span class="cmd">spin</span> % once; ${$('rpm').value} rpm here. ${$('follow').checked?'Cart: <span class="cmd">follow</span> at the measured travel per revolution × rpm / 60 mm/s.':''}`:`Magnet angle ${$('ang').value}°: reach it with <span class="cmd">jog</span> and confirm with the Infineon sensor.`);
+  const v=+$('mx').value; $('ard').innerHTML=`Platform: adjustable legs set to <b>d = ${P.d} mm</b> (we tested 45–61 mm). Cart: <span class="cmd">x ${v.toFixed(1)}</span>. Steering: <span class="cmd">yaw ${$('yaw').value}</span>. `+
+    (mode==='obstacle'?'<b>Achievable with our stage?</b> The field rotation is: the stage spins the magnet at 45–61 mm. The uniformly magnetised sample is not: ours (Hu design) is harmonic. ':'')+(mode==='roll'?`Spin: measure the rpm of <span class="cmd">spin</span> % once; ${$('rpm').value} rpm here. ${$('follow').checked?'Cart: <span class="cmd">follow</span> at the measured travel per revolution × rpm / 60 mm/s.':''}`:`Magnet angle ${$('ang').value}°: reach it with <span class="cmd">jog</span> and confirm with the Infineon sensor.`);
   $('ohRatio').textContent=`h / t = ${(+$('oh').value/0.185).toFixed(1)} (t = 0.185 mm). The requirement is h ≥ 10 t = 1.85 mm. Traversal ${obstacleStatus()}`;
 }
 
@@ -884,7 +884,7 @@ function setStrategy(){ const st=$('strat').value, j=st!=='tumble'; playing=fals
   $('jumpBox').hidden=!j; $('rollBox').hidden=j; $('prof').value=j?'harmonic':'uniform';
   document.querySelectorAll('.coilOnly').forEach(e=>e.hidden=st!=='jump'); document.querySelectorAll('.stageOnly').forEach(e=>e.hidden=st!=='stagejump');
   if(j){ $('oh').value=2; $('ow').value=0.5; $('mx').value=0; $('yaw').value=0; } else { $('oh').value=1.85; $('ow').value=6; $('mx').value=-2; $('ang').value=90; $('follow').checked=true; }
-  if(st==='stagejump'){ $('d').value=40; $('ang').value=165; } if(st==='tumble') $('d').value=40;
+  if(st==='stagejump'){ $('d').value=45; $('ang').value=165; } if(st==='tumble') $('d').value=45;
   $('modeHint').textContent=hints.obstacle+' '+hints[st]; refreshOuts(); newRobots(); setFocus(focus); }
 $('ang').addEventListener('input',()=>{angF=+$('ang').value;});
 // Manual cart control: grabbing Cart x hands the cart back to the user (turns off auto-follow).
