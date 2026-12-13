@@ -15,7 +15,7 @@
 <header class="top">
   <div class="wrap">
     <p class="mut small" style="margin:0 0 6px">ME 491/696 · Miniature Mobile Bio-inspired Soft Robotics · University of Hawaiʻi at Mānoa · Fall 2026 · Topic 1</p>
-    <h1>A moving permanent magnet that makes a 2&nbsp;mm soft robot walk and roll</h1>
+    <h1>A moving permanent magnet that makes a millimeter-scale soft robot bend and roll</h1>
     <p class="team">Team: <b>Winry Xiaoyi Cigna</b> and <b>Reagan Chinen</b></p>
     <div class="hero">
       <figure style="margin:0">
@@ -311,14 +311,14 @@
           <thead><tr><th>Parameter</th><th class="n">Value</th><th>Source</th></tr></thead>
           <tbody>
             <tr><td>Length L × width w × thickness t</td><td class="n">3.7 × 1.5 × 0.185&nbsp;mm</td><td>Hu et al. 2018, Fig. 1a</td></tr>
-            <tr><td>Young's modulus E</td><td class="n">84.5&nbsp;kPa</td><td>Hu et al. SI (to verify); calibration knob</td></tr>
-            <tr><td>Magnetisation |m|</td><td class="n">62&nbsp;kA/m</td><td>Hu et al. SI (to verify); reproduces the 62&nbsp;µA·m² C-shape</td></tr>
+            <tr><td>Young's modulus E</td><td class="n">84.5&nbsp;kPa</td><td>Hu et al. SI (not measured on our sample); calibration knob</td></tr>
+            <tr><td>Magnetisation |m|</td><td class="n">62&nbsp;kA/m</td><td>Hu et al. SI (not measured on our sample); reproduces the 62&nbsp;µA·m² C-shape</td></tr>
             <tr><td>Profile phase β</td><td class="n">45°</td><td>Hu et al. Fig. 1a</td></tr>
             <tr><td>Density</td><td class="n">1827&nbsp;kg/m³</td><td>Ecoflex 00-10 : NdFeB = 1:1 by mass</td></tr>
             <tr><td>Magnet moment</td><td class="n">8.1&nbsp;A·m²</td><td>N52 19.05&nbsp;mm cube, B<sub>r</sub> = 1.48&nbsp;T (spec sheet)</td></tr>
             <tr><td>Magnet depth d</td><td class="n">45–61&nbsp;mm</td><td>Our five test heights (adjustable legs)</td></tr>
             <tr><td>Residual curvature</td><td class="n">0</td><td>Flat sheet, as in Hu et al.</td></tr>
-            <tr><td>Friction μ</td><td class="n">0.6</td><td>Assumed (silicone on PLA); to calibrate from rolling runs</td></tr>
+            <tr><td>Friction μ</td><td class="n">0.6</td><td>Assumed (silicone on the platform's clear sheet)</td></tr>
           </tbody>
     </table>
     </div>
@@ -335,7 +335,7 @@
           <tbody>
             <tr><td>Length L × width w × thickness t</td><td class="n">3.7 × 1.5 × 0.185&nbsp;mm</td><td>Hu et al. 2018, Fig. 1a</td></tr>
             <tr><td>Young's modulus E</td><td class="n">1200&nbsp;kPa</td><td>Fitted to our five rolling tests (effective value; Hu et al. SI gives 84.5&nbsp;kPa)</td></tr>
-            <tr><td>Magnetisation |m|</td><td class="n">62&nbsp;kA/m</td><td>Hu et al. SI (to verify); reproduces the 62&nbsp;µA·m² C-shape</td></tr>
+            <tr><td>Magnetisation |m|</td><td class="n">62&nbsp;kA/m</td><td>Hu et al. SI (not measured on our sample); reproduces the 62&nbsp;µA·m² C-shape</td></tr>
             <tr><td>Profile phase β</td><td class="n">45°</td><td>Hu et al. Fig. 1a</td></tr>
             <tr><td>Density</td><td class="n">1827&nbsp;kg/m³</td><td>Ecoflex 00-10 : NdFeB = 1:1 by mass</td></tr>
             <tr><td>Magnet moment</td><td class="n">8.1&nbsp;A·m²</td><td>N52 19.05&nbsp;mm cube, B<sub>r</sub> = 1.48&nbsp;T (spec sheet)</td></tr>
@@ -343,7 +343,7 @@
             <tr><td>Field strength</td><td class="n">Measured fit</td><td>Dipole scaled to our sensor readings: B ≈ 1.43·10<sup>9</sup> h<sup>−4.88</sup>&nbsp;mT, within ±11% (45–61&nbsp;mm)</td></tr>
             <tr><td>Residual curvature</td><td class="n">0.7&nbsp;/mm</td><td>Our robot rests curled into a C; fitted together with E</td></tr>
             <tr><td>Slip threshold F<sub>c</sub></td><td class="n">100&nbsp;µN</td><td>Kept from the first tests; the pull is weak in the new tests, so it has little effect</td></tr>
-            <tr><td>Friction μ</td><td class="n">0.6</td><td>Assumed (silicone on the platform)</td></tr>
+            <tr><td>Friction μ</td><td class="n">0.6</td><td>Assumed (silicone on the platform's clear sheet)</td></tr>
           </tbody>
     </table>
     </div>
@@ -372,8 +372,8 @@
         <thead><tr><th>Parameter</th><th class="n">Value</th><th>Source</th></tr></thead>
         <tbody>
           <tr><td>Robot length × width × thickness</td><td class="n">3.7 × 1.5 × 0.185 mm</td><td>Hu et al. 2018</td></tr>
-          <tr><td>Young's modulus E</td><td class="n">84.5 kPa</td><td>Hu SI (to verify)</td></tr>
-          <tr><td>Magnetization M</td><td class="n">62 kA/m</td><td>Hu SI (to verify)</td></tr>
+          <tr><td>Young's modulus E</td><td class="n">84.5 kPa</td><td>Hu et al. SI (not measured on our sample)</td></tr>
+          <tr><td>Magnetization M</td><td class="n">62 kA/m</td><td>Hu et al. SI (not measured on our sample)</td></tr>
           <tr><td>Magnet moment m</td><td class="n">8.1 A·m²</td><td>N52, 19.05 mm cube</td></tr>
           <tr><td>Magnet–robot gap</td><td class="n">45–61 mm</td><td>Our stage</td></tr>
           <tr><td>Friction μ, contact stiffness K<sub>c</sub></td><td class="n">0.6, 4000 µN/mm</td><td>Assumed</td></tr>
@@ -423,7 +423,7 @@
       </tbody>
     </table>
     </div>
-    <p><b>Achievable with our stage? No.</b> The jump needs the field to reverse within a few milliseconds, which takes electromagnet coils like Hu et al.'s. Our fastest servo needs about 0.39&nbsp;s for a half turn (DS3225: 60° in 0.13&nbsp;s). The simulator's <b>"Jump: flip our stage magnet"</b> strategy shows the real hardware: the magnet below turns, and the robot only rocks and lifts 0.3&nbsp;mm.</p>
+    <p><b>Achievable with our stage? No.</b> The jump needs the field to reverse within a few milliseconds, which takes electromagnet coils like Hu et al.'s. Our fastest servo needs about 0.39&nbsp;s for a half turn (DS3225: 60° in 0.13&nbsp;s). The simulator's <b>"Jump: flip our stage magnet"</b> strategy shows the real hardware: the magnet below turns, and the robot only rocks and lifts about 0.5&nbsp;mm (at 45&nbsp;mm).</p>
     <p>A third strategy, <b>Tumble</b>, gets a sheet with uniform magnetization over a 1.85&nbsp;mm step as the stage magnet turns. Our stage can make that field motion, but it needs a differently magnetized sample than the one we were given.</p>
     <details>
       <summary>Simulator screenshots from development</summary>
@@ -631,7 +631,7 @@
       <div>
         <h3>Why</h3>
         <ul>
-          <li><b>Each model turn moves the robot about one body length (3.7&nbsp;mm); the real robot moved 1.6–1.9 body lengths.</b> How far it gets per turn depends on how stiff the robot is and how curled it rests. We took E from Hu et al. and modeled a flat sheet, but our robot rests curled into a C.</li>
+          <li><b>Each turn of the refined model (and of the baseline above 45&nbsp;mm) moves the robot only about one body length (3.7&nbsp;mm); the real robot moved 1.6–1.9 body lengths.</b> How far it gets per turn depends on how stiff the robot is and how curled it rests. We took E from Hu et al. and modeled a flat sheet, but our robot rests curled into a C.</li>
           <li><b>The field is weaker than the dipole</b> at these heights (see the field check below), so the pull that presses the robot down is weaker than the refined model assumes.</li>
           <li>Friction (μ = 0.6) on the clear sheet is assumed, not measured.</li>
         </ul>
@@ -897,6 +897,8 @@
       <li>ME 491/696 lecture notes, Fall 2026: mechanics (Lec. 3–5), materials and fabrication (Lec. 5–6), actuation (Lec. 7–9), scaling laws, locomotion and control.</li>
       <li>three.js r128, <a href="https://threejs.org">threejs.org</a> (3D view in the simulator).</li>
       <li>Arduino Servo library, <a href="https://www.arduino.cc/reference/en/libraries/servo/">arduino.cc</a>; Wokwi simulator, <a href="https://wokwi.com">wokwi.com</a>.</li>
+      <li>Infineon Technologies, TLE493D-W2B6 3D magnetic sensor and TLx493D GUI.</li>
+      <li>OpenCV and Tesseract OCR (robot tracking and sensor reading).</li>
     </ol>
   </div>
 </section>
