@@ -82,9 +82,9 @@
     <h2><span class="num">1</span>Design</h2>
     <p class="lead">One permanent magnet below the sheet does all the work. Moving the magnet moves the field, and the field moves the robot.</p>
 
-    <figure style="max-width:720px">
-      <img src="assets/img/photos/preliminary-sketch.jpg" width="1023" height="817" alt="Hand-drawn preliminary sketch of the stage: a cart with wheels on a rack and pinion driven by a 270° servo in the center, a servo on top turning a bracket, and a 270° servo holding the magnet.">
-      <figcaption>Our preliminary design sketch, drawn before any CAD: a servo-driven cart on a rack and pinion, a servo that turns the head, and a servo that spins the magnet. In the final build the cart slides on a dovetail rail, a 270° servo steers and the continuous servo spins the magnet.</figcaption>
+    <figure style="max-width:760px">
+      <img src="assets/img/diagrams/stage-principle.svg" width="900" height="520" alt="Schematic of the stage: the robot on the platform sheet; below it the N52 magnet spun by a continuous servo in a head bracket, steered by a 270° servo, on a cart driven along a fixed rack by a 270° servo and 64-tooth gear.">
+      <figcaption>How the stage works: each servo has one job, drive (where), steer (which way) and spin (roll). AI-generated diagram, not to scale; dimensioned CAD is below.</figcaption>
     </figure>
 
     <h3>What the stage has to do</h3>
@@ -186,8 +186,9 @@
           <li>Design, CAD and printing of every stage part (V1 and V2)</li>
           <li>Assembly and fit fixes</li>
           <li>Arduino control program with serial commands and data logging</li>
-          <li>3D simulator with a baseline and a refined model</li>
-          <li>Field measurements at five heights and the model comparison</li>
+          <li>3D simulator with a baseline and a refined model, plus Simulator V2 tuned to our tests</li>
+          <li>Robot and field experiments at five heights, with automatic video tracking of the robot (Python, OpenCV)</li>
+          <li>The model comparison and this website</li>
         </ul>
       </div>
     </div>
@@ -284,6 +285,25 @@
         </ol>
         <div class="eq">E = Σ ½ k (Δθ<sub>i</sub>)² − Σ (m<sub>i</sub> · B(x<sub>i</sub>)) + E<sub>contact</sub><br><span style="font-size:16px">with bending stiffness k = E·w·h³ / (12·l)</span></div>
         <p class="small mut">Minimized with L-BFGS using an exact gradient, checked against finite differences.</p>
+        <h3>Inputs and outputs</h3>
+        <div class="scroll">
+        <table>
+          <thead><tr><th>Inputs (simulator controls)</th><th>Unit</th></tr></thead>
+          <tbody>
+            <tr><td>Magnet depth d, cart x, magnet angle θ, steering yaw ψ</td><td>mm, mm, °, °</td></tr>
+            <tr><td>Spin speed</td><td>rpm</td></tr>
+            <tr><td>Robot: Young's modulus E, magnetization |m|, profile phase β, friction μ (V2 also residual curvature, slip threshold F<sub>c</sub>)</td><td>kPa, kA/m, °, –, 1/mm, µN</td></tr>
+            <tr><td>Obstacle study: coil field, field direction, reversal time, stage flip time, landing damping ζ, obstacle height and width</td><td>mT, °, ms, s, –, mm</td></tr>
+          </tbody>
+          <thead><tr><th>Outputs (shown live)</th><th>Unit</th></tr></thead>
+          <tbody>
+            <tr><td>Robot shape (30 segment positions), end-to-end span, tip angle</td><td>mm, mm, °</td></tr>
+            <tr><td>Centroid x, travel per revolution, robot heading</td><td>mm, mm/rev, °</td></tr>
+            <tr><td>Net magnetic moment; field at the robot</td><td>µA·m²; mT</td></tr>
+            <tr><td>Jump: lowest point, peak height, clearance over the wall</td><td>mm</td></tr>
+          </tbody>
+        </table>
+        </div>
       </div>
       <div>
         <h3 style="margin-top:0">Graduate refinement</h3>
@@ -857,6 +877,7 @@
     <details>
       <summary>Development gallery: sketches, slicer and software screenshots</summary>
       <div class="grid2">
+        <figure><img src="assets/img/photos/preliminary-sketch.jpg" width="1023" height="817" loading="lazy" alt="Hand-drawn preliminary sketch of the stage"><figcaption>Our first hand sketch, before any CAD (development record only).</figcaption></figure>
         <figure><img src="assets/img/dev/concept-sketch.jpg" width="1098" height="670" loading="lazy" alt="Hand sketch of the stage concept"><figcaption>Our hand sketch that became V2.</figcaption></figure>
         <figure><img src="assets/img/dev/slicer-cart-supports.jpg" width="796" height="589" loading="lazy" alt="Bambu Studio slicer showing the cart from below"><figcaption>Checking cart overhangs in the slicer.</figcaption></figure>
         <figure><img src="assets/img/dev/arduino-ide.jpg" width="1400" height="843" loading="lazy" alt="Arduino IDE with the control program"><figcaption>Control program in the Arduino IDE.</figcaption></figure>
