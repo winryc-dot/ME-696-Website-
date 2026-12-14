@@ -324,8 +324,18 @@
       </div>
     </div>
 
-    <h3>Try it</h3>
-    <p>Use the tabs for deformation, rolling, the obstacle study and validation. Every control shows its units. <b>Default example</b> loads our Height&nbsp;1 test (45&nbsp;mm, 11.5&nbsp;rpm). <b>Whole setup (CAD)</b> shows our printed stage moving with the controls. <b>Copy data as CSV</b> exports results. <a class="btn alt" href="simulator.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
+    <h3>How to use the simulator</h3>
+    <ol class="steps">
+      <li><b>Pick a tab</b> along the top: Deform, Roll, Obstacle or Validate.</li>
+      <li><b>Press Default example</b> to load our Height&nbsp;1 test (magnet 45&nbsp;mm below the robot, 11.5&nbsp;rpm). <b>Reset</b> puts everything back.</li>
+      <li><b>Deform:</b> move <i>Magnet depth</i> and <i>Magnet angle</i>. The robot bends into its new shape.</li>
+      <li><b>Roll:</b> press <b>Play</b> to spin the magnet and watch the robot roll. <i>Steering yaw</i> turns its rolling direction; tick <i>Cart follows the robot</i> to keep the magnet under it.</li>
+      <li><b>Compare models:</b> tick <i>Run both models side by side</i> (baseline yellow, refined black).</li>
+      <li><b>Obstacle:</b> press <b>Play</b> to watch the robot jump the 2&nbsp;mm wall (h&nbsp;/&nbsp;t = 10.8, simulation only).</li>
+      <li><b>Look around:</b> drag the 3D view to rotate it. <b>Whole setup (CAD)</b> shows our printed stage moving with the controls.</li>
+      <li><b>Save results:</b> scroll down inside the simulator and press <b>Copy data as CSV</b>.</li>
+    </ol>
+    <p class="small mut">Every control shows its units. <a href="simulator.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
     <iframe class="sim" src="simulator.html" title="Interactive magnetic soft robot simulator" loading="lazy"></iframe>
     <p class="small mut">The 3D view loads three.js from cdnjs, so it needs an internet connection.</p>
     <h4>Simulator V1 parameters</h4>
@@ -348,7 +358,13 @@
     <p class="small mut">Default values; the sliders in the simulator change E, |m|, β, residual curvature and μ. Source: Hu et al. (2018), see References.</p>
 
     <h3>Simulator V2: tuned to our tests</h3>
-    <p>After the experiments we made a second version tuned to them. V1 uses the ideal dipole, a flat robot and Hu et al.'s stiffness, and rolls only about half as far per turn as our robot. V2 adds the measured field, the robot's resting curl, a fitted stiffness and a slip model. Pick an experiment in the V2 menu and press Play to compare with that test. Results are in <a href="#comparison">Comparison</a>.</p>
+    <p>After the experiments we made a second version tuned to them. V1 uses the ideal dipole, a flat robot and Hu et al.'s stiffness, and rolls only about half as far per turn as our robot. V2 adds the measured field, the robot's resting curl, a fitted stiffness and a slip model. Results are in <a href="#comparison">Comparison</a>.</p>
+    <ol class="steps">
+      <li><b>Pick a test</b> in the <i>Experiment</i> menu (Height&nbsp;1–5).</li>
+      <li><b>Press Play.</b> The magnet spins for the same number of turns as that test.</li>
+      <li><b>Compare</b> the simulated travel with the measured value shown for that test.</li>
+      <li><b>Try it without the fixes:</b> untick <i>Measured field</i> or <i>Slip</i> to see how much each one matters.</li>
+    </ol>
     <p><a class="btn" href="simulator_v2.html" target="_blank" rel="noopener">Open Simulator V2 ↗</a> <a class="btn alt" href="simulator.html" target="_blank" rel="noopener">Open V1 full screen ↗</a></p>
     <iframe class="sim" src="simulator_v2.html" title="Simulator V2, tuned to our experiments" loading="lazy"></iframe>
     <h4>Simulator V2 parameters</h4>

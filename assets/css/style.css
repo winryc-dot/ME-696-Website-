@@ -97,3 +97,4 @@ video{width:100%;height:auto;display:block;border-radius:14px;background:#000}
 .xv-range input{width:min(260px,50vw)}
 .xv-chk{display:flex;align-items:center;gap:6px}
 .xv-zoom .btn{min-width:44px;justify-content:center}
+.steps{columns:2 340px;column-gap:40px;margin:8px 0 10px;padding-left:22px}.steps li{break-inside:avoid;margin:0 0 8px}
